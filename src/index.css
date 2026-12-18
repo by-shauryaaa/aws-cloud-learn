@@ -1,0 +1,277 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+
+  /* Neutral Crisp + AWS Orange — Light Mode */
+  --ink-strong: #09090B;
+  --accent: #FF9900;
+  --accent-hover: #E68A00;
+  --accent-soft: #FFF4E0;
+  --accent-fg: #111113;
+  --accent-text: #A85800;
+
+  --aws-green: #15803D;
+  --aws-red: #C8281E;
+
+  --bg-page: #F2F2F4;
+  --bg-surface: #FFFFFF;
+  --bg-surface-alt: #F4F4F6;
+  --bg-sidebar: #EFEFF2;
+  --bg-sidebar-header: #E6E6EA;
+  --bg-sidebar-hover: rgba(24, 24, 27, 0.06);
+  --bg-sidebar-active: #FFFFFF;
+  --border-sidebar: #CFCFD6;
+
+  --bg-code: #18181B;
+  --bg-table-stripe: #F7F7F9;
+  --bg-table-head: #1C1C21;
+  --text-table-head: #FAFAFA;
+
+  --text-primary: #18181B;
+  --text-secondary: #3F3F46;
+  --text-muted: #5A5A63;
+
+  --border-color: #C7C7CF;
+  --border-subtle: #E2E2E7;
+
+  --callout-trap-bg: #FFF7E8;
+  --callout-trap-border: #FF9900;
+  --callout-trap-title: #8A4900;
+
+  --callout-note-bg: #F3F4F6;
+  --callout-note-border: #3F3F46;
+  --callout-note-title: #18181B;
+
+  --badge-bg: #EFEFF2;
+  --badge-text: #18181B;
+
+  --success-bg: #ECFDF3;
+  --success-border: #15803D;
+  --error-bg: #FEF2F2;
+  --error-border: #C8281E;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Neutral Carbon + AWS Orange — Dark Mode (High-Contrast Stepped Elevation) */
+  --ink-strong: #FFFFFF;
+  --accent: #FF9900;
+  --accent-hover: #FFAD33;
+  --accent-soft: #2E210D;
+  --accent-fg: #111113;
+  --accent-text: #FFB340;
+
+  --aws-green: #4ADE80;
+  --aws-red: #F87171;
+
+  --bg-page: #0B0B0D;
+  --bg-surface: #151518;
+  --bg-surface-alt: #212126;
+  --bg-sidebar: #111114;
+  --bg-sidebar-header: #0A0A0C;
+  --bg-sidebar-hover: rgba(255, 255, 255, 0.06);
+  --bg-sidebar-active: #26262C;
+  --border-sidebar: #32323A;
+
+  --bg-code: #09090B;
+  --bg-table-stripe: #1C1C21;
+  --bg-table-head: #2C2C35;
+  --text-table-head: #FFFFFF;
+
+  --text-primary: #F0F0F3;
+  --text-secondary: #C5C5CE;
+  --text-muted: #9898A4;
+
+  --border-color: #3D3D47;
+  --border-subtle: #2A2A32;
+
+  --callout-trap-bg: #291E0D;
+  --callout-trap-border: #FF9900;
+  --callout-trap-title: #FFC46B;
+
+  --callout-note-bg: #1F2026;
+  --callout-note-border: #9CA3AF;
+  --callout-note-title: #F3F4F6;
+
+  --badge-bg: #2A2A32;
+  --badge-text: #F4F4F6;
+
+  --success-bg: #102619;
+  --success-border: #4ADE80;
+  --error-bg: #2D1414;
+  --error-border: #F87171;
+}
+
+@layer base {
+  html {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * {
+    border-color: var(--border-color);
+  }
+}
+
+/* Crisp reading documentation typography */
+.doc-prose {
+  font-size: 0.96rem;
+  line-height: 1.7;
+  color: var(--text-primary);
+}
+
+.doc-prose.focus-prose {
+  line-height: 1.8;
+}
+
+.doc-prose.focus-prose-sm {
+  font-size: 0.94rem;
+}
+
+.doc-prose.focus-prose-md {
+  font-size: 1.03rem;
+}
+
+.doc-prose.focus-prose-lg {
+  font-size: 1.125rem;
+}
+
+.doc-prose h2 {
+  font-size: 1.48rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-strong);
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 0.5rem;
+  margin-top: 0;
+  margin-bottom: 1rem;
+  scroll-margin-top: 5rem;
+}
+
+.doc-prose.focus-prose h2 {
+  font-size: 1.75em;
+  line-height: 1.25;
+  padding-bottom: 0.65rem;
+  margin-bottom: 1.25rem;
+}
+
+.doc-prose h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-strong);
+  margin-top: 1.85rem;
+  margin-bottom: 0.8rem;
+  scroll-margin-top: 5rem;
+}
+
+.doc-prose.focus-prose h3 {
+  font-size: 1.22em;
+  margin-top: 2.25rem;
+  margin-bottom: 0.85rem;
+}
+
+.doc-prose h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink-strong);
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  scroll-margin-top: 5rem;
+}
+
+.doc-prose p {
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+
+.doc-prose ul, .doc-prose ol {
+  margin-top: 0;
+  margin-bottom: 1.1rem;
+  padding-left: 1.45rem;
+}
+
+.doc-prose ul {
+  list-style-type: disc;
+}
+
+.doc-prose ol {
+  list-style-type: decimal;
+}
+
+.doc-prose li {
+  margin-bottom: 0.5rem;
+}
+
+.doc-prose li > strong {
+  color: var(--ink-strong);
+}
+
+.doc-prose hr {
+  border: 0;
+  border-top: 1px solid var(--border-color);
+  margin: 1.75rem 0;
+}
+
+.doc-prose :not(pre) > code {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.84em;
+  background-color: var(--badge-bg);
+  color: var(--badge-text);
+  padding: 0.14rem 0.38rem;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(113, 113, 122, 0.42);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(113, 113, 122, 0.65);
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(113, 113, 122, 0.35);
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(113, 113, 122, 0.58);
+}
+
+/* Mermaid SVG sizing */
+.mermaid-container svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}

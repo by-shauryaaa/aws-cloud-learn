@@ -1,0 +1,324 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import rawStudyGuide from './data/studyGuide.json';
+import rawQuestions from './data/questions.json';
+import type { PracticeQuestion, StudyGuideData } from './types';
+import { useLocalStorage } from './hooks/useLocalStorage';
+import { Sidebar, type ActiveRoute } from './components/Sidebar';
+import { TopBar } from './components/TopBar';
+import { GlobalSearchModal } from './components/GlobalSearchModal';
+import { StudyBlockView } from './components/StudyBlockView';
+import { FocusModeView, type FocusTextSize } from './components/FocusModeView';
+import { QuizView } from './components/QuizView';
+import { QuestionBankView } from './components/QuestionBankView';
+import { CheatSheetView } from './components/CheatSheetView';
+
+const studyGuide = rawStudyGuide as StudyGuideData;
+const questions = rawQuestions as PracticeQuestion[];
+
+function parseHashRoute(): ActiveRoute {
+  const hash = window.location.hash.replace(/^#/, '');
+  if (!hash) return { view: 'block', blockId: 'overview' };
+  const [section, param] = hash.split('/');
+  if (section === 'block' && param && studyGuide.blocks.some((b) => b.id === param)) {
+    return { view: 'block', blockId: param };
+  }
+  if (section === 'quiz') {
+    return { view: 'quiz' };
+  }
+  if (section === 'bank') {
+    if (param === 'bookmarked' || param === 'corrected') {
+      return { view: 'bank', filter: param };
+    }
+    const qMatch = param?.match(/^q(\d+)$/);
+    if (qMatch) {
+      return { view: 'bank', focusQuestionId: parseInt(qMatch[1], 10), filter: 'all' };
+    }
+    return { view: 'bank', filter: 'all' };
+  }
+  if (section === 'cheatsheet') {
+    if (param === 'numbers' || param === 'corrections') {
+      return { view: 'cheatsheet', tab: param };
+    }
+    return { view: 'cheatsheet', tab: 'pairs' };
+  }
+  return { view: 'block', blockId: 'overview' };
+}
+
+function routeToHash(route: ActiveRoute): string {
+  if (route.view === 'block') return `#block/${route.blockId}`;
+  if (route.view === 'quiz') return '#quiz';
+  if (route.view === 'bank') {
+    if (route.focusQuestionId) return `#bank/q${route.focusQuestionId}`;
+    if (route.filter && route.filter !== 'all') return `#bank/${route.filter}`;
+    return '#bank';
+  }
+  return `#cheatsheet/${route.tab}`;
+}
+
+export function App() {
+  const [theme, setTheme] = useLocalStorage<'light' | 'dark'>('clf-c02-theme', 'light');
+  const [completedIds, setCompletedIds] = useLocalStorage<string[]>('clf-c02-completed-blocks', []);
+  const [bookmarks, setBookmarks] = useLocalStorage<number[]>('clf-c02-bookmarks', []);
+  const [focusMode, setFocusMode] = useLocalStorage<boolean>('clf-c02-focus-mode', false);
+  const [focusTextSize, setFocusTextSize] = useLocalStorage<FocusTextSize>('clf-c02-focus-size', 'md');
+  const [route, setRoute] = useState<ActiveRoute>(() => parseHashRoute());
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  const darkMode = theme === 'dark';
+
+  // Sync dark class on <html>
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode);
+  }, [darkMode]);
+
+  // Listen to browser back/forward
+  useEffect(() => {
+    const onHashChange = () => setRoute(parseHashRoute());
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const navigate = useCallback((next: ActiveRoute) => {
+    setRoute(next);
+    const nextHash = routeToHash(next);
+    if (window.location.hash !== nextHash) {
+      window.history.pushState(null, '', nextHash);
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const toggleComplete = useCallback(
+    (blockId: string) => {
+      setCompletedIds((prev) =>
+        prev.includes(blockId) ? prev.filter((id) => id !== blockId) : [...prev, blockId]
+      );
+    },
+    [setCompletedIds]
+  );
+
+  const toggleBookmark = useCallback(
+    (qId: number) => {
+      setBookmarks((prev) =>
+        prev.includes(qId) ? prev.filter((id) => id !== qId) : [...prev, qId].sort((a, b) => a - b)
+      );
+    },
+    [setBookmarks]
+  );
+
+  const activeBlockIndex =
+    route.view === 'block'
+      ? studyGuide.blocks.findIndex((b) => b.id === route.blockId)
+      : -1;
+  const activeBlock =
+    activeBlockIndex >= 0 ? studyGuide.blocks[activeBlockIndex] : studyGuide.blocks[0];
+  const prevBlock = activeBlockIndex > 0 ? studyGuide.blocks[activeBlockIndex - 1] : null;
+  const nextBlock =
+    activeBlockIndex >= 0 && activeBlockIndex < studyGuide.blocks.length - 1
+      ? studyGuide.blocks[activeBlockIndex + 1]
+      : null;
+
+  // Global keyboard shortcuts (Ctrl+K / search, F focus toggle, Esc exit focus, M mark complete, [ / ] prev/next)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const inInput =
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        e.target instanceof HTMLSelectElement;
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (!focusMode) setSearchOpen((v) => !v);
+        return;
+      }
+
+      if (inInput) return;
+
+      if (e.key === 'Escape' && focusMode) {
+        e.preventDefault();
+        setFocusMode(false);
+        return;
+      }
+
+      if (e.key.toLowerCase() === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (route.view === 'block' || focusMode) {
+          e.preventDefault();
+          setFocusMode((v) => !v);
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+        return;
+      }
+
+      if (focusMode && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (e.key.toLowerCase() === 'm' && activeBlock.isTrackable) {
+          e.preventDefault();
+          toggleComplete(activeBlock.id);
+        } else if (e.key === '[' && prevBlock) {
+          e.preventDefault();
+          navigate({ view: 'block', blockId: prevBlock.id });
+        } else if (e.key === ']' && nextBlock) {
+          e.preventDefault();
+          navigate({ view: 'block', blockId: nextBlock.id });
+        }
+        return;
+      }
+
+      if (e.key === '/' && !focusMode) {
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [focusMode, setFocusMode, route.view, activeBlock, prevBlock, nextBlock, toggleComplete, navigate]);
+
+  const enterFocusMode = () => {
+    if (route.view !== 'block') {
+      navigate({ view: 'block', blockId: activeBlock.id });
+    }
+    setSearchOpen(false);
+    setMobileSidebarOpen(false);
+    setFocusMode(true);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const trackableCount = useMemo(
+    () => studyGuide.blocks.filter((b) => b.isTrackable).length,
+    []
+  );
+  const completedCount = useMemo(
+    () => studyGuide.blocks.filter((b) => b.isTrackable && completedIds.includes(b.id)).length,
+    [completedIds]
+  );
+
+  const sectionLabel = useMemo(() => {
+    if (route.view === 'block') {
+      return `${activeBlock.domainTitle} / ${activeBlock.code === 'Guide' ? 'Overview' : activeBlock.code}`;
+    }
+    if (route.view === 'quiz') return 'Question Bank / Interactive Quiz Mode';
+    if (route.view === 'bank') {
+      return route.filter === 'bookmarked'
+        ? 'Question Bank / Bookmarked Review'
+        : 'Question Bank / Full Searchable Bank (450 Qs)';
+    }
+    if (route.tab === 'pairs') return 'Cheat Sheet / Confusing Pairs & Flashcard Drill';
+    if (route.tab === 'numbers') return 'Cheat Sheet / Numbers to Memorize';
+    return 'Cheat Sheet / Answer-Key Corrections (5)';
+  }, [route, activeBlock]);
+
+  // Distraction-free Focus Mode (renders ONLY reading progress, content, and bottom actions — all scrollable)
+  if (focusMode && route.view === 'block') {
+    return (
+      <FocusModeView
+        block={activeBlock}
+        prevBlock={prevBlock}
+        nextBlock={nextBlock}
+        blockPosition={activeBlockIndex >= 0 ? activeBlockIndex + 1 : 1}
+        totalBlocks={studyGuide.blocks.length}
+        isCompleted={completedIds.includes(activeBlock.id)}
+        completedCount={completedCount}
+        totalTrackable={trackableCount}
+        darkMode={darkMode}
+        textSize={focusTextSize}
+        onChangeTextSize={setFocusTextSize}
+        onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+        onToggleComplete={toggleComplete}
+        onExitFocus={() => {
+          setFocusMode(false);
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }}
+        onNavigate={navigate}
+      />
+    );
+  }
+
+  return (
+    <div
+      className="min-h-screen flex"
+      style={{
+        backgroundColor: 'var(--bg-page)',
+        color: 'var(--text-primary)',
+      }}
+    >
+      <Sidebar
+        domains={studyGuide.domains}
+        blocks={studyGuide.blocks}
+        completedIds={completedIds}
+        bookmarkedCount={bookmarks.length}
+        route={route}
+        mobileOpen={mobileSidebarOpen}
+        onCloseMobile={() => setMobileSidebarOpen(false)}
+        onNavigate={navigate}
+        onToggleComplete={toggleComplete}
+      />
+
+      <div className="flex-1 min-w-0 flex flex-col">
+        <TopBar
+          sectionLabel={sectionLabel}
+          darkMode={darkMode}
+          onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+          onEnterFocus={enterFocusMode}
+          onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
+          onOpenSearch={() => setSearchOpen(true)}
+        />
+
+        <main className="flex-1">
+          {route.view === 'block' && (
+            <StudyBlockView
+              block={activeBlock}
+              prevBlock={prevBlock}
+              nextBlock={nextBlock}
+              isCompleted={completedIds.includes(activeBlock.id)}
+              darkMode={darkMode}
+              completedCount={completedCount}
+              totalTrackable={trackableCount}
+              onToggleComplete={toggleComplete}
+              onEnterFocus={enterFocusMode}
+              onNavigate={navigate}
+            />
+          )}
+
+          {route.view === 'quiz' && (
+            <QuizView
+              questions={questions}
+              bookmarks={bookmarks}
+              initialRange={route.initialRange}
+              onToggleBookmark={toggleBookmark}
+            />
+          )}
+
+          {route.view === 'bank' && (
+            <QuestionBankView
+              questions={questions}
+              bookmarks={bookmarks}
+              initialFilter={route.filter}
+              focusQuestionId={route.focusQuestionId}
+              onToggleBookmark={toggleBookmark}
+              onNavigate={navigate}
+            />
+          )}
+
+          {route.view === 'cheatsheet' && (
+            <CheatSheetView
+              tab={route.tab}
+              pairs={studyGuide.confusingPairs}
+              corrections={studyGuide.corrections}
+              onChangeTab={(tab) => navigate({ view: 'cheatsheet', tab })}
+              onNavigate={navigate}
+            />
+          )}
+        </main>
+      </div>
+
+      <GlobalSearchModal
+        open={searchOpen}
+        blocks={studyGuide.blocks}
+        questions={questions}
+        onClose={() => setSearchOpen(false)}
+        onNavigate={navigate}
+      />
+    </div>
+  );
+}
+
+export default App;

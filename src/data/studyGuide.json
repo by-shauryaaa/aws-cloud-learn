@@ -1,0 +1,655 @@
+{
+  "title": "AWS Certified Cloud Practitioner (CLF-C02) — Official Complete Study Guide (2026)",
+  "overviewMarkdown": "> **Verified against the Official AWS CLF-C02 Exam Guide:**\n> * **Format:** 65 questions (50 scored + 15 unscored) · Multiple choice & multiple response (*Choose two+*)\n> * **Duration:** 90 minutes · **Pass mark:** **700 / 1,000** (scaled score) · **No negative marking**\n> * **Out-of-scope tasks:** No coding, no deep troubleshooting, no architecture design, no implementation, no load testing.\n> * **2025–2026 Updates Reflected:** `SageMaker` → **Amazon SageMaker AI** · `AWS SSO` → **AWS IAM Identity Center** · `AWS Free Tier` updated July 2025 to Free/Paid account-plan credits & always-free offers · Root-user MFA enforced across account types · `AWS Chatbot` is out of scope · `X-Ray` remains in scope (OpenTelemetry noted for new instrumentation).\n\n| Domain | Official Weight | Task Statements | Approx. Questions (out of 65) |\n|---|---|---|---|\n| **1. Cloud Concepts** | **24%** | Tasks 1.1 – 1.4 | ~16 |\n| **2. Security & Compliance** | **30%** | Tasks 2.1 – 2.4 | ~19 |\n| **3. Cloud Technology & Services** | **34%** | Tasks 3.1 – 3.8 | ~22 |\n| **4. Billing, Pricing & Support** | **12%** | Tasks 4.1 – 4.3 | ~8 |",
+  "domains": [
+    {
+      "id": "domain-1",
+      "title": "Domain 1: Cloud Concepts",
+      "shortTitle": "Domain 1 · Cloud Concepts",
+      "weight": "24%",
+      "blockIds": [
+        "task-1-1",
+        "task-1-2",
+        "task-1-3",
+        "task-1-4"
+      ]
+    },
+    {
+      "id": "domain-2",
+      "title": "Domain 2: Security & Compliance",
+      "shortTitle": "Domain 2 · Security & Compliance",
+      "weight": "30%",
+      "blockIds": [
+        "task-2-1",
+        "task-2-2",
+        "task-2-3",
+        "task-2-4"
+      ]
+    },
+    {
+      "id": "domain-3",
+      "title": "Domain 3: Cloud Technology & Services",
+      "shortTitle": "Domain 3 · Cloud Technology & Services",
+      "weight": "34%",
+      "blockIds": [
+        "task-3-1",
+        "task-3-2",
+        "task-3-3",
+        "task-3-4",
+        "task-3-5",
+        "task-3-6",
+        "task-3-7",
+        "task-3-8"
+      ]
+    },
+    {
+      "id": "domain-4",
+      "title": "Domain 4: Billing, Pricing & Support",
+      "shortTitle": "Domain 4 · Billing, Pricing & Support",
+      "weight": "12%",
+      "blockIds": [
+        "task-4-1",
+        "task-4-2",
+        "task-4-3"
+      ]
+    },
+    {
+      "id": "final-boss",
+      "title": "Final Boss Review",
+      "shortTitle": "Final Boss",
+      "blockIds": [
+        "final-boss"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "overview",
+      "slug": "overview",
+      "code": "Guide",
+      "title": "Exam Overview & Domain Blueprint",
+      "shortTitle": "Exam Overview",
+      "domainId": "overview",
+      "domainTitle": "Exam Blueprint",
+      "markdown": "## Exam Blueprint & 2025–2026 Updates\n\n> **Verified against the Official AWS CLF-C02 Exam Guide:**\n> * **Format:** 65 questions (50 scored + 15 unscored) · Multiple choice & multiple response (*Choose two+*)\n> * **Duration:** 90 minutes · **Pass mark:** **700 / 1,000** (scaled score) · **No negative marking**\n> * **Out-of-scope tasks:** No coding, no deep troubleshooting, no architecture design, no implementation, no load testing.\n> * **2025–2026 Updates Reflected:** `SageMaker` → **Amazon SageMaker AI** · `AWS SSO` → **AWS IAM Identity Center** · `AWS Free Tier` updated July 2025 to Free/Paid account-plan credits & always-free offers · Root-user MFA enforced across account types · `AWS Chatbot` is out of scope · `X-Ray` remains in scope (OpenTelemetry noted for new instrumentation).\n\n| Domain | Official Weight | Task Statements | Approx. Questions (out of 65) |\n|---|---|---|---|\n| **1. Cloud Concepts** | **24%** | Tasks 1.1 – 1.4 | ~16 |\n| **2. Security & Compliance** | **30%** | Tasks 2.1 – 2.4 | ~19 |\n| **3. Cloud Technology & Services** | **34%** | Tasks 3.1 – 3.8 | ~22 |\n| **4. Billing, Pricing & Support** | **12%** | Tasks 4.1 – 4.3 | ~8 |",
+      "headings": [
+        {
+          "id": "exam-blueprint-2025-2026-updates",
+          "level": 2,
+          "text": "Exam Blueprint & 2025–2026 Updates"
+        }
+      ],
+      "plainText": "Verified against the Official AWS CLF-C02 Exam Guide: Format: 65 questions (50 scored + 15 unscored) · Multiple choice & multiple response ( Choose two+ ) Duration: 90 minutes · Pass mark: 700 / 1,000 (scaled score) · No negative marking Out-of-scope tasks: No coding, no deep troubleshooting, no architecture design, no implementation, no load testing. 2025–2026 Updates Reflected: SageMaker → Amazon SageMaker AI · AWS SSO → AWS IAM Identity Center · AWS Free Tier updated July 2025 to Free/Paid account-plan credits & always-free offers · Root-user MFA enforced across account types · AWS Chatbot is out of scope · X-Ray remains in scope (OpenTelemetry noted for new instrumentation). Domain Official Weight Task Statements Approx. Questions (out of 65) --- --- --- --- 1. Cloud Concepts 24% Tasks 1.1 – 1.4 ~16 2. Security & Compliance 30% Tasks 2.1 – 2.4 ~19 3. Cloud Technology & Services 34% Tasks 3.1 – 3.8 ~22 4. Billing, Pricing & Support 12% Tasks 4.1 – 4.3 ~8",
+      "isTrackable": false
+    },
+    {
+      "id": "task-1-1",
+      "slug": "task-1-1",
+      "code": "1.1",
+      "title": "Task 1.1: Define the Benefits of the AWS Cloud",
+      "shortTitle": "Define the Benefits of the AWS Cloud",
+      "domainId": "domain-1",
+      "domainTitle": "Domain 1: Cloud Concepts",
+      "domainWeight": "24%",
+      "markdown": "## Task 1.1: Define the Benefits of the AWS Cloud\n\n### The 6 Advantages of Cloud Computing\n\n| # | Advantage | Plain English | Exam Clue Words |\n|---|---|---|---|\n| **1** | **Trade fixed (CapEx) for variable (OpEx) expense** | Pay only when you consume computing resources instead of buying servers upfront. | *pay-as-you-go*, *no upfront cost*, *variable expense* |\n| **2** | **Massive economies of scale** | AWS aggregates usage across millions of customers to lower costs and continuously reduce prices. | *lower variable costs*, *continually reduced prices* |\n| **3** | **Stop guessing capacity** | Scale up/down automatically on demand; no over-provisioning or running out. | *scale on demand*, *avoid unused capacity* |\n| **4** | **Increase speed and agility** | Spin up resources in minutes instead of weeks so teams experiment and launch faster. | *provision in minutes*, *experiment quickly* |\n| **5** | **Stop spending money running data centers** | No racks, cooling, power, or hardware maintenance—focus on your product. | *undifferentiated heavy lifting* |\n| **6** | **Go global in minutes** | Deploy apps in multiple Regions worldwide with a few clicks for low latency. | *global reach*, *low latency worldwide* |\n\n> **Trap:** *\"Trade **variable** expense for **fixed** expense\"* is **WRONG**—it is always **fixed → variable**.\n\n### Core Terms\n* **High Availability (HA):** Stays up with minimal downtime even when a component fails (e.g., Multi-AZ).\n* **Scalability:** Ability to **grow** capacity to handle more load.\n* **Elasticity:** Ability to **automatically grow AND shrink** resources dynamically as demand changes.\n* **Agility:** Speed at which you can provision resources, test, and innovate.",
+      "headings": [
+        {
+          "id": "task-1-1-define-the-benefits-of-the-aws-cloud",
+          "level": 2,
+          "text": "Task 1.1: Define the Benefits of the AWS Cloud"
+        },
+        {
+          "id": "the-6-advantages-of-cloud-computing",
+          "level": 3,
+          "text": "The 6 Advantages of Cloud Computing"
+        },
+        {
+          "id": "core-terms",
+          "level": 3,
+          "text": "Core Terms"
+        }
+      ],
+      "plainText": "Task 1.1: Define the Benefits of the AWS Cloud The 6 Advantages of Cloud Computing Advantage Plain English Exam Clue Words --- --- --- --- 1 Trade fixed (CapEx) for variable (OpEx) expense Pay only when you consume computing resources instead of buying servers upfront. pay-as-you-go , no upfront cost , variable expense 2 Massive economies of scale AWS aggregates usage across millions of customers to lower costs and continuously reduce prices. lower variable costs , continually reduced prices 3 Stop guessing capacity Scale up/down automatically on demand; no over-provisioning or running out. scale on demand , avoid unused capacity 4 Increase speed and agility Spin up resources in minutes instead of weeks so teams experiment and launch faster. provision in minutes , experiment quickly 5 Stop spending money running data centers No racks, cooling, power, or hardware maintenance—focus on your product. undifferentiated heavy lifting 6 Go global in minutes Deploy apps in multiple Regions worldwide with a few clicks for low latency. global reach , low latency worldwide Trap: \"Trade variable expense for fixed expense\" is WRONG —it is always fixed → variable . Core Terms High Availability (HA): Stays up with minimal downtime even when a component fails (e.g., Multi-AZ). Scalability: Ability to grow capacity to handle more load. Elasticity: Ability to automatically grow AND shrink resources dynamically as demand changes. Agility: Speed at which you can provision resources, test, and innovate.",
+      "isTrackable": true
+    },
+    {
+      "id": "task-1-2",
+      "slug": "task-1-2",
+      "code": "1.2",
+      "title": "Task 1.2: Identify Design Principles of the AWS Cloud",
+      "shortTitle": "Identify Design Principles of the AWS Cloud",
+      "domainId": "domain-1",
+      "domainTitle": "Domain 1: Cloud Concepts",
+      "domainWeight": "24%",
+      "markdown": "## Task 1.2: Identify Design Principles of the AWS Cloud\n\n### AWS Well-Architected Framework (6 Pillars) — `O-S-R-P-C-S`\n\n| Pillar | Core Focus | Key Exam Clue Words |\n|---|---|---|\n| **Operational Excellence** | Run, monitor, and continuously improve processes. | *small, frequent, reversible changes*, *operations as code*, *learn from failure* |\n| **Security** | Protect data, systems, and assets; manage risk. | *risk assessment*, *least privilege*, *traceability* |\n| **Reliability** | Recover from failures and scale dynamically. | *automatic recovery*, *recover from disruptions*, *scale to meet demand* |\n| **Performance Efficiency** | Use computing resources efficiently as demand changes. | *structured allocation*, *right resource type* |\n| **Cost Optimization** | Avoid unnecessary spend. | *rightsizing*, *most cost-effective* |\n| **Sustainability** | Minimize environmental impact of cloud workloads. | *maximize EC2 utilization*, *reduce reinstallation*, *Customer Carbon Footprint Tool* |\n\n**Not pillars (common distractors):** *Availability, Scalability, Elasticity, Agile development, Responsive design.*",
+      "headings": [
+        {
+          "id": "task-1-2-identify-design-principles-of-the-aws-cloud",
+          "level": 2,
+          "text": "Task 1.2: Identify Design Principles of the AWS Cloud"
+        },
+        {
+          "id": "aws-well-architected-framework-6-pillars-o-s-r-p-c-s",
+          "level": 3,
+          "text": "AWS Well-Architected Framework (6 Pillars) — O-S-R-P-C-S"
+        }
+      ],
+      "plainText": "Task 1.2: Identify Design Principles of the AWS Cloud AWS Well-Architected Framework (6 Pillars) — O-S-R-P-C-S Pillar Core Focus Key Exam Clue Words --- --- --- Operational Excellence Run, monitor, and continuously improve processes. small, frequent, reversible changes , operations as code , learn from failure Security Protect data, systems, and assets; manage risk. risk assessment , least privilege , traceability Reliability Recover from failures and scale dynamically. automatic recovery , recover from disruptions , scale to meet demand Performance Efficiency Use computing resources efficiently as demand changes. structured allocation , right resource type Cost Optimization Avoid unnecessary spend. rightsizing , most cost-effective Sustainability Minimize environmental impact of cloud workloads. maximize EC2 utilization , reduce reinstallation , Customer Carbon Footprint Tool Not pillars (common distractors): Availability, Scalability, Elasticity, Agile development, Responsive design.",
+      "isTrackable": true
+    },
+    {
+      "id": "task-1-3",
+      "slug": "task-1-3",
+      "code": "1.3",
+      "title": "Task 1.3: Benefits of and Strategies for Migration to the AWS Cloud",
+      "shortTitle": "Benefits of and Strategies for Migration to the AWS Cloud",
+      "domainId": "domain-1",
+      "domainTitle": "Domain 1: Cloud Concepts",
+      "domainWeight": "24%",
+      "markdown": "## Task 1.3: Benefits of and Strategies for Migration to the AWS Cloud\n\n### AWS Cloud Adoption Framework (CAF) — `B-P-G-P-S-O`\n\n| Perspective | Group | Focus & Key Capabilities |\n|---|---|---|\n| **Business** | Business | Value & strategy (*Data monetization*, *Data science*, *Business insights*) |\n| **People** | Business | Culture & workforce (*Cloud fluency*, *Culture evolution*, *Organization design*, *Organizational alignment*) |\n| **Governance** | Business | Policies, risk, finances (*Benefits management*, *Cloud financial management*, *Application portfolio management*, *Risk management*, *Program/project management*) |\n| **Platform** | Technical | Cloud architecture (*Data architecture*, *Platform architecture*) |\n| **Security** | Technical | Risk & protection (*IAM*, *Threat detection*, *Incident response*, *Infrastructure protection*) |\n| **Operations** | Technical | Day-to-day running (*Event management*, *Configuration & patch management*) |\n\n**4 Transformation Journey Phases (`E-A-L-S`):**\n\n```mermaid\nflowchart LR\n    E[1. Envision\\nDemonstrate business\\nvalue & outcomes] --> A[2. Align\\nIdentify capability\\ngaps across teams]\n    A --> L[3. Launch\\nDeliver pilot\\ninitiatives]\n    L --> S[4. Scale\\nExpand production\\n& realize benefits]\n```\n\n### The 7 Rs of Migration\n\n| Strategy | Meaning | Exam Trigger |\n|---|---|---|\n| **Rehost** *(Lift & shift)* | Move as-is with no code changes. | *\"no changes to workload\"* |\n| **Replatform** *(Lift, tinker & shift)* | Small optimizations, same core architecture. | *\"self-managed MySQL to RDS\"* |\n| **Refactor** *(Re-architect)* | Rebuild cloud-native. | *\"monolith to microservices\"* |\n| **Repurchase** *(Drop & shop)* | Replace with SaaS/different product. | incompatible CMS |\n| **Retire** | Decommission unused apps. | legacy systems no longer needed |\n| **Retain** | Keep on-premises for now. | regulatory/timing constraint |\n| **Relocate** | Hypervisor-level VM lift-and-shift. | VMware Cloud on AWS |",
+      "headings": [
+        {
+          "id": "task-1-3-benefits-of-and-strategies-for-migration-to-the-aws-cloud",
+          "level": 2,
+          "text": "Task 1.3: Benefits of and Strategies for Migration to the AWS Cloud"
+        },
+        {
+          "id": "aws-cloud-adoption-framework-caf-b-p-g-p-s-o",
+          "level": 3,
+          "text": "AWS Cloud Adoption Framework (CAF) — B-P-G-P-S-O"
+        },
+        {
+          "id": "the-7-rs-of-migration",
+          "level": 3,
+          "text": "The 7 Rs of Migration"
+        }
+      ],
+      "plainText": "Task 1.3: Benefits of and Strategies for Migration to the AWS Cloud AWS Cloud Adoption Framework (CAF) — B-P-G-P-S-O Perspective Group Focus & Key Capabilities --- --- --- Business Business Value & strategy ( Data monetization , Data science , Business insights ) People Business Culture & workforce ( Cloud fluency , Culture evolution , Organization design , Organizational alignment ) Governance Business Policies, risk, finances ( Benefits management , Cloud financial management , Application portfolio management , Risk management , Program/project management ) Platform Technical Cloud architecture ( Data architecture , Platform architecture ) Security Technical Risk & protection ( IAM , Threat detection , Incident response , Infrastructure protection ) Operations Technical Day-to-day running ( Event management , Configuration & patch management ) 4 Transformation Journey Phases ( E-A-L-S ): The 7 Rs of Migration Strategy Meaning Exam Trigger --- --- --- Rehost (Lift & shift) Move as-is with no code changes. \"no changes to workload\" Replatform (Lift, tinker & shift) Small optimizations, same core architecture. \"self-managed MySQL to RDS\" Refactor (Re-architect) Rebuild cloud-native. \"monolith to microservices\" Repurchase (Drop & shop) Replace with SaaS/different product. incompatible CMS Retire Decommission unused apps. legacy systems no longer needed Retain Keep on-premises for now. regulatory/timing constraint Relocate Hypervisor-level VM lift-and-shift. VMware Cloud on AWS",
+      "isTrackable": true
+    },
+    {
+      "id": "task-1-4",
+      "slug": "task-1-4",
+      "code": "1.4",
+      "title": "Task 1.4: Concepts of Cloud Economics",
+      "shortTitle": "Concepts of Cloud Economics",
+      "domainId": "domain-1",
+      "domainTitle": "Domain 1: Cloud Concepts",
+      "domainWeight": "24%",
+      "markdown": "## Task 1.4: Concepts of Cloud Economics\n\n* **CapEx vs. OpEx:** Upfront fixed hardware cost (*CapEx*) vs. pay-as-you-go variable cost (*OpEx*).\n* **TCO (Total Cost of Ownership):** Compares full on-premises cost (hardware, power, cooling, space, ops staff) vs. AWS.\n* **Licensing:** **Included license** (bundled in instance price) vs. **BYOL** (*Bring Your Own License* — per-socket/core/VM licenses require **Dedicated Hosts**).\n* **Rightsizing:** Matching instance type/size to actual workload utilization.\n* **Economies of Scale:** Lower variable prices due to AWS's bulk purchasing power.",
+      "headings": [
+        {
+          "id": "task-1-4-concepts-of-cloud-economics",
+          "level": 2,
+          "text": "Task 1.4: Concepts of Cloud Economics"
+        }
+      ],
+      "plainText": "Task 1.4: Concepts of Cloud Economics CapEx vs. OpEx: Upfront fixed hardware cost ( CapEx ) vs. pay-as-you-go variable cost ( OpEx ). TCO (Total Cost of Ownership): Compares full on-premises cost (hardware, power, cooling, space, ops staff) vs. AWS. Licensing: Included license (bundled in instance price) vs. BYOL ( Bring Your Own License — per-socket/core/VM licenses require Dedicated Hosts ). Rightsizing: Matching instance type/size to actual workload utilization. Economies of Scale: Lower variable prices due to AWS's bulk purchasing power.",
+      "isTrackable": true
+    },
+    {
+      "id": "task-2-1",
+      "slug": "task-2-1",
+      "code": "2.1",
+      "title": "Task 2.1: AWS Shared Responsibility Model",
+      "shortTitle": "AWS Shared Responsibility Model",
+      "domainId": "domain-2",
+      "domainTitle": "Domain 2: Security & Compliance",
+      "domainWeight": "30%",
+      "markdown": "## Task 2.1: AWS Shared Responsibility Model\n\n**Golden rule:** **AWS = Security OF the cloud** · **Customer = Security IN the cloud**\n\n| Layer | Responsibility |\n|---|---|\n| Customer data, classification & encryption options | **Customer** (always) |\n| IAM users, roles, MFA, policies, app code & licenses | **Customer** |\n| Guest OS patching & firewall rules (SG / NACL) on **EC2** | **Customer** |\n| **Shared controls** (*Patch mgmt, Config mgmt, Awareness & training*) | **Both** |\n| Hypervisor / Nitro virtualization & managed-service OS (**RDS, DynamoDB, S3, Lambda, WorkSpaces**) | **AWS** |\n| Physical servers, cabling, data centers, Regions, AZs, Edge Locations, power/cooling | **AWS** |\n\n```mermaid\nflowchart TB\n    subgraph C[Customer — Security IN the Cloud]\n        C1[Customer Data & Classification]\n        C2[IAM / MFA / Policies / App Code]\n        C3[EC2 Guest OS, SG, NACL, Encryption Choices]\n    end\n    subgraph A[AWS — Security OF the Cloud]\n        A1[Hypervisor & Managed-Service OS]\n        A2[Compute / Storage / DB / Network Hardware]\n        A3[Data Centers, Regions, AZs, Edge Locations]\n    end\n    C --- A\n```",
+      "headings": [
+        {
+          "id": "task-2-1-aws-shared-responsibility-model",
+          "level": 2,
+          "text": "Task 2.1: AWS Shared Responsibility Model"
+        }
+      ],
+      "plainText": "Task 2.1: AWS Shared Responsibility Model Golden rule: AWS = Security OF the cloud · Customer = Security IN the cloud Layer Responsibility --- --- Customer data, classification & encryption options Customer (always) IAM users, roles, MFA, policies, app code & licenses Customer Guest OS patching & firewall rules (SG / NACL) on EC2 Customer Shared controls ( Patch mgmt, Config mgmt, Awareness & training ) Both Hypervisor / Nitro virtualization & managed-service OS ( RDS, DynamoDB, S3, Lambda, WorkSpaces ) AWS Physical servers, cabling, data centers, Regions, AZs, Edge Locations, power/cooling AWS",
+      "isTrackable": true
+    },
+    {
+      "id": "task-2-2",
+      "slug": "task-2-2",
+      "code": "2.2",
+      "title": "Task 2.2: Cloud Security, Governance & Compliance",
+      "shortTitle": "Cloud Security, Governance & Compliance",
+      "domainId": "domain-2",
+      "domainTitle": "Domain 2: Security & Compliance",
+      "domainWeight": "30%",
+      "markdown": "## Task 2.2: Cloud Security, Governance & Compliance\n\n| Service | Purpose | Exam Clue Words |\n|---|---|---|\n| **AWS Artifact** | Download AWS compliance reports (SOC, ISO, PCI) & agreements on demand. | *\"reports for external auditor\"* |\n| **AWS Audit Manager** | Continuously collect evidence to prepare for audits. | *\"automate audit evidence\"* |\n| **AWS CloudTrail** | Records **API calls & account activity** (**who did what, when**). | *\"audit API calls\"*, *\"who terminated EC2?\"* |\n| **Amazon CloudWatch** | Monitors **metrics, logs & alarms** in real time. | *\"CPU alarm\"*, *\"billing alarm\"*, *\"performance\"* |\n| **AWS Config** | Records **configuration history** & checks compliance rules. | *\"track config changes\"*, *\"compliance drift\"* |\n| **Encryption at Rest vs. In Transit** | At rest = stored data (SSE-S3, SSE-KMS, EBS encryption); In transit = TLS/SSL (**ACM**). | *\"encrypt data stored vs. moving\"* |",
+      "headings": [
+        {
+          "id": "task-2-2-cloud-security-governance-compliance",
+          "level": 2,
+          "text": "Task 2.2: Cloud Security, Governance & Compliance"
+        }
+      ],
+      "plainText": "Task 2.2: Cloud Security, Governance & Compliance Service Purpose Exam Clue Words --- --- --- AWS Artifact Download AWS compliance reports (SOC, ISO, PCI) & agreements on demand. \"reports for external auditor\" AWS Audit Manager Continuously collect evidence to prepare for audits. \"automate audit evidence\" AWS CloudTrail Records API calls & account activity ( who did what, when ). \"audit API calls\" , \"who terminated EC2?\" Amazon CloudWatch Monitors metrics, logs & alarms in real time. \"CPU alarm\" , \"billing alarm\" , \"performance\" AWS Config Records configuration history & checks compliance rules. \"track config changes\" , \"compliance drift\" Encryption at Rest vs. In Transit At rest = stored data (SSE-S3, SSE-KMS, EBS encryption); In transit = TLS/SSL ( ACM ). \"encrypt data stored vs. moving\"",
+      "isTrackable": true
+    },
+    {
+      "id": "task-2-3",
+      "slug": "task-2-3",
+      "code": "2.3",
+      "title": "Task 2.3: AWS Access Management Capabilities",
+      "shortTitle": "AWS Access Management Capabilities",
+      "domainId": "domain-2",
+      "domainTitle": "Domain 2: Security & Compliance",
+      "domainWeight": "30%",
+      "markdown": "## Task 2.3: AWS Access Management Capabilities\n\n| Service / Feature | Purpose & Exam Clue |\n|---|---|\n| **Root User** | First sign-in identity; unrestricted. **MFA is enforced.** Never use for daily work or create root access keys. Needed for root-only tasks (e.g., closing account). |\n| **IAM User** | Person/app with long-term credentials (password for Console; **access keys** for CLI/API). |\n| **IAM Group** | Collection of users sharing attached policies. |\n| **IAM Role** | Temporary, assumable identity (**no long-term keys**). Use for **EC2 → S3**, **Lambda**, **cross-account access**. |\n| **AWS STS** | Issues **temporary, limited-privilege credentials**. |\n| **Least Privilege** | Grant only the minimum permissions required. |\n| **IAM Credential Report** | Lists all IAM users + status of **passwords, access keys & MFA**. |\n| **IAM Access Analyzer** | Identifies resources (S3, IAM roles) **shared externally**. |\n| **IAM Access Advisor** | Shows services **last accessed** by a user (date range). |\n| **AWS IAM Identity Center** *(formerly AWS SSO)* | Central **workforce SSO** across multiple AWS accounts & SAML 2.0 apps. |\n| **Amazon Cognito** | **Customer / app end-user** sign-up/sign-in & social IdPs (Google, Facebook, Apple). |\n| **AWS Directory Service** | Managed Microsoft Active Directory on AWS. |\n| **AWS Organizations** *(Free)* | Multi-account grouping, **SCPs**, automated account creation, **consolidated billing**. |\n| **AWS Control Tower** | Automated secure multi-account **landing zone** with guardrails. |",
+      "headings": [
+        {
+          "id": "task-2-3-aws-access-management-capabilities",
+          "level": 2,
+          "text": "Task 2.3: AWS Access Management Capabilities"
+        }
+      ],
+      "plainText": "Task 2.3: AWS Access Management Capabilities Service / Feature Purpose & Exam Clue --- --- Root User First sign-in identity; unrestricted. MFA is enforced. Never use for daily work or create root access keys. Needed for root-only tasks (e.g., closing account). IAM User Person/app with long-term credentials (password for Console; access keys for CLI/API). IAM Group Collection of users sharing attached policies. IAM Role Temporary, assumable identity ( no long-term keys ). Use for EC2 → S3 , Lambda , cross-account access . AWS STS Issues temporary, limited-privilege credentials . Least Privilege Grant only the minimum permissions required. IAM Credential Report Lists all IAM users + status of passwords, access keys & MFA . IAM Access Analyzer Identifies resources (S3, IAM roles) shared externally . IAM Access Advisor Shows services last accessed by a user (date range). AWS IAM Identity Center (formerly AWS SSO) Central workforce SSO across multiple AWS accounts & SAML 2.0 apps. Amazon Cognito Customer / app end-user sign-up/sign-in & social IdPs (Google, Facebook, Apple). AWS Directory Service Managed Microsoft Active Directory on AWS. AWS Organizations (Free) Multi-account grouping, SCPs , automated account creation, consolidated billing . AWS Control Tower Automated secure multi-account landing zone with guardrails.",
+      "isTrackable": true
+    },
+    {
+      "id": "task-2-4",
+      "slug": "task-2-4",
+      "code": "2.4",
+      "title": "Task 2.4: Components & Resources for Security",
+      "shortTitle": "Components & Resources for Security",
+      "domainId": "domain-2",
+      "domainTitle": "Domain 2: Security & Compliance",
+      "domainWeight": "30%",
+      "markdown": "## Task 2.4: Components & Resources for Security\n\n| Service | Protects Against / Does | Exam Clue Words |\n|---|---|---|\n| **AWS Shield** | **DDoS** protection (Standard free, always-on; Advanced paid). | *\"DDoS\"* |\n| **AWS WAF** | Layer-7 web firewall: blocks **SQL injection, XSS** on CloudFront, ALB, API Gateway. | *\"SQLi / XSS / HTTP requests\"* |\n| **AWS Firewall Manager** | Centrally manage **WAF, Shield & VPC Security Groups** across Organizations. | *\"multi-account firewall rules\"* |\n| **Amazon GuardDuty** | ML-based **threat detection** (monitors CloudTrail, VPC Flow Logs, DNS). | *\"active threats / malicious IPs\"* |\n| **Amazon Inspector** | Automated **vulnerability scanning** (EC2, ECR containers, Lambda). | *\"scan vulnerabilities\"* |\n| **Amazon Macie** | Discovers & protects **sensitive data (PII) in S3** using ML. | *\"sensitive data in S3\"* |\n| **Amazon Detective** | ML-based **root-cause investigation** of security findings. | *\"investigate security findings\"* |\n| **AWS Security Hub** | **CSPM** dashboard aggregating alerts from AWS & partners. | *\"central security posture\"* |\n| **AWS KMS** | Managed **encryption keys** (EBS, S3 SSE-KMS, RDS). | *\"managed key encryption\"* |\n| **AWS CloudHSM** | Dedicated single-tenant **hardware security module**. | *\"dedicated HSM / own key hardware\"* |\n| **AWS Secrets Manager** | Stores & **automatically rotates** DB credentials/API keys. | *\"rotate credentials automatically\"* |\n| **SSM Parameter Store** | Cheap/free centralized **config values & passwords**. | *\"MOST cost-effective config store\"* |\n| **AWS Certificate Manager (ACM)** | Provisions & renews **SSL/TLS certificates**. | *\"HTTPS certificates\"* |\n| **Security Group vs. NACL** | **SG:** Instance level, stateful, allow-only · **NACL:** Subnet level, stateless, allow + deny. | *\"instance vs. subnet firewall\"* |\n| **AWS Marketplace** | Buy **third-party security appliances/software** (SaaS/AMIs). | *\"third-party intrusion detection\"* |\n| **AWS Trusted Advisor** | Best-practice checks (cost, performance, security, fault tolerance, service limits). | *\"open port 22/3389\"*, *\"unrotated keys\"* |\n| **AWS Trust & Safety Team** | Report abuse of AWS resources. | *\"report abuse\"* |",
+      "headings": [
+        {
+          "id": "task-2-4-components-resources-for-security",
+          "level": 2,
+          "text": "Task 2.4: Components & Resources for Security"
+        }
+      ],
+      "plainText": "Task 2.4: Components & Resources for Security Service Protects Against / Does Exam Clue Words --- --- --- AWS Shield DDoS protection (Standard free, always-on; Advanced paid). \"DDoS\" AWS WAF Layer-7 web firewall: blocks SQL injection, XSS on CloudFront, ALB, API Gateway. \"SQLi / XSS / HTTP requests\" AWS Firewall Manager Centrally manage WAF, Shield & VPC Security Groups across Organizations. \"multi-account firewall rules\" Amazon GuardDuty ML-based threat detection (monitors CloudTrail, VPC Flow Logs, DNS). \"active threats / malicious IPs\" Amazon Inspector Automated vulnerability scanning (EC2, ECR containers, Lambda). \"scan vulnerabilities\" Amazon Macie Discovers & protects sensitive data (PII) in S3 using ML. \"sensitive data in S3\" Amazon Detective ML-based root-cause investigation of security findings. \"investigate security findings\" AWS Security Hub CSPM dashboard aggregating alerts from AWS & partners. \"central security posture\" AWS KMS Managed encryption keys (EBS, S3 SSE-KMS, RDS). \"managed key encryption\" AWS CloudHSM Dedicated single-tenant hardware security module . \"dedicated HSM / own key hardware\" AWS Secrets Manager Stores & automatically rotates DB credentials/API keys. \"rotate credentials automatically\" SSM Parameter Store Cheap/free centralized config values & passwords . \"MOST cost-effective config store\" AWS Certificate Manager (ACM) Provisions & renews SSL/TLS certificates . \"HTTPS certificates\" Security Group vs. NACL SG: Instance level, stateful, allow-only · NACL: Subnet level, stateless, allow + deny. \"instance vs. subnet firewall\" AWS Marketplace Buy third-party security appliances/software (SaaS/AMIs). \"third-party intrusion detection\" AWS Trusted Advisor Best-practice checks (cost, performance, security, fault tolerance, service limits). \"open port 22/3389\" , \"unrotated keys\" AWS Trust & Safety Team Report abuse of AWS resources. \"report abuse\"",
+      "isTrackable": true
+    },
+    {
+      "id": "task-3-1",
+      "slug": "task-3-1",
+      "code": "3.1",
+      "title": "Task 3.1: Methods of Deploying & Operating in the AWS Cloud",
+      "shortTitle": "Methods of Deploying & Operating in the AWS Cloud",
+      "domainId": "domain-3",
+      "domainTitle": "Domain 3: Cloud Technology & Services",
+      "domainWeight": "34%",
+      "markdown": "## Task 3.1: Methods of Deploying & Operating in the AWS Cloud\n\n* **AWS Management Console:** Web browser GUI (manual, one-off tasks).\n* **AWS CLI:** Unified command-line/scripting tool.\n* **AWS SDK:** Language libraries (Python, Java, JS) to call AWS **from application code**.\n* **AWS CloudShell:** Pre-authenticated browser-based terminal inside the Console.\n* **AWS CloudFormation:** **Infrastructure as Code (IaC)** using JSON/YAML templates for repeatable multi-Region stacks.\n* **AWS CDK:** Define infrastructure in programming languages (generates CloudFormation).\n* **AWS Elastic Beanstalk:** Upload app code; AWS provisions compute, ELB, Auto Scaling, and monitoring.\n* **AWS Service Catalog:** Govern approved IaC products that users can deploy.\n* **Deployment Models:** **Cloud** (all-in AWS) · **Hybrid** (AWS + on-prem) · **On-premises** (own data center).\n\n### Deployment Models Comparison\n\n```mermaid\nflowchart LR\n    C[\"Cloud (All-in AWS)\\nNo owned data centers\\nFull elasticity & managed infra\"] --- H[\"Hybrid\\nAWS + On-Premises\\nVPN / Direct Connect / Outposts\"] --- O[\"On-Premises\\nPrivate data center\\nFull physical control\"]\n```\n",
+      "headings": [
+        {
+          "id": "task-3-1-methods-of-deploying-operating-in-the-aws-cloud",
+          "level": 2,
+          "text": "Task 3.1: Methods of Deploying & Operating in the AWS Cloud"
+        },
+        {
+          "id": "deployment-models-comparison",
+          "level": 3,
+          "text": "Deployment Models Comparison"
+        }
+      ],
+      "plainText": "Task 3.1: Methods of Deploying & Operating in the AWS Cloud AWS Management Console: Web browser GUI (manual, one-off tasks). AWS CLI: Unified command-line/scripting tool. AWS SDK: Language libraries (Python, Java, JS) to call AWS from application code . AWS CloudShell: Pre-authenticated browser-based terminal inside the Console. AWS CloudFormation: Infrastructure as Code (IaC) using JSON/YAML templates for repeatable multi-Region stacks. AWS CDK: Define infrastructure in programming languages (generates CloudFormation). AWS Elastic Beanstalk: Upload app code; AWS provisions compute, ELB, Auto Scaling, and monitoring. AWS Service Catalog: Govern approved IaC products that users can deploy. Deployment Models: Cloud (all-in AWS) · Hybrid (AWS + on-prem) · On-premises (own data center). Deployment Models Comparison",
+      "isTrackable": true
+    },
+    {
+      "id": "task-3-2",
+      "slug": "task-3-2",
+      "code": "3.2",
+      "title": "Task 3.2: AWS Global Infrastructure",
+      "shortTitle": "AWS Global Infrastructure",
+      "domainId": "domain-3",
+      "domainTitle": "Domain 3: Cloud Technology & Services",
+      "domainWeight": "34%",
+      "markdown": "## Task 3.2: AWS Global Infrastructure\n\n```mermaid\nflowchart TB\n    R[AWS Region\\nIndependent geographic area]\n    R --> AZ1[Availability Zone 1\\n1+ data centers]\n    R --> AZ2[Availability Zone 2\\n1+ data centers]\n    R --> AZ3[Availability Zone 3\\n1+ data centers]\n    E[Edge Locations\\nCloudFront / Global Accelerator] -.-> R\n```\n\n* **AWS Region:** Independent geographic area. Pick by **data sovereignty/compliance**, **latency**, **service availability**, **price**.\n* **Availability Zone (AZ):** 1+ discrete data centers with redundant power & networking.\n* **Edge Locations:** Global cache/entry points for **CloudFront** and **Global Accelerator**.\n* **AWS Outposts:** AWS hardware installed **in your own data center** (data residency + low latency).\n* **AWS Local Zones:** AWS extension near large metro cities.\n* **AWS Wavelength:** AWS compute inside **5G telecom** networks.",
+      "headings": [
+        {
+          "id": "task-3-2-aws-global-infrastructure",
+          "level": 2,
+          "text": "Task 3.2: AWS Global Infrastructure"
+        }
+      ],
+      "plainText": "Task 3.2: AWS Global Infrastructure AWS Region: Independent geographic area. Pick by data sovereignty/compliance , latency , service availability , price . Availability Zone (AZ): 1+ discrete data centers with redundant power & networking. Edge Locations: Global cache/entry points for CloudFront and Global Accelerator . AWS Outposts: AWS hardware installed in your own data center (data residency + low latency). AWS Local Zones: AWS extension near large metro cities. AWS Wavelength: AWS compute inside 5G telecom networks.",
+      "isTrackable": true
+    },
+    {
+      "id": "task-3-3",
+      "slug": "task-3-3",
+      "code": "3.3",
+      "title": "Task 3.3: AWS Compute Services",
+      "shortTitle": "AWS Compute Services",
+      "domainId": "domain-3",
+      "domainTitle": "Domain 3: Cloud Technology & Services",
+      "domainWeight": "34%",
+      "markdown": "## Task 3.3: AWS Compute Services\n\n| Service | Category | Key Exam Facts |\n|---|---|---|\n| **Amazon EC2** | Virtual servers | Full OS control; families: General, **Compute optimized** (CPU), Memory, Storage, Accelerated (GPU). Linux connect: SSH, EC2 Instance Connect, SSM Session Manager. |\n| **EC2 Auto Scaling** | Elastic scaling | Adds/removes instances (**scale out/in**) via CloudWatch alarms; replaces impaired instances. |\n| **Elastic Load Balancing (ELB)** | Traffic distribution | **ALB** (HTTP/HTTPS, supports WAF) · **NLB** (TCP/UDP, ultra-fast) · **GWLB** (3rd-party virtual appliances). |\n| **AWS Lambda** | Serverless functions | Event-driven, pay per request/duration, **max 15-minute runtime**. |\n| **Amazon ECS** | Container orchestration | AWS-native Docker containers at scale. |\n| **Amazon EKS** | Managed Kubernetes | Kubernetes on AWS. |\n| **AWS Fargate** | Serverless containers | Compute engine for ECS/EKS with **no servers to manage**. |\n| **Amazon Lightsail** | Simple VPS | Pre-configured app stacks, fixed monthly pricing. |\n| **AWS Batch** | Batch jobs | Plans & runs hundreds of thousands of batch jobs (pairs with Spot). |\n| **EC2 Image Builder** | Image pipeline | Automates creation/testing of custom AMIs. |",
+      "headings": [
+        {
+          "id": "task-3-3-aws-compute-services",
+          "level": 2,
+          "text": "Task 3.3: AWS Compute Services"
+        }
+      ],
+      "plainText": "Task 3.3: AWS Compute Services Service Category Key Exam Facts --- --- --- Amazon EC2 Virtual servers Full OS control; families: General, Compute optimized (CPU), Memory, Storage, Accelerated (GPU). Linux connect: SSH, EC2 Instance Connect, SSM Session Manager. EC2 Auto Scaling Elastic scaling Adds/removes instances ( scale out/in ) via CloudWatch alarms; replaces impaired instances. Elastic Load Balancing (ELB) Traffic distribution ALB (HTTP/HTTPS, supports WAF) · NLB (TCP/UDP, ultra-fast) · GWLB (3rd-party virtual appliances). AWS Lambda Serverless functions Event-driven, pay per request/duration, max 15-minute runtime . Amazon ECS Container orchestration AWS-native Docker containers at scale. Amazon EKS Managed Kubernetes Kubernetes on AWS. AWS Fargate Serverless containers Compute engine for ECS/EKS with no servers to manage . Amazon Lightsail Simple VPS Pre-configured app stacks, fixed monthly pricing. AWS Batch Batch jobs Plans & runs hundreds of thousands of batch jobs (pairs with Spot). EC2 Image Builder Image pipeline Automates creation/testing of custom AMIs.",
+      "isTrackable": true
+    },
+    {
+      "id": "task-3-4",
+      "slug": "task-3-4",
+      "code": "3.4",
+      "title": "Task 3.4: AWS Database Services",
+      "shortTitle": "AWS Database Services",
+      "domainId": "domain-3",
+      "domainTitle": "Domain 3: Cloud Technology & Services",
+      "domainWeight": "34%",
+      "markdown": "## Task 3.4: AWS Database Services\n\n| Service | Model | Key Exam Facts |\n|---|---|---|\n| **Amazon RDS** | Managed Relational (OLTP) | MySQL, PostgreSQL, MariaDB, Oracle, SQL Server. **Multi-AZ** = HA failover (synchronous). **Read Replica** = scale reads. |\n| **Amazon Aurora** | Cloud-native Relational | MySQL/PostgreSQL compatible; high performance. **Aurora Serverless** = infrequent/variable use. |\n| **Amazon DynamoDB** | Serverless **NoSQL** | Key-value/document, sub-millisecond latency at scale, auto scaling. |\n| **Amazon ElastiCache** | In-memory cache | Redis/Memcached to speed up reads. |\n| **Amazon Redshift** | **Data Warehouse** (OLAP) | Petabyte analytics. **Redshift Serverless** = no infrastructure management. |\n| **Amazon Neptune** | **Graph** database | Connected relationships, fraud detection. |\n| **Amazon Timestream** | **Time-series** database | Trillions of time-stamped events/day. |\n| **Amazon DocumentDB** | Document database | MongoDB-compatible JSON storage. |\n| **AWS DMS (+ SCT)** | Database Migration | Moves databases to AWS managed services (SCT converts commercial schemas). |",
+      "headings": [
+        {
+          "id": "task-3-4-aws-database-services",
+          "level": 2,
+          "text": "Task 3.4: AWS Database Services"
+        }
+      ],
+      "plainText": "Task 3.4: AWS Database Services Service Model Key Exam Facts --- --- --- Amazon RDS Managed Relational (OLTP) MySQL, PostgreSQL, MariaDB, Oracle, SQL Server. Multi-AZ = HA failover (synchronous). Read Replica = scale reads. Amazon Aurora Cloud-native Relational MySQL/PostgreSQL compatible; high performance. Aurora Serverless = infrequent/variable use. Amazon DynamoDB Serverless NoSQL Key-value/document, sub-millisecond latency at scale, auto scaling. Amazon ElastiCache In-memory cache Redis/Memcached to speed up reads. Amazon Redshift Data Warehouse (OLAP) Petabyte analytics. Redshift Serverless = no infrastructure management. Amazon Neptune Graph database Connected relationships, fraud detection. Amazon Timestream Time-series database Trillions of time-stamped events/day. Amazon DocumentDB Document database MongoDB-compatible JSON storage. AWS DMS (+ SCT) Database Migration Moves databases to AWS managed services (SCT converts commercial schemas).",
+      "isTrackable": true
+    },
+    {
+      "id": "task-3-5",
+      "slug": "task-3-5",
+      "code": "3.5",
+      "title": "Task 3.5: AWS Network Services",
+      "shortTitle": "AWS Network Services",
+      "domainId": "domain-3",
+      "domainTitle": "Domain 3: Cloud Technology & Services",
+      "domainWeight": "34%",
+      "markdown": "## Task 3.5: AWS Network Services\n\n| Component / Service | Purpose |\n|---|---|\n| **Amazon VPC** | Logically isolated virtual network (subnets, route tables, gateways, SGs, NACLs). |\n| **Internet Gateway (IGW)** | Two-way internet access for **public subnets**. |\n| **NAT Gateway** | **Outbound-only** internet for **private subnets** (blocks inbound). |\n| **VPC Flow Logs** | Captures IP traffic info on VPC network interfaces. |\n| **VPC Peering** | Private 1-to-1 link between **2 VPCs**. |\n| **AWS Transit Gateway** | Central **hub / cloud router** linking many VPCs + on-premises. |\n| **AWS Direct Connect (DX)** | **Dedicated private** fiber connection on-prem ↔ AWS (consistent low latency; needs ISP/colocation). |\n| **AWS Site-to-Site VPN** | Encrypted tunnel over the **public internet**. |\n| **AWS PrivateLink / VPC Endpoints** | Private access to AWS/partner services without internet. |\n| **Amazon Route 53** | Highly available DNS service & routing/failover. |\n| **Amazon CloudFront** | Global **CDN** using edge locations. |\n| **AWS Global Accelerator** | Routes traffic over AWS global backbone for fast multi-Region failover. |",
+      "headings": [
+        {
+          "id": "task-3-5-aws-network-services",
+          "level": 2,
+          "text": "Task 3.5: AWS Network Services"
+        }
+      ],
+      "plainText": "Task 3.5: AWS Network Services Component / Service Purpose --- --- Amazon VPC Logically isolated virtual network (subnets, route tables, gateways, SGs, NACLs). Internet Gateway (IGW) Two-way internet access for public subnets . NAT Gateway Outbound-only internet for private subnets (blocks inbound). VPC Flow Logs Captures IP traffic info on VPC network interfaces. VPC Peering Private 1-to-1 link between 2 VPCs . AWS Transit Gateway Central hub / cloud router linking many VPCs + on-premises. AWS Direct Connect (DX) Dedicated private fiber connection on-prem ↔ AWS (consistent low latency; needs ISP/colocation). AWS Site-to-Site VPN Encrypted tunnel over the public internet . AWS PrivateLink / VPC Endpoints Private access to AWS/partner services without internet. Amazon Route 53 Highly available DNS service & routing/failover. Amazon CloudFront Global CDN using edge locations. AWS Global Accelerator Routes traffic over AWS global backbone for fast multi-Region failover.",
+      "isTrackable": true
+    },
+    {
+      "id": "task-3-6",
+      "slug": "task-3-6",
+      "code": "3.6",
+      "title": "Task 3.6: AWS Storage Services",
+      "shortTitle": "AWS Storage Services",
+      "domainId": "domain-3",
+      "domainTitle": "Domain 3: Cloud Technology & Services",
+      "domainWeight": "34%",
+      "markdown": "## Task 3.6: AWS Storage Services\n\n| Service | Type | Key Exam Facts |\n|---|---|---|\n| **Amazon S3** | **Object** (11 nines) | Unlimited, static sites, logs, public URLs. Classes: **Standard** → **Intelligent-Tiering** → **Standard-IA** → **One Zone-IA** → **Glacier Instant** → **Glacier Flexible** (<12 h) → **Deep Archive** (12–48 h). Features: **Versioning, Lifecycle, Transfer Acceleration, Inventory, SSE-S3/SSE-KMS**. |\n| **Amazon EBS** | **Block** | Persistent disk for **1 EC2 instance** (encrypt with KMS; snapshots to S3). |\n| **EC2 Instance Store** | **Ephemeral block** | Temporary host disk; **lost on stop/terminate**. |\n| **Amazon EFS** | **File (NFS)** | Shared Linux file system across **multiple EC2 instances**. |\n| **Amazon FSx** | **File** | **FSx for Windows File Server** (SMB/AD) · **FSx for Lustre** (HPC). |\n| **AWS Storage Gateway** | **Hybrid** | Local cache + cloud: **S3 File**, **FSx File**, **Volume**, **Tape**. |\n| **AWS DataSync** | **Online transfer** | Fast encrypted & validated transfer (on-prem ↔ AWS or AWS ↔ AWS). |\n| **AWS Snow Family** | **Offline transfer** | *Exam bank:* **Snowball Edge** (TB–PB, 10 free days, ingress free), **Snowmobile** (50–75 PB). *(Legacy/closed to new customers.)* |\n| **AWS Backup** | **Central backup** | Policy-driven backups across compute, storage, and DB services. |",
+      "headings": [
+        {
+          "id": "task-3-6-aws-storage-services",
+          "level": 2,
+          "text": "Task 3.6: AWS Storage Services"
+        }
+      ],
+      "plainText": "Task 3.6: AWS Storage Services Service Type Key Exam Facts --- --- --- Amazon S3 Object (11 nines) Unlimited, static sites, logs, public URLs. Classes: Standard → Intelligent-Tiering → Standard-IA → One Zone-IA → Glacier Instant → Glacier Flexible (<12 h) → Deep Archive (12–48 h). Features: Versioning, Lifecycle, Transfer Acceleration, Inventory, SSE-S3/SSE-KMS . Amazon EBS Block Persistent disk for 1 EC2 instance (encrypt with KMS; snapshots to S3). EC2 Instance Store Ephemeral block Temporary host disk; lost on stop/terminate . Amazon EFS File (NFS) Shared Linux file system across multiple EC2 instances . Amazon FSx File FSx for Windows File Server (SMB/AD) · FSx for Lustre (HPC). AWS Storage Gateway Hybrid Local cache + cloud: S3 File , FSx File , Volume , Tape . AWS DataSync Online transfer Fast encrypted & validated transfer (on-prem ↔ AWS or AWS ↔ AWS). AWS Snow Family Offline transfer Exam bank: Snowball Edge (TB–PB, 10 free days, ingress free), Snowmobile (50–75 PB). (Legacy/closed to new customers.) AWS Backup Central backup Policy-driven backups across compute, storage, and DB services.",
+      "isTrackable": true
+    },
+    {
+      "id": "task-3-7",
+      "slug": "task-3-7",
+      "code": "3.7",
+      "title": "Task 3.7: AI/ML & Analytics Services",
+      "shortTitle": "AI/ML & Analytics Services",
+      "domainId": "domain-3",
+      "domainTitle": "Domain 3: Cloud Technology & Services",
+      "domainWeight": "34%",
+      "markdown": "## Task 3.7: AI/ML & Analytics Services\n\n| Service | Category | One-Line Purpose |\n|---|---|---|\n| **Amazon Athena** | Analytics | Serverless **SQL queries directly on S3** (pay per query). |\n| **AWS Glue** | Analytics | Serverless **ETL** (discover, prepare, integrate data). |\n| **Amazon QuickSight** | Analytics / BI | Interactive dashboards & ML insights (*QuickSight Q* = NLP questions). |\n| **Amazon Kinesis** | Analytics | Real-time streaming data ingestion & processing. |\n| **Amazon EMR** | Analytics | Managed big data (Hadoop / Spark). |\n| **Amazon OpenSearch** | Analytics | Search and log analytics. |\n| **Amazon SageMaker AI** | AI/ML | Build, train, and deploy custom ML models. |\n| **Amazon Rekognition** | AI/ML | Analyze **images and videos** (faces, objects). |\n| **Amazon Polly / Transcribe** | AI/ML | **Text → speech** / **Speech → text**. |\n| **Amazon Comprehend** | AI/ML | **NLP** — classify text, sentiment, entities. |\n| **Amazon Kendra** | AI/ML | Intelligent enterprise **document search**. |\n| **Amazon Lex** | AI/ML | Conversational **chatbots** (voice/text). |\n| **Amazon Personalize** | AI/ML | Real-time **product recommendations**. |\n| **Amazon Textract / Translate** | AI/ML | Extract text from scanned forms / language translation. |",
+      "headings": [
+        {
+          "id": "task-3-7-ai-ml-analytics-services",
+          "level": 2,
+          "text": "Task 3.7: AI/ML & Analytics Services"
+        }
+      ],
+      "plainText": "Task 3.7: AI/ML & Analytics Services Service Category One-Line Purpose --- --- --- Amazon Athena Analytics Serverless SQL queries directly on S3 (pay per query). AWS Glue Analytics Serverless ETL (discover, prepare, integrate data). Amazon QuickSight Analytics / BI Interactive dashboards & ML insights ( QuickSight Q = NLP questions). Amazon Kinesis Analytics Real-time streaming data ingestion & processing. Amazon EMR Analytics Managed big data (Hadoop / Spark). Amazon OpenSearch Analytics Search and log analytics. Amazon SageMaker AI AI/ML Build, train, and deploy custom ML models. Amazon Rekognition AI/ML Analyze images and videos (faces, objects). Amazon Polly / Transcribe AI/ML Text → speech / Speech → text . Amazon Comprehend AI/ML NLP — classify text, sentiment, entities. Amazon Kendra AI/ML Intelligent enterprise document search . Amazon Lex AI/ML Conversational chatbots (voice/text). Amazon Personalize AI/ML Real-time product recommendations . Amazon Textract / Translate AI/ML Extract text from scanned forms / language translation.",
+      "isTrackable": true
+    },
+    {
+      "id": "task-3-8",
+      "slug": "task-3-8",
+      "code": "3.8",
+      "title": "Task 3.8: Other Official In-Scope AWS Services",
+      "shortTitle": "Other Official In-Scope AWS Services",
+      "domainId": "domain-3",
+      "domainTitle": "Domain 3: Cloud Technology & Services",
+      "domainWeight": "34%",
+      "markdown": "## Task 3.8: Other Official In-Scope AWS Services\n\n*(Includes services from the official exam guide that are easy to miss if you only read the 450 PDFs.)*\n\n| Category | Service | One-Line Purpose |\n|---|---|---|\n| **Application Integration** | **Amazon SQS** | Pull **message queue** (decoupling; **FIFO** option). |\n| | **Amazon SNS** | **Pub/Sub** push notifications (email, SMS, CloudWatch alarms). |\n| | **Amazon EventBridge** | Serverless **event bus** routing events from AWS/SaaS. |\n| | **AWS Step Functions** | Orchestrate multi-step serverless workflows. |\n| **Business Apps** | **Amazon Connect** | Cloud **contact center** (voice & chat). |\n| | **Amazon SES** | Bulk **email** sending service. |\n| **Developer Tools** | **CodePipeline / CodeBuild / CodeDeploy / CodeArtifact** | CI/CD orchestration / compile & test / automated deploy / package repository. |\n| | **AWS AppConfig / AWS X-Ray** | Dynamic app config / distributed tracing *(OpenTelemetry recommended for new apps)*. |\n| **End-User Computing** | **Amazon WorkSpaces** | Managed virtual desktops. |\n| | **Amazon AppStream 2.0** | Stream heavy desktop apps to thin laptops. |\n| | **Amazon WorkSpaces Web** | Secure browser access to internal web apps. |\n| **Frontend / Mobile** | **AWS Amplify** | Build & host full-stack web/mobile apps quickly. |\n| | **AWS AppSync** | Managed GraphQL APIs with real-time sync. |\n| **IoT** | **AWS IoT Core / IoT Greengrass** | Connect IoT devices to AWS / run local edge compute on devices. |\n| **Customer Engagement** | **AWS Activate / AWS IQ** | Startup credits & support / hire vetted freelance AWS experts. |",
+      "headings": [
+        {
+          "id": "task-3-8-other-official-in-scope-aws-services",
+          "level": 2,
+          "text": "Task 3.8: Other Official In-Scope AWS Services"
+        }
+      ],
+      "plainText": "Task 3.8: Other Official In-Scope AWS Services (Includes services from the official exam guide that are easy to miss if you only read the 450 PDFs.) Category Service One-Line Purpose --- --- --- Application Integration Amazon SQS Pull message queue (decoupling; FIFO option). Amazon SNS Pub/Sub push notifications (email, SMS, CloudWatch alarms). Amazon EventBridge Serverless event bus routing events from AWS/SaaS. AWS Step Functions Orchestrate multi-step serverless workflows. Business Apps Amazon Connect Cloud contact center (voice & chat). Amazon SES Bulk email sending service. Developer Tools CodePipeline / CodeBuild / CodeDeploy / CodeArtifact CI/CD orchestration / compile & test / automated deploy / package repository. AWS AppConfig / AWS X-Ray Dynamic app config / distributed tracing (OpenTelemetry recommended for new apps) . End-User Computing Amazon WorkSpaces Managed virtual desktops. Amazon AppStream 2.0 Stream heavy desktop apps to thin laptops. Amazon WorkSpaces Web Secure browser access to internal web apps. Frontend / Mobile AWS Amplify Build & host full-stack web/mobile apps quickly. AWS AppSync Managed GraphQL APIs with real-time sync. IoT AWS IoT Core / IoT Greengrass Connect IoT devices to AWS / run local edge compute on devices. Customer Engagement AWS Activate / AWS IQ Startup credits & support / hire vetted freelance AWS experts.",
+      "isTrackable": true
+    },
+    {
+      "id": "task-4-1",
+      "slug": "task-4-1",
+      "code": "4.1",
+      "title": "Task 4.1: Compare AWS Pricing Models",
+      "shortTitle": "Compare AWS Pricing Models",
+      "domainId": "domain-4",
+      "domainTitle": "Domain 4: Billing, Pricing & Support",
+      "domainWeight": "12%",
+      "markdown": "## Task 4.1: Compare AWS Pricing Models\n\n| Model | Discount | Commitment | Best For |\n|---|---|---|---|\n| **Spot Instances** | Up to **90%** | None (interruptible) | Stateless, fault-tolerant, batch, ML, dev/test. |\n| **Savings Plans / Reserved Instances (RI)** | Up to **~72%** | **1 or 3 years** | Steady, predictable, uninterruptible production workloads. *(Savings Plans cover EC2, Fargate, Lambda, **SageMaker AI**.)* |\n| **On-Demand Instances** | 0% | None (per-second on Linux) | Short, spiky, experimental, or unpredictable uninterruptible workloads. |\n| **Dedicated Hosts** | — | Dedicated physical server | **BYOL** (per-socket/core/VM) & strict compliance. |\n\n* **Data Transfer Rule:** **Inbound** data transfer from the internet into AWS is **FREE**. Outbound to the internet is charged.\n* **AWS Free Tier (Updated July 2025):** Newer accounts use the **Free/Paid account-plan model** with credits and always-free offers (legacy accounts may still have the older 12-month structure).",
+      "headings": [
+        {
+          "id": "task-4-1-compare-aws-pricing-models",
+          "level": 2,
+          "text": "Task 4.1: Compare AWS Pricing Models"
+        }
+      ],
+      "plainText": "Task 4.1: Compare AWS Pricing Models Model Discount Commitment Best For --- --- --- --- Spot Instances Up to 90% None (interruptible) Stateless, fault-tolerant, batch, ML, dev/test. Savings Plans / Reserved Instances (RI) Up to ~72% 1 or 3 years Steady, predictable, uninterruptible production workloads. (Savings Plans cover EC2, Fargate, Lambda, SageMaker AI .) On-Demand Instances 0% None (per-second on Linux) Short, spiky, experimental, or unpredictable uninterruptible workloads. Dedicated Hosts — Dedicated physical server BYOL (per-socket/core/VM) & strict compliance. Data Transfer Rule: Inbound data transfer from the internet into AWS is FREE . Outbound to the internet is charged. AWS Free Tier (Updated July 2025): Newer accounts use the Free/Paid account-plan model with credits and always-free offers (legacy accounts may still have the older 12-month structure).",
+      "isTrackable": true
+    },
+    {
+      "id": "task-4-2",
+      "slug": "task-4-2",
+      "code": "4.2",
+      "title": "Task 4.2: Billing, Budget & Cost Management Resources",
+      "shortTitle": "Billing, Budget & Cost Management Resources",
+      "domainId": "domain-4",
+      "domainTitle": "Domain 4: Billing, Pricing & Support",
+      "domainWeight": "12%",
+      "markdown": "## Task 4.2: Billing, Budget & Cost Management Resources\n\n| Tool | Timeframe | Purpose |\n|---|---|---|\n| **AWS Pricing Calculator** | **Future** | Estimate monthly cost **before** deploying. |\n| **Migration Evaluator** | **Future** | Data-driven business case for on-prem → AWS. |\n| **AWS Cost Explorer** | **Past + Forecast** | Visualize spending over time; free EC2 rightsizing recommendations. |\n| **AWS Budgets** | **Present / Alerts** | Set custom spending thresholds & get **alerts** when exceeded. |\n| **AWS Cost & Usage Report (CUR)** | **Granular Raw** | Most detailed billing data; feeds **QuickSight** dashboards. |\n| **Cost Allocation Tags** | Categorize | Track costs by department, environment, or app. |\n| **Consolidated Billing** *(Organizations)* | Multi-account | Single bill + pooled **volume discounts**. |\n| **AWS Compute Optimizer** | Optimization | ML-based **rightsizing** recommendations for EC2, EBS, Lambda. |\n| **AWS Trusted Advisor** | Best practices | Checks cost, performance, security, fault tolerance, service limits. |\n| **AWS Customer Carbon Footprint Tool** | Sustainability | Track & forecast AWS emissions. |",
+      "headings": [
+        {
+          "id": "task-4-2-billing-budget-cost-management-resources",
+          "level": 2,
+          "text": "Task 4.2: Billing, Budget & Cost Management Resources"
+        }
+      ],
+      "plainText": "Task 4.2: Billing, Budget & Cost Management Resources Tool Timeframe Purpose --- --- --- AWS Pricing Calculator Future Estimate monthly cost before deploying. Migration Evaluator Future Data-driven business case for on-prem → AWS. AWS Cost Explorer Past + Forecast Visualize spending over time; free EC2 rightsizing recommendations. AWS Budgets Present / Alerts Set custom spending thresholds & get alerts when exceeded. AWS Cost & Usage Report (CUR) Granular Raw Most detailed billing data; feeds QuickSight dashboards. Cost Allocation Tags Categorize Track costs by department, environment, or app. Consolidated Billing (Organizations) Multi-account Single bill + pooled volume discounts . AWS Compute Optimizer Optimization ML-based rightsizing recommendations for EC2, EBS, Lambda. AWS Trusted Advisor Best practices Checks cost, performance, security, fault tolerance, service limits. AWS Customer Carbon Footprint Tool Sustainability Track & forecast AWS emissions.",
+      "isTrackable": true
+    },
+    {
+      "id": "task-4-3",
+      "slug": "task-4-3",
+      "code": "4.3",
+      "title": "Task 4.3: Technical Resources & AWS Support Options",
+      "shortTitle": "Technical Resources & AWS Support Options",
+      "domainId": "domain-4",
+      "domainTitle": "Domain 4: Billing, Pricing & Support",
+      "domainWeight": "12%",
+      "markdown": "## Task 4.3: Technical Resources & AWS Support Options\n\n### AWS Support Plans Ladder\n\n| Plan | Highlights |\n|---|---|\n| **Basic** *(Free)* | Docs, whitepapers, Health Dashboard, core Trusted Advisor checks, customer service. |\n| **Developer** | Business-hours email support (testing/development). |\n| **Business** | 24/7 phone/email/chat with cloud support engineers; **full** Trusted Advisor checks. |\n| **Enterprise On-Ramp** | Pool of TAMs; business-critical workloads. |\n| **Enterprise** | **Designated TAM**, **Concierge support**, Well-Architected reviews, **Infrastructure Event Management (IEM)**. |\n\n*(Note: AWS updated classic Support plans in late 2025 to Business Support+ / Enterprise Support / Unified Operations; know both the classic ladder above for legacy questions and TAM/IEM mapping.)*\n\n### Help & Ecosystem Resources\n* **AWS Health Dashboard** (+ Health API): Service outages & account-specific events.\n* **AWS re:Post:** Free community Q&A and best-practice articles.\n* **AWS Architecture Center:** Reference solution designs.\n* **AWS Professional Services:** Global AWS experts for complex migrations.\n* **AWS Managed Services (AMS):** AWS operates your environment (landing zone, network mgmt).\n* **AWS Partner Network (APN):** Third-party consultants.\n* **AWS Marketplace:** Buy third-party software & security appliances.",
+      "headings": [
+        {
+          "id": "task-4-3-technical-resources-aws-support-options",
+          "level": 2,
+          "text": "Task 4.3: Technical Resources & AWS Support Options"
+        },
+        {
+          "id": "aws-support-plans-ladder",
+          "level": 3,
+          "text": "AWS Support Plans Ladder"
+        },
+        {
+          "id": "help-ecosystem-resources",
+          "level": 3,
+          "text": "Help & Ecosystem Resources"
+        }
+      ],
+      "plainText": "Task 4.3: Technical Resources & AWS Support Options AWS Support Plans Ladder Plan Highlights --- --- Basic (Free) Docs, whitepapers, Health Dashboard, core Trusted Advisor checks, customer service. Developer Business-hours email support (testing/development). Business 24/7 phone/email/chat with cloud support engineers; full Trusted Advisor checks. Enterprise On-Ramp Pool of TAMs; business-critical workloads. Enterprise Designated TAM , Concierge support , Well-Architected reviews, Infrastructure Event Management (IEM) . (Note: AWS updated classic Support plans in late 2025 to Business Support+ / Enterprise Support / Unified Operations; know both the classic ladder above for legacy questions and TAM/IEM mapping.) Help & Ecosystem Resources AWS Health Dashboard (+ Health API): Service outages & account-specific events. AWS re:Post: Free community Q&A and best-practice articles. AWS Architecture Center: Reference solution designs. AWS Professional Services: Global AWS experts for complex migrations. AWS Managed Services (AMS): AWS operates your environment (landing zone, network mgmt). AWS Partner Network (APN): Third-party consultants. AWS Marketplace: Buy third-party software & security appliances.",
+      "isTrackable": true
+    },
+    {
+      "id": "final-boss",
+      "slug": "final-boss",
+      "code": "Final Boss",
+      "title": "Final Boss: Confusing Pairs, Numbers & Question-Bank Corrections",
+      "shortTitle": "Final Boss Review",
+      "domainId": "final-boss",
+      "domainTitle": "Final Boss",
+      "markdown": "## 1. High-Frequency Confusing Pairs\n\n| Pair | Fast Difference |\n|---|---|\n| **CloudTrail vs. CloudWatch vs. Config** | Who did it (API) vs. Metrics/alarms vs. Config history |\n| **GuardDuty vs. Inspector vs. Macie** | Active threats vs. Vulnerabilities vs. Sensitive S3 data |\n| **Shield vs. WAF** | DDoS vs. Web exploits (SQLi / XSS) |\n| **Security Group vs. NACL** | Instance / stateful / allow-only vs. Subnet / stateless / allow + deny |\n| **Identity Center vs. Cognito** | Employees (workforce SSO) vs. App customers (social logins) |\n| **Secrets Manager vs. Parameter Store vs. KMS** | Auto-rotating secrets vs. Cheap config store vs. Encryption keys |\n| **Direct Connect vs. VPN** | Dedicated private line vs. Encrypted over internet |\n| **VPC Peering vs. Transit Gateway** | 2 VPCs vs. Central hub for many VPCs + on-prem |\n| **IGW vs. NAT Gateway** | Public 2-way vs. Private outbound-only |\n| **EBS vs. EFS vs. S3 vs. Instance Store** | 1-EC2 disk vs. Shared NFS vs. Objects vs. Ephemeral disk |\n| **Multi-AZ vs. Read Replica** | HA failover (synchronous) vs. Read scaling |\n| **SQS vs. SNS vs. EventBridge** | Pull queue (FIFO) vs. Push pub/sub vs. Event bus |\n| **Pricing Calculator vs. Cost Explorer vs. Budgets** | Future estimate vs. Past visual analysis vs. Threshold alerts |\n| **Outposts vs. Local Zones vs. Wavelength** | Your data center vs. Metro city vs. 5G telecom edge |\n\n## 2. Raw PDF Answer-Key Corrections (Trust Official AWS Docs)\n\n| Q# | Summary | Raw PDF Key | **Correct Answer** |\n|---|---|---|---|\n| **Q29** | Customer responsibilities (Choose two) | `B` (incomplete) | **A & B** (Configure SGs + Classify assets) |\n| **Q126** | Best-practice checks (5 categories) | `A` (Shield) | **C — AWS Trusted Advisor** |\n| **Q170** | Central SAML 2.0 portal for business apps | `B` (Cognito) | **C — AWS IAM Identity Center** |\n| **Q202** | Services used by a user in a date range | `D` (Access Analyzer) | **IAM Access Advisor** *(Access Analyzer = external sharing)* |\n| **Q249** | Shared control between AWS and customer | `D` (IAM) | **A — Configuration management** |",
+      "headings": [
+        {
+          "id": "1-high-frequency-confusing-pairs",
+          "level": 2,
+          "text": "1. High-Frequency Confusing Pairs"
+        },
+        {
+          "id": "2-raw-pdf-answer-key-corrections-trust-official-aws-docs",
+          "level": 2,
+          "text": "2. Raw PDF Answer-Key Corrections (Trust Official AWS Docs)"
+        }
+      ],
+      "plainText": "1. High-Frequency Confusing Pairs Pair Fast Difference --- --- CloudTrail vs. CloudWatch vs. Config Who did it (API) vs. Metrics/alarms vs. Config history GuardDuty vs. Inspector vs. Macie Active threats vs. Vulnerabilities vs. Sensitive S3 data Shield vs. WAF DDoS vs. Web exploits (SQLi / XSS) Security Group vs. NACL Instance / stateful / allow-only vs. Subnet / stateless / allow + deny Identity Center vs. Cognito Employees (workforce SSO) vs. App customers (social logins) Secrets Manager vs. Parameter Store vs. KMS Auto-rotating secrets vs. Cheap config store vs. Encryption keys Direct Connect vs. VPN Dedicated private line vs. Encrypted over internet VPC Peering vs. Transit Gateway 2 VPCs vs. Central hub for many VPCs + on-prem IGW vs. NAT Gateway Public 2-way vs. Private outbound-only EBS vs. EFS vs. S3 vs. Instance Store 1-EC2 disk vs. Shared NFS vs. Objects vs. Ephemeral disk Multi-AZ vs. Read Replica HA failover (synchronous) vs. Read scaling SQS vs. SNS vs. EventBridge Pull queue (FIFO) vs. Push pub/sub vs. Event bus Pricing Calculator vs. Cost Explorer vs. Budgets Future estimate vs. Past visual analysis vs. Threshold alerts Outposts vs. Local Zones vs. Wavelength Your data center vs. Metro city vs. 5G telecom edge 2. Raw PDF Answer-Key Corrections (Trust Official AWS Docs) Q Summary Raw PDF Key Correct Answer --- --- --- --- Q29 Customer responsibilities (Choose two) B (incomplete) A & B (Configure SGs + Classify assets) Q126 Best-practice checks (5 categories) A (Shield) C — AWS Trusted Advisor Q170 Central SAML 2.0 portal for business apps B (Cognito) C — AWS IAM Identity Center Q202 Services used by a user in a date range D (Access Analyzer) IAM Access Advisor (Access Analyzer = external sharing) Q249 Shared control between AWS and customer D (IAM) A — Configuration management",
+      "isTrackable": true
+    }
+  ],
+  "confusingPairs": [
+    {
+      "id": 1,
+      "pair": "CloudTrail vs. CloudWatch vs. Config",
+      "difference": "Who did it (API) vs. Metrics/alarms vs. Config history"
+    },
+    {
+      "id": 2,
+      "pair": "GuardDuty vs. Inspector vs. Macie",
+      "difference": "Active threats vs. Vulnerabilities vs. Sensitive S3 data"
+    },
+    {
+      "id": 3,
+      "pair": "Shield vs. WAF",
+      "difference": "DDoS vs. Web exploits (SQLi / XSS)"
+    },
+    {
+      "id": 4,
+      "pair": "Security Group vs. NACL",
+      "difference": "Instance / stateful / allow-only vs. Subnet / stateless / allow + deny"
+    },
+    {
+      "id": 5,
+      "pair": "Identity Center vs. Cognito",
+      "difference": "Employees (workforce SSO) vs. App customers (social logins)"
+    },
+    {
+      "id": 6,
+      "pair": "Secrets Manager vs. Parameter Store vs. KMS",
+      "difference": "Auto-rotating secrets vs. Cheap config store vs. Encryption keys"
+    },
+    {
+      "id": 7,
+      "pair": "Direct Connect vs. VPN",
+      "difference": "Dedicated private line vs. Encrypted over internet"
+    },
+    {
+      "id": 8,
+      "pair": "VPC Peering vs. Transit Gateway",
+      "difference": "2 VPCs vs. Central hub for many VPCs + on-prem"
+    },
+    {
+      "id": 9,
+      "pair": "IGW vs. NAT Gateway",
+      "difference": "Public 2-way vs. Private outbound-only"
+    },
+    {
+      "id": 10,
+      "pair": "EBS vs. EFS vs. S3 vs. Instance Store",
+      "difference": "1-EC2 disk vs. Shared NFS vs. Objects vs. Ephemeral disk"
+    },
+    {
+      "id": 11,
+      "pair": "Multi-AZ vs. Read Replica",
+      "difference": "HA failover (synchronous) vs. Read scaling"
+    },
+    {
+      "id": 12,
+      "pair": "SQS vs. SNS vs. EventBridge",
+      "difference": "Pull queue (FIFO) vs. Push pub/sub vs. Event bus"
+    },
+    {
+      "id": 13,
+      "pair": "Pricing Calculator vs. Cost Explorer vs. Budgets",
+      "difference": "Future estimate vs. Past visual analysis vs. Threshold alerts"
+    },
+    {
+      "id": 14,
+      "pair": "Outposts vs. Local Zones vs. Wavelength",
+      "difference": "Your data center vs. Metro city vs. 5G telecom edge"
+    }
+  ],
+  "corrections": [
+    {
+      "questionId": 29,
+      "summary": "Customer responsibilities (Choose two)",
+      "rawPdfKey": "B (incomplete)",
+      "correctAnswer": "A & B (Configure SGs + Classify assets)",
+      "gradedAnswers": [
+        "A",
+        "B"
+      ],
+      "explanation": "Raw PDF key lists only B, which is incomplete for a \"Choose two\" question. Under the AWS Shared Responsibility Model, both A (configuring the security group firewall) and B (classifying company assets in the AWS Cloud) are customer responsibilities."
+    },
+    {
+      "questionId": 126,
+      "summary": "Best-practice checks (5 categories)",
+      "rawPdfKey": "A (Shield)",
+      "correctAnswer": "C — AWS Trusted Advisor",
+      "gradedAnswers": [
+        "C"
+      ],
+      "explanation": "Raw PDF key lists A (AWS Shield), which provides DDoS protection. The official correct answer is C — AWS Trusted Advisor, which evaluates cost, performance, service limits, fault tolerance, and security."
+    },
+    {
+      "questionId": 170,
+      "summary": "Central SAML 2.0 portal for business apps",
+      "rawPdfKey": "B (Cognito)",
+      "correctAnswer": "C — AWS IAM Identity Center",
+      "gradedAnswers": [
+        "C"
+      ],
+      "explanation": "Raw PDF key lists B (Amazon Cognito), which handles consumer/app end-user authentication. The official correct answer is C — AWS IAM Identity Center (formerly AWS SSO), which provides centralized workforce SAML 2.0 access to business apps."
+    },
+    {
+      "questionId": 202,
+      "summary": "Services used by a user in a date range",
+      "rawPdfKey": "D (Access Analyzer)",
+      "correctAnswer": "IAM Access Advisor (Access Analyzer = external sharing)",
+      "gradedAnswers": [
+        "D"
+      ],
+      "explanation": "Raw PDF lists D (IAM Access Analyzer) — and omits the real service from the options. Under official AWS documentation, IAM Access Advisor shows services last accessed by a user within a date range, while IAM Access Analyzer identifies resources shared externally. Quiz grades D to match the source PDF option list while flagging this discrepancy."
+    },
+    {
+      "questionId": 249,
+      "summary": "Shared control between AWS and customer",
+      "rawPdfKey": "D (IAM)",
+      "correctAnswer": "A — Configuration management",
+      "gradedAnswers": [
+        "A"
+      ],
+      "explanation": "Raw PDF key lists D (IAM), which is a customer responsibility. Under the official AWS Shared Responsibility Model, A — Configuration management is one of the shared controls (along with Patch management and Awareness & training)."
+    }
+  ]
+}
