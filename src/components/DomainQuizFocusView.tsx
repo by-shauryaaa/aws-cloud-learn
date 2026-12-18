@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Bookmark,
   CheckCircle2,
+  Clock,
   Lightbulb,
   Minimize2,
   Moon,
@@ -22,6 +23,8 @@ interface DomainQuizFocusViewProps {
   quiz: DomainQuizConfig;
   questions: PracticeQuestion[];
   bookmarks: number[];
+  quizTimerLabel?: string;
+  quizTimerOver?: boolean;
   darkMode: boolean;
   onToggleTheme: () => void;
   onToggleBookmark: (qId: number) => void;
@@ -41,6 +44,8 @@ export function DomainQuizFocusView({
   quiz,
   questions,
   bookmarks,
+  quizTimerLabel,
+  quizTimerOver,
   darkMode,
   onToggleTheme,
   onToggleBookmark,
@@ -243,29 +248,47 @@ export function DomainQuizFocusView({
             </kbd>
           </button>
 
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            className="h-8 px-2.5 rounded-md border inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer transition-colors hover:border-[var(--accent)]"
-            style={{
-              backgroundColor: 'var(--bg-surface-alt)',
-              borderColor: 'var(--border-color)',
-              color: 'var(--text-primary)',
-            }}
-            aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-          >
-            {darkMode ? (
-              <>
-                <Sun className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
-                <span className="hidden sm:inline">Light</span>
-              </>
-            ) : (
-              <>
-                <Moon className="w-3.5 h-3.5" style={{ color: 'var(--text-secondary)' }} />
-                <span className="hidden sm:inline">Dark</span>
-              </>
+          <div className="flex items-center gap-2">
+            {quizTimerLabel && (
+              <span
+                className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md border font-mono text-xs font-semibold"
+                style={{
+                  backgroundColor: quizTimerOver ? 'var(--error-bg)' : 'var(--bg-surface-alt)',
+                  borderColor: quizTimerOver ? 'var(--error-border)' : 'var(--border-color)',
+                  color: quizTimerOver ? 'var(--aws-red)' : 'var(--text-primary)',
+                }}
+              >
+                <Clock
+                  className="w-3.5 h-3.5"
+                  style={{ color: quizTimerOver ? 'var(--aws-red)' : 'var(--accent)' }}
+                />
+                {quizTimerLabel}
+              </span>
             )}
-          </button>
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              className="h-8 px-2.5 rounded-md border inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer transition-colors hover:border-[var(--accent)]"
+              style={{
+                backgroundColor: 'var(--bg-surface-alt)',
+                borderColor: 'var(--border-color)',
+                color: 'var(--text-primary)',
+              }}
+              aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {darkMode ? (
+                <>
+                  <Sun className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
+                  <span className="hidden sm:inline">Light</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="w-3.5 h-3.5" style={{ color: 'var(--text-secondary)' }} />
+                  <span className="hidden sm:inline">Dark</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
 
         {/* Quiz Header & Progress */}

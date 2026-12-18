@@ -10,6 +10,14 @@ import { StudyBlockView } from './components/StudyBlockView';
 import { FocusModeView, type FocusTextSize } from './components/FocusModeView';
 import { DomainQuizFocusView } from './components/DomainQuizFocusView';
 import { DOMAIN_QUIZ_BY_ID } from './data/domainQuizzes';
+import { StudyScheduleView } from './components/StudyScheduleView';
+import {
+  SCHEDULE_BY_ID,
+  STUDY_SCHEDULE,
+  formatDuration,
+  resolveActiveScheduleBlock,
+  type ScheduleBlockId,
+} from './data/studySchedule';
 import { QuizView } from './components/QuizView';
 import { QuestionBankView } from './components/QuestionBankView';
 import { CheatSheetView } from './components/CheatSheetView';
@@ -23,6 +31,9 @@ function parseHashRoute(): ActiveRoute {
   const [section, param] = hash.split('/');
   if (section === 'block' && param && studyGuide.blocks.some((b) => b.id === param)) {
     return { view: 'block', blockId: param };
+  }
+  if (section === 'schedule') {
+    return { view: 'schedule' };
   }
   if (section === 'quiz') {
     return { view: 'quiz' };
@@ -48,6 +59,7 @@ function parseHashRoute(): ActiveRoute {
 
 function routeToHash(route: ActiveRoute): string {
   if (route.view === 'block') return `#block/${route.blockId}`;
+  if (route.view === 'schedule') return '#schedule';
   if (route.view === 'quiz') return '#quiz';
   if (route.view === 'bank') {
     if (route.focusQuestionId) return `#bank/q${route.focusQuestionId}`;
@@ -66,6 +78,16 @@ export function App() {
   const [domainBestScores, setDomainBestScores] = useLocalStorage<
     Record<string, { correct: number; total: number }>
   >('clf-c02-domain-scores', {});
+  const [elapsedByBlock, setElapsedByBlock] = useLocalStorage<Record<string, number>>(
+    'clf-c02-time-tracker',
+    {}
+  );
+  const [manualScheduleDone, setManualScheduleDone] = useLocalStorage<string[]>(
+    'clf-c02-schedule-done',
+    []
+  );
+  const [trackerPaused, setTrackerPaused] = useState(false);
+  const [breakActive, setBreakActive] = useState(false);
   const [activeDomainQuizId, setActiveDomainQuizId] = useState<string | null>(null);
   const [route, setRoute] = useState<ActiveRoute>(() => parseHashRoute());
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -203,6 +225,7 @@ export function App() {
     if (route.view === 'block') {
       return `${activeBlock.domainTitle} / ${activeBlock.code === 'Guide' ? 'Overview' : activeBlock.code}`;
     }
+    if (route.view === 'schedule') return 'Study Schedule & Time Tracker (3h 20m)';
     if (route.view === 'quiz') return 'Question Bank / Interactive Quiz Mode';
     if (route.view === 'bank') {
       return route.filter === 'bookmarked'
@@ -228,9 +251,79 @@ export function App() {
     [setDomainBestScores]
   );
 
+  // Resolve which of the 10 schedule blocks is currently active for automatic time tracking
+  const activeScheduleId = useMemo(
+    () =>
+      resolveActiveScheduleBlock(
+        route.view,
+        route.view === 'block' ? route.blockId : undefined,
+        activeDomainQuizId,
+        breakActive
+      ),
+    [route, activeDomainQuizId, breakActive]
+  );
+
+  // Tick elapsed time once per second only while tab is visible and tracker isn't paused
+  useEffect(() => {
+    if (!activeScheduleId || trackerPaused) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        setElapsedByBlock((prev) => ({
+          ...prev,
+          [activeScheduleId]: (prev[activeScheduleId] || 0) + 1,
+        }));
+      }
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [activeScheduleId, trackerPaused, setElapsedByBlock]);
+
+  const totalSpentSeconds = useMemo(
+    () => STUDY_SCHEDULE.reduce((sum, b) => sum + (elapsedByBlock[b.id] || 0), 0),
+    [elapsedByBlock]
+  );
+
+  const activeScheduleMeta = activeScheduleId ? SCHEDULE_BY_ID[activeScheduleId] : null;
+  const activeElapsed = activeScheduleId ? elapsedByBlock[activeScheduleId] || 0 : 0;
+  const activeTimerOver = activeScheduleMeta
+    ? activeElapsed > activeScheduleMeta.targetSeconds
+    : false;
+  const activeTimerLabel = activeScheduleMeta
+    ? `${formatDuration(activeElapsed)} / ${activeScheduleMeta.targetMinutes}:00`
+    : undefined;
+  const topBarTimerLabel = activeScheduleMeta
+    ? `${activeScheduleMeta.label.replace('Domain ', 'D').replace(' Theory', ' Theory').replace(' Quiz', ' Quiz')} · ${formatDuration(activeElapsed)}/${activeScheduleMeta.targetMinutes}:00${trackerPaused ? ' (Paused)' : ''}`
+    : undefined;
+
+  const toggleScheduleDone = useCallback(
+    (id: ScheduleBlockId) => {
+      setManualScheduleDone((prev) =>
+        prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+      );
+    },
+    [setManualScheduleDone]
+  );
+
+  const resetScheduleBlock = useCallback(
+    (id: ScheduleBlockId) => {
+      setElapsedByBlock((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
+    },
+    [setElapsedByBlock]
+  );
+
+  const resetAllScheduleTimes = useCallback(() => {
+    setElapsedByBlock({});
+    setManualScheduleDone([]);
+    setBreakActive(false);
+  }, [setElapsedByBlock, setManualScheduleDone]);
+
   const startDomainQuiz = useCallback((domainId: string) => {
     setSearchOpen(false);
     setMobileSidebarOpen(false);
+    setBreakActive(false);
     setActiveDomainQuizId(domainId);
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
@@ -243,6 +336,8 @@ export function App() {
         quiz={activeDomainQuiz}
         questions={questions}
         bookmarks={bookmarks}
+        quizTimerLabel={activeTimerLabel}
+        quizTimerOver={activeTimerOver}
         darkMode={darkMode}
         onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
         onToggleBookmark={toggleBookmark}
@@ -271,6 +366,8 @@ export function App() {
         isCompleted={completedIds.includes(activeBlock.id)}
         completedCount={completedCount}
         totalTrackable={trackableCount}
+        blockTimerLabel={activeTimerLabel}
+        blockTimerOver={activeTimerOver}
         domainBestScores={domainBestScores}
         darkMode={darkMode}
         textSize={focusTextSize}
@@ -301,6 +398,7 @@ export function App() {
         completedIds={completedIds}
         bookmarkedCount={bookmarks.length}
         totalServices={studyGuide.totalServices}
+        totalTimeLabel={formatDuration(totalSpentSeconds)}
         route={route}
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
@@ -312,6 +410,9 @@ export function App() {
         <TopBar
           sectionLabel={sectionLabel}
           darkMode={darkMode}
+          activeTimerLabel={topBarTimerLabel}
+          isTimerOver={activeTimerOver}
+          onOpenSchedule={() => navigate({ view: 'schedule' })}
           onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
           onEnterFocus={enterFocusMode}
           onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
@@ -333,6 +434,28 @@ export function App() {
               onEnterFocus={enterFocusMode}
               onStartDomainQuiz={startDomainQuiz}
               onNavigate={navigate}
+            />
+          )}
+
+          {route.view === 'schedule' && (
+            <StudyScheduleView
+              elapsedByBlock={elapsedByBlock}
+              completedBlocks={completedIds}
+              manualDoneIds={manualScheduleDone}
+              activeScheduleId={activeScheduleId}
+              trackerPaused={trackerPaused}
+              breakActive={breakActive}
+              domainBestScores={domainBestScores}
+              onTogglePause={() => setTrackerPaused((v) => !v)}
+              onToggleBreak={() => {
+                setTrackerPaused(false);
+                setBreakActive((v) => !v);
+              }}
+              onToggleScheduleDone={toggleScheduleDone}
+              onResetBlock={resetScheduleBlock}
+              onResetAll={resetAllScheduleTimes}
+              onNavigate={navigate}
+              onStartDomainQuiz={startDomainQuiz}
             />
           )}
 

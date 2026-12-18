@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Bookmark,
   ClipboardCheck,
+  Clock,
   FileSearch,
   GitCompare,
   Hash,
@@ -19,6 +20,7 @@ import type { StudyBlock, StudyDomain } from '../types';
 
 export type ActiveRoute =
   | { view: 'block'; blockId: string }
+  | { view: 'schedule' }
   | { view: 'quiz'; initialRange?: string }
   | { view: 'bank'; focusQuestionId?: number; filter?: 'all' | 'bookmarked' | 'corrected' }
   | { view: 'cheatsheet'; tab: 'services' | 'pairs' | 'numbers' | 'corrections'; serviceQuery?: string };
@@ -29,6 +31,7 @@ interface SidebarProps {
   completedIds: string[];
   bookmarkedCount: number;
   totalServices: number;
+  totalTimeLabel: string;
   route: ActiveRoute;
   mobileOpen: boolean;
   onCloseMobile: () => void;
@@ -42,6 +45,7 @@ export function Sidebar({
   completedIds,
   bookmarkedCount,
   totalServices,
+  totalTimeLabel,
   route,
   mobileOpen,
   onCloseMobile,
@@ -179,11 +183,30 @@ export function Sidebar({
           <button
             type="button"
             onClick={() => handleNav({ view: 'block', blockId: 'overview' })}
-            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md border text-left cursor-pointer transition-colors mb-1.5 hover:bg-[var(--bg-sidebar-hover)]"
+            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md border text-left cursor-pointer transition-colors mb-1 hover:bg-[var(--bg-sidebar-hover)]"
             style={navItemStyle(route.view === 'block' && route.blockId === 'overview')}
           >
             <Compass className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
             <span className="truncate font-medium">Exam Overview &amp; Blueprint</span>
+          </button>
+
+          {/* Study Schedule & Live Time Tracker */}
+          <button
+            type="button"
+            onClick={() => handleNav({ view: 'schedule' })}
+            className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md border text-left cursor-pointer transition-colors mb-1.5 hover:bg-[var(--bg-sidebar-hover)]"
+            style={navItemStyle(route.view === 'schedule')}
+          >
+            <span className="flex items-center gap-2 min-w-0">
+              <Clock className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+              <span className="truncate font-medium">Study Schedule</span>
+            </span>
+            <span
+              className="font-mono text-[10px] px-1.5 py-0.5 rounded shrink-0"
+              style={{ backgroundColor: 'var(--bg-sidebar-header)', color: 'var(--text-secondary)' }}
+            >
+              {totalTimeLabel}
+            </span>
           </button>
 
           {/* Grouped Domains */}

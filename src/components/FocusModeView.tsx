@@ -26,6 +26,8 @@ interface FocusModeViewProps {
   isCompleted: boolean;
   completedCount: number;
   totalTrackable: number;
+  blockTimerLabel?: string;
+  blockTimerOver?: boolean;
   domainBestScores: Record<string, { correct: number; total: number }>;
   darkMode: boolean;
   textSize: FocusTextSize;
@@ -46,6 +48,8 @@ export function FocusModeView({
   isCompleted,
   completedCount,
   totalTrackable,
+  blockTimerLabel,
+  blockTimerOver,
   domainBestScores,
   darkMode,
   textSize,
@@ -205,9 +209,25 @@ export function FocusModeView({
             </div>
 
             <div
-              className="flex items-center gap-3 font-mono text-[11px]"
+              className="flex items-center gap-3 font-mono text-[11px] flex-wrap"
               style={{ color: 'var(--text-secondary)' }}
             >
+              {blockTimerLabel && (
+                <span
+                  className="inline-flex items-center gap-1 font-semibold px-2 py-0.5 rounded border"
+                  style={{
+                    backgroundColor: blockTimerOver ? 'var(--error-bg)' : 'var(--bg-surface)',
+                    borderColor: blockTimerOver ? 'var(--error-border)' : 'var(--border-color)',
+                    color: blockTimerOver ? 'var(--aws-red)' : 'var(--ink-strong)',
+                  }}
+                >
+                  <Clock
+                    className="w-3 h-3"
+                    style={{ color: blockTimerOver ? 'var(--aws-red)' : 'var(--accent)' }}
+                  />
+                  {blockTimerLabel}
+                </span>
+              )}
               <span className="inline-flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5" />~{readingMinutes} min read
               </span>

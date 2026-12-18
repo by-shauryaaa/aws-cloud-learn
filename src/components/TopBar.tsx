@@ -1,8 +1,11 @@
-import { Maximize2, Menu, Moon, Search, Sun } from 'lucide-react';
+import { Clock, Maximize2, Menu, Moon, Search, Sun } from 'lucide-react';
 
 interface TopBarProps {
   sectionLabel: string;
   darkMode: boolean;
+  activeTimerLabel?: string;
+  isTimerOver?: boolean;
+  onOpenSchedule: () => void;
   onToggleTheme: () => void;
   onEnterFocus: () => void;
   onOpenMobileSidebar: () => void;
@@ -12,6 +15,9 @@ interface TopBarProps {
 export function TopBar({
   sectionLabel,
   darkMode,
+  activeTimerLabel,
+  isTimerOver,
+  onOpenSchedule,
   onToggleTheme,
   onEnterFocus,
   onOpenMobileSidebar,
@@ -36,7 +42,7 @@ export function TopBar({
       </button>
 
       {/* Current section breadcrumb */}
-      <div className="hidden md:flex items-center min-w-0 flex-1">
+      <div className="hidden xl:flex items-center min-w-0 flex-1">
         <span
           className="text-xs font-medium truncate"
           style={{ color: 'var(--text-secondary)' }}
@@ -71,6 +77,27 @@ export function TopBar({
           Ctrl+K
         </kbd>
       </button>
+
+      {/* Live Schedule Timer pill */}
+      {activeTimerLabel && (
+        <button
+          type="button"
+          onClick={onOpenSchedule}
+          className="hidden sm:inline-flex items-center gap-1.5 h-9 px-2.5 rounded-md border font-mono text-[11px] font-semibold cursor-pointer shrink-0 transition-colors hover:border-[var(--accent)]"
+          style={{
+            backgroundColor: isTimerOver ? 'var(--error-bg)' : 'var(--bg-page)',
+            borderColor: isTimerOver ? 'var(--error-border)' : 'var(--border-color)',
+            color: isTimerOver ? 'var(--aws-red)' : 'var(--text-primary)',
+          }}
+          title="Open Study Schedule & Time Tracker"
+        >
+          <Clock
+            className="w-3.5 h-3.5 shrink-0"
+            style={{ color: isTimerOver ? 'var(--aws-red)' : 'var(--accent)' }}
+          />
+          <span className="whitespace-nowrap">{activeTimerLabel}</span>
+        </button>
+      )}
 
       {/* Focus Mode trigger */}
       <button
