@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { PracticeQuestion } from '../types';
 import { useLocalStorage } from '../hooks/useLocalStorage';
+import { QUESTION_EXPLANATIONS } from '../data/domainQuizzes';
 
 interface QuizViewProps {
   questions: PracticeQuestion[];
@@ -157,15 +158,22 @@ export function QuizView({
           } else if (existing.length < currentQ.selectCount) {
             next = [...existing, label].sort();
           } else {
-            // Replace oldest selection for quick keyboard/click feel
             next = [...existing.slice(1), label].sort();
           }
         } else {
           next = [label];
         }
+
+        // In Study Mode, check immediately as soon as required selection count is met
+        const shouldInstantCheck =
+          prev.mode === 'study' &&
+          next.length === currentQ.selectCount &&
+          !prev.checkedIds.includes(currentQ.id);
+
         return {
           ...prev,
           selections: { ...prev.selections, [currentQ.id]: next },
+          checkedIds: shouldInstantCheck ? [...prev.checkedIds, currentQ.id] : prev.checkedIds,
         };
       });
     },
@@ -335,11 +343,11 @@ export function QuizView({
             </label>
             <div className="grid sm:grid-cols-2 gap-3">
               {[
-                {
-                  id: 'study' as const,
-                  title: 'Study Mode (Instant Answer Check)',
-                  desc: 'Reveal correctness, official PDF corrections, and study notes immediately after each question.',
-                },
+              {
+                id: 'study' as const,
+                title: 'Study Mode (Instant Check)',
+                desc: 'Click an option to immediately see green/red feedback, explanations, and official PDF corrections.',
+              },
                 {
                   id: 'exam' as const,
                   title: 'Exam Mode (Grade at End)',
@@ -949,6 +957,24 @@ export function QuizView({
                 </div>
               )}
             </div>
+
+            {QUESTION_EXPLANATIONS[currentQ.id] && (
+              <div
+                className="rounded-r border-l-4 px-4 py-3 text-xs sm:text-sm leading-relaxed"
+                style={{
+                  backgroundColor: 'var(--callout-note-bg)',
+                  borderLeftColor: 'var(--callout-note-border)',
+                }}
+              >
+                <div
+                  className="text-[11px] font-bold uppercase tracking-wider mb-1"
+                  style={{ color: 'var(--callout-note-title)' }}
+                >
+                  Explanation
+                </div>
+                {QUESTION_EXPLANATIONS[currentQ.id]}
+              </div>
+            )}
 
             {currentQ.pdfNote && (
               <div

@@ -12,6 +12,7 @@ import {
   Maximize2,
 } from 'lucide-react';
 import type { StudyBlock } from '../types';
+import { DOMAIN_QUIZ_BY_END_BLOCK } from '../data/domainQuizzes';
 import { StudyMarkdownContent } from './StudyMarkdownContent';
 import type { ActiveRoute } from './Sidebar';
 
@@ -23,8 +24,10 @@ interface StudyBlockViewProps {
   darkMode: boolean;
   completedCount: number;
   totalTrackable: number;
+  domainBestScores: Record<string, { correct: number; total: number }>;
   onToggleComplete: (blockId: string) => void;
   onEnterFocus: () => void;
+  onStartDomainQuiz: (domainId: string) => void;
   onNavigate: (route: ActiveRoute) => void;
 }
 
@@ -36,12 +39,16 @@ export function StudyBlockView({
   darkMode,
   completedCount,
   totalTrackable,
+  domainBestScores,
   onToggleComplete,
   onEnterFocus,
+  onStartDomainQuiz,
   onNavigate,
 }: StudyBlockViewProps) {
   const [tocOpenMobile, setTocOpenMobile] = useState(false);
   const showToc = block.headings.length > 1;
+  const endDomainQuiz = DOMAIN_QUIZ_BY_END_BLOCK[block.id];
+  const domainBest = endDomainQuiz ? domainBestScores[endDomainQuiz.domainId] : undefined;
 
   return (
     <div className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
@@ -293,8 +300,43 @@ export function StudyBlockView({
             )}
           </div>
 
-          {/* Bottom Mark Complete + Prev/Next Bar */}
+          {/* Bottom Mark Complete + End-of-Domain Quiz CTA + Prev/Next Bar */}
           <div className="mt-6 space-y-4">
+            {endDomainQuiz && (
+              <div
+                className="rounded-lg border p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--accent)',
+                }}
+              >
+                <div>
+                  <div
+                    className="text-[11px] font-mono font-bold uppercase tracking-wider"
+                    style={{ color: 'var(--accent-text)' }}
+                  >
+                    End of Domain {endDomainQuiz.domainNumber} · {endDomainQuiz.weight} of exam
+                    {domainBest ? ` · Best: ${domainBest.correct}/${domainBest.total}` : ''}
+                  </div>
+                  <div className="text-base font-bold mt-0.5" style={{ color: 'var(--ink-strong)' }}>
+                    Test yourself on {endDomainQuiz.questionIds.length} curated questions
+                  </div>
+                  <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>
+                    Launches in Focus Mode with instant answer checking and explanations.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onStartDomainQuiz(endDomainQuiz.domainId)}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md text-xs font-bold shrink-0 cursor-pointer transition-colors"
+                  style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+                >
+                  <ClipboardCheck className="w-4 h-4" />
+                  Start Domain {endDomainQuiz.domainNumber} Quiz Session
+                </button>
+              </div>
+            )}
+
             {block.isTrackable && (
               <div className="flex justify-center">
                 <button

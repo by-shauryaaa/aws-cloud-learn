@@ -4,12 +4,14 @@ import {
   ArrowRight,
   CheckCircle2,
   Circle,
+  ClipboardCheck,
   Clock,
   Minimize2,
   Moon,
   Sun,
 } from 'lucide-react';
 import type { StudyBlock } from '../types';
+import { DOMAIN_QUIZ_BY_END_BLOCK } from '../data/domainQuizzes';
 import { StudyMarkdownContent } from './StudyMarkdownContent';
 import type { ActiveRoute } from './Sidebar';
 
@@ -24,11 +26,13 @@ interface FocusModeViewProps {
   isCompleted: boolean;
   completedCount: number;
   totalTrackable: number;
+  domainBestScores: Record<string, { correct: number; total: number }>;
   darkMode: boolean;
   textSize: FocusTextSize;
   onChangeTextSize: (size: FocusTextSize) => void;
   onToggleTheme: () => void;
   onToggleComplete: (blockId: string) => void;
+  onStartDomainQuiz: (domainId: string) => void;
   onExitFocus: () => void;
   onNavigate: (route: ActiveRoute) => void;
 }
@@ -42,16 +46,20 @@ export function FocusModeView({
   isCompleted,
   completedCount,
   totalTrackable,
+  domainBestScores,
   darkMode,
   textSize,
   onChangeTextSize,
   onToggleTheme,
   onToggleComplete,
+  onStartDomainQuiz,
   onExitFocus,
   onNavigate,
 }: FocusModeViewProps) {
   const remainingCount = Math.max(0, totalTrackable - completedCount);
   const progressPct = totalTrackable > 0 ? Math.round((completedCount / totalTrackable) * 100) : 0;
+  const endDomainQuiz = DOMAIN_QUIZ_BY_END_BLOCK[block.id];
+  const domainBest = endDomainQuiz ? domainBestScores[endDomainQuiz.domainId] : undefined;
 
   const readingMinutes = useMemo(() => {
     const words = block.plainText.trim().split(/\s+/).filter(Boolean).length;
@@ -248,6 +256,39 @@ export function FocusModeView({
           className="mt-14 pt-8 border-t space-y-6"
           style={{ borderColor: 'var(--border-color)' }}
         >
+          {/* End-of-Domain Quiz CTA */}
+          {endDomainQuiz && (
+            <div
+              className="rounded-lg border p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              style={{
+                backgroundColor: 'var(--bg-surface-alt)',
+                borderColor: 'var(--accent)',
+              }}
+            >
+              <div>
+                <div
+                  className="text-[11px] font-mono font-bold uppercase tracking-wider"
+                  style={{ color: 'var(--accent-text)' }}
+                >
+                  End of Domain {endDomainQuiz.domainNumber} · {endDomainQuiz.questionIds.length} Qs
+                  {domainBest ? ` · Best: ${domainBest.correct}/${domainBest.total}` : ''}
+                </div>
+                <div className="text-sm font-bold mt-0.5" style={{ color: 'var(--ink-strong)' }}>
+                  Check your mastery with instant explanations
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onStartDomainQuiz(endDomainQuiz.domainId)}
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md text-xs font-bold shrink-0 cursor-pointer"
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+              >
+                <ClipboardCheck className="w-4 h-4" />
+                Start Domain {endDomainQuiz.domainNumber} Quiz Session
+              </button>
+            </div>
+          )}
+
           {/* Primary Mark Complete button */}
           {block.isTrackable && (
             <div className="flex flex-col items-center gap-2">

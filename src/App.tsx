@@ -8,6 +8,8 @@ import { TopBar } from './components/TopBar';
 import { GlobalSearchModal } from './components/GlobalSearchModal';
 import { StudyBlockView } from './components/StudyBlockView';
 import { FocusModeView, type FocusTextSize } from './components/FocusModeView';
+import { DomainQuizFocusView } from './components/DomainQuizFocusView';
+import { DOMAIN_QUIZ_BY_ID } from './data/domainQuizzes';
 import { QuizView } from './components/QuizView';
 import { QuestionBankView } from './components/QuestionBankView';
 import { CheatSheetView } from './components/CheatSheetView';
@@ -61,6 +63,10 @@ export function App() {
   const [bookmarks, setBookmarks] = useLocalStorage<number[]>('clf-c02-bookmarks', []);
   const [focusMode, setFocusMode] = useLocalStorage<boolean>('clf-c02-focus-mode', false);
   const [focusTextSize, setFocusTextSize] = useLocalStorage<FocusTextSize>('clf-c02-focus-size', 'md');
+  const [domainBestScores, setDomainBestScores] = useLocalStorage<
+    Record<string, { correct: number; total: number }>
+  >('clf-c02-domain-scores', {});
+  const [activeDomainQuizId, setActiveDomainQuizId] = useState<string | null>(null);
   const [route, setRoute] = useState<ActiveRoute>(() => parseHashRoute());
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -121,6 +127,8 @@ export function App() {
   // Global keyboard shortcuts (Ctrl+K / search, F focus toggle, Esc exit focus, M mark complete, [ / ] prev/next)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (activeDomainQuizId) return;
+
       const inInput =
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement ||
@@ -170,7 +178,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [focusMode, setFocusMode, route.view, activeBlock, prevBlock, nextBlock, toggleComplete, navigate]);
+  }, [activeDomainQuizId, focusMode, setFocusMode, route.view, activeBlock, prevBlock, nextBlock, toggleComplete, navigate]);
 
   const enterFocusMode = () => {
     if (route.view !== 'block') {
@@ -207,6 +215,50 @@ export function App() {
     return 'Cheat Sheet / Answer-Key Corrections (5)';
   }, [route, activeBlock]);
 
+  const saveDomainScore = useCallback(
+    (domainId: string, correct: number, total: number) => {
+      setDomainBestScores((prev) => {
+        const existing = prev[domainId];
+        if (!existing || correct >= existing.correct) {
+          return { ...prev, [domainId]: { correct, total } };
+        }
+        return prev;
+      });
+    },
+    [setDomainBestScores]
+  );
+
+  const startDomainQuiz = useCallback((domainId: string) => {
+    setSearchOpen(false);
+    setMobileSidebarOpen(false);
+    setActiveDomainQuizId(domainId);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  // Distraction-free Focus Mode Domain Quiz Session
+  const activeDomainQuiz = activeDomainQuizId ? DOMAIN_QUIZ_BY_ID[activeDomainQuizId] : null;
+  if (activeDomainQuiz) {
+    return (
+      <DomainQuizFocusView
+        quiz={activeDomainQuiz}
+        questions={questions}
+        bookmarks={bookmarks}
+        darkMode={darkMode}
+        onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+        onToggleBookmark={toggleBookmark}
+        onSaveScore={saveDomainScore}
+        onExit={() => {
+          setActiveDomainQuizId(null);
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }}
+        onGoToNextDomain={(nextBlockId) => {
+          setActiveDomainQuizId(null);
+          navigate({ view: 'block', blockId: nextBlockId });
+        }}
+      />
+    );
+  }
+
   // Distraction-free Focus Mode (renders ONLY reading progress, content, and bottom actions — all scrollable)
   if (focusMode && route.view === 'block') {
     return (
@@ -219,11 +271,13 @@ export function App() {
         isCompleted={completedIds.includes(activeBlock.id)}
         completedCount={completedCount}
         totalTrackable={trackableCount}
+        domainBestScores={domainBestScores}
         darkMode={darkMode}
         textSize={focusTextSize}
         onChangeTextSize={setFocusTextSize}
         onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
         onToggleComplete={toggleComplete}
+        onStartDomainQuiz={startDomainQuiz}
         onExitFocus={() => {
           setFocusMode(false);
           window.scrollTo({ top: 0, behavior: 'auto' });
@@ -274,8 +328,10 @@ export function App() {
               darkMode={darkMode}
               completedCount={completedCount}
               totalTrackable={trackableCount}
+              domainBestScores={domainBestScores}
               onToggleComplete={toggleComplete}
               onEnterFocus={enterFocusMode}
+              onStartDomainQuiz={startDomainQuiz}
               onNavigate={navigate}
             />
           )}

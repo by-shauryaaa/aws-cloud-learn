@@ -10,6 +10,7 @@ import {
   Info,
 } from 'lucide-react';
 import type { PracticeQuestion } from '../types';
+import { QUESTION_EXPLANATIONS } from '../data/domainQuizzes';
 import type { ActiveRoute } from './Sidebar';
 
 interface QuestionBankViewProps {
@@ -401,6 +402,19 @@ export function QuestionBankView({
                       Official Answer-Key Correction — {q.correction.officialLabel}
                     </div>
                     <div>{q.correction.explanation}</div>
+                  </div>
+                )}
+
+                {isRevealed && QUESTION_EXPLANATIONS[q.id] && (
+                  <div
+                    className="mt-3 rounded-r border-l-4 px-3.5 py-2.5 text-xs leading-relaxed"
+                    style={{
+                      backgroundColor: 'var(--callout-note-bg)',
+                      borderLeftColor: 'var(--callout-note-border)',
+                    }}
+                  >
+                    <strong style={{ color: 'var(--callout-note-title)' }}>Explanation:</strong>{' '}
+                    {QUESTION_EXPLANATIONS[q.id]}
                   </div>
                 )}
 
