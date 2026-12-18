@@ -972,7 +972,7 @@ export function QuizView({
                 >
                   Explanation
                 </div>
-                {QUESTION_EXPLANATIONS[currentQ.id]}
+                <div className="whitespace-pre-line">{QUESTION_EXPLANATIONS[currentQ.id]}</div>
               </div>
             )}
 

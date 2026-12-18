@@ -407,7 +407,7 @@ export function QuestionBankView({
 
                 {isRevealed && QUESTION_EXPLANATIONS[q.id] && (
                   <div
-                    className="mt-3 rounded-r border-l-4 px-3.5 py-2.5 text-xs leading-relaxed"
+                    className="mt-3 rounded-r border-l-4 px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line"
                     style={{
                       backgroundColor: 'var(--callout-note-bg)',
                       borderLeftColor: 'var(--callout-note-border)',

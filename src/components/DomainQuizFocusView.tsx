@@ -537,7 +537,7 @@ export function DomainQuizFocusView({
                       <Lightbulb className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
                       Explanation
                     </div>
-                    <p style={{ color: 'var(--text-primary)' }}>
+                    <p className="whitespace-pre-line" style={{ color: 'var(--text-primary)' }}>
                       {QUESTION_EXPLANATIONS[currentQ.id] ||
                         currentQ.pdfNote ||
                         `Official answer: ${currentQ.correctAnswer.join(', ')}.`}
