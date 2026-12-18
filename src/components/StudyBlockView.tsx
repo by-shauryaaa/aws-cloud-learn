@@ -246,7 +246,7 @@ export function StudyBlockView({
                   </button>
                   <button
                     type="button"
-                    onClick={() => onNavigate({ view: 'cheatsheet', tab: 'pairs' })}
+                    onClick={() => onNavigate({ view: 'cheatsheet', tab: 'services' })}
                     className="flex items-center gap-2 px-3 py-2.5 rounded-md border text-xs font-semibold cursor-pointer hover:border-[var(--accent)] transition-colors"
                     style={{
                       backgroundColor: 'var(--bg-page)',
@@ -255,7 +255,7 @@ export function StudyBlockView({
                     }}
                   >
                     <GitCompare className="w-4 h-4 shrink-0" />
-                    <span>Confusing Pairs</span>
+                    <span>Services Sheet</span>
                   </button>
                 </div>
               </div>

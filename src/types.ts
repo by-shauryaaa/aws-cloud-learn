@@ -42,6 +42,21 @@ export interface KeyCorrection {
   explanation: string;
 }
 
+export interface ServiceEntry {
+  id: string;
+  service: string;
+  purpose: string;
+  clueWords: string;
+}
+
+export interface ServiceCategory {
+  id: string;
+  number: number;
+  title: string;
+  shortTitle: string;
+  services: ServiceEntry[];
+}
+
 export interface StudyGuideData {
   title: string;
   overviewMarkdown: string;
@@ -49,6 +64,8 @@ export interface StudyGuideData {
   blocks: StudyBlock[];
   confusingPairs: ConfusingPair[];
   corrections: KeyCorrection[];
+  serviceCategories: ServiceCategory[];
+  totalServices: number;
 }
 
 export interface QuestionOption {

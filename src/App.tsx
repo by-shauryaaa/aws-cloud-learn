@@ -36,7 +36,7 @@ function parseHashRoute(): ActiveRoute {
     return { view: 'bank', filter: 'all' };
   }
   if (section === 'cheatsheet') {
-    if (param === 'numbers' || param === 'corrections') {
+    if (param === 'services' || param === 'numbers' || param === 'corrections') {
       return { view: 'cheatsheet', tab: param };
     }
     return { view: 'cheatsheet', tab: 'pairs' };
@@ -201,6 +201,7 @@ export function App() {
         ? 'Question Bank / Bookmarked Review'
         : 'Question Bank / Full Searchable Bank (450 Qs)';
     }
+    if (route.tab === 'services') return `Cheat Sheet / Services Cheat Sheet (${studyGuide.totalServices})`;
     if (route.tab === 'pairs') return 'Cheat Sheet / Confusing Pairs & Flashcard Drill';
     if (route.tab === 'numbers') return 'Cheat Sheet / Numbers to Memorize';
     return 'Cheat Sheet / Answer-Key Corrections (5)';
@@ -245,6 +246,7 @@ export function App() {
         blocks={studyGuide.blocks}
         completedIds={completedIds}
         bookmarkedCount={bookmarks.length}
+        totalServices={studyGuide.totalServices}
         route={route}
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
@@ -303,6 +305,9 @@ export function App() {
               tab={route.tab}
               pairs={studyGuide.confusingPairs}
               corrections={studyGuide.corrections}
+              serviceCategories={studyGuide.serviceCategories}
+              totalServices={studyGuide.totalServices}
+              serviceQuery={route.serviceQuery}
               onChangeTab={(tab) => navigate({ view: 'cheatsheet', tab })}
               onNavigate={navigate}
             />
@@ -314,6 +319,7 @@ export function App() {
         open={searchOpen}
         blocks={studyGuide.blocks}
         questions={questions}
+        serviceCategories={studyGuide.serviceCategories}
         onClose={() => setSearchOpen(false)}
         onNavigate={navigate}
       />

@@ -355,12 +355,72 @@ function parseQuestions() {
   return questions;
 }
 
+function parseServicesCheatSheet() {
+  const filePath = path.join(docsDir, 'aws_clf_c02_services_cheat_sheet.md');
+  const raw = fs.readFileSync(filePath, 'utf8').replace(/\r\n/g, '\n');
+  const sections = raw.split(/(?=^## \d+\.\s+)/m).filter((s) => /^## \d+\.\s+/.test(s));
+
+  const categories = [];
+  let totalServices = 0;
+
+  for (const section of sections) {
+    const lines = section.split('\n');
+    const headerMatch = lines[0].match(/^## (\d+)\.\s+(.+)$/);
+    if (!headerMatch) continue;
+    const number = parseInt(headerMatch[1], 10);
+    const title = headerMatch[2].trim();
+    const shortTitle = title.split(',')[0].split('&')[0].trim();
+    const catId = `svc-cat-${number}`;
+
+    const services = [];
+    for (const line of lines) {
+      if (!line.startsWith('|')) continue;
+      if (/^\|\s*(Service|---)/.test(line)) continue;
+      const cells = line
+        .split('|')
+        .slice(1, -1)
+        .map((c) => c.trim());
+      if (cells.length < 3) continue;
+      const [service, purpose, clueWords] = cells;
+      if (!service || /^[-:\s]+$/.test(service)) continue;
+      services.push({
+        id: `${catId}-${services.length + 1}`,
+        service,
+        purpose,
+        clueWords,
+      });
+    }
+
+    totalServices += services.length;
+    categories.push({
+      id: catId,
+      number,
+      title,
+      shortTitle,
+      services,
+    });
+  }
+
+  if (categories.length !== 10) {
+    throw new Error(`Expected 10 service categories, parsed ${categories.length}`);
+  }
+
+  return { serviceCategories: categories, totalServices };
+}
+
 const studyGuide = parseStudyGuide();
+const { serviceCategories, totalServices } = parseServicesCheatSheet();
 const questions = parseQuestions();
 
-fs.writeFileSync(path.join(outDir, 'studyGuide.json'), JSON.stringify(studyGuide, null, 2));
+const combinedGuide = {
+  ...studyGuide,
+  serviceCategories,
+  totalServices,
+};
+
+fs.writeFileSync(path.join(outDir, 'studyGuide.json'), JSON.stringify(combinedGuide, null, 2));
 fs.writeFileSync(path.join(outDir, 'questions.json'), JSON.stringify(questions, null, 2));
 
 console.log(
-  `Generated studyGuide.json (${studyGuide.blocks.length} blocks, ${studyGuide.confusingPairs.length} pairs, ${studyGuide.corrections.length} corrections) and questions.json (${questions.length} questions, ${questions.filter((q) => q.multiSelect).length} multi-select).`
+  `Generated studyGuide.json (${studyGuide.blocks.length} blocks, ${studyGuide.confusingPairs.length} pairs, ${studyGuide.corrections.length} corrections, ${serviceCategories.length} service categories / ${totalServices} services) and questions.json (${questions.length} questions, ${questions.filter((q) => q.multiSelect).length} multi-select).`
 );

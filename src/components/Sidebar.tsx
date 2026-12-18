@@ -10,6 +10,7 @@ import {
   GitCompare,
   Hash,
   AlertTriangle,
+  Layers,
   X,
   Compass,
   Trophy,
@@ -20,13 +21,14 @@ export type ActiveRoute =
   | { view: 'block'; blockId: string }
   | { view: 'quiz'; initialRange?: string }
   | { view: 'bank'; focusQuestionId?: number; filter?: 'all' | 'bookmarked' | 'corrected' }
-  | { view: 'cheatsheet'; tab: 'pairs' | 'numbers' | 'corrections' };
+  | { view: 'cheatsheet'; tab: 'services' | 'pairs' | 'numbers' | 'corrections'; serviceQuery?: string };
 
 interface SidebarProps {
   domains: StudyDomain[];
   blocks: StudyBlock[];
   completedIds: string[];
   bookmarkedCount: number;
+  totalServices: number;
   route: ActiveRoute;
   mobileOpen: boolean;
   onCloseMobile: () => void;
@@ -39,6 +41,7 @@ export function Sidebar({
   blocks,
   completedIds,
   bookmarkedCount,
+  totalServices,
   route,
   mobileOpen,
   onCloseMobile,
@@ -396,6 +399,25 @@ export function Sidebar({
             Cheat Sheet
           </div>
           <div className="space-y-0.5">
+            <button
+              type="button"
+              onClick={() => handleNav({ view: 'cheatsheet', tab: 'services' })}
+              className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md border text-left cursor-pointer transition-colors hover:bg-[var(--bg-sidebar-hover)]"
+              style={navItemStyle(route.view === 'cheatsheet' && route.tab === 'services')}
+            >
+              <span className="flex items-center gap-2">
+                <Layers className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} />
+                <span className={route.view === 'cheatsheet' && route.tab === 'services' ? 'font-medium' : ''}>
+                  Services Cheat Sheet
+                </span>
+              </span>
+              <span
+                className="font-mono text-[10px] px-1.5 py-0.5 rounded font-medium"
+                style={{ backgroundColor: 'var(--bg-sidebar-header)', color: 'var(--text-secondary)' }}
+              >
+                {totalServices}
+              </span>
+            </button>
             <button
               type="button"
               onClick={() => handleNav({ view: 'cheatsheet', tab: 'pairs' })}

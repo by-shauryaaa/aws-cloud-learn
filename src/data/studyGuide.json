@@ -651,5 +651,820 @@
       ],
       "explanation": "Raw PDF key lists D (IAM), which is a customer responsibility. Under the official AWS Shared Responsibility Model, A — Configuration management is one of the shared controls (along with Patch management and Awareness & training)."
     }
-  ]
+  ],
+  "serviceCategories": [
+    {
+      "id": "svc-cat-1",
+      "number": 1,
+      "title": "Compute, Containers & Serverless",
+      "shortTitle": "Compute",
+      "services": [
+        {
+          "id": "svc-cat-1-1",
+          "service": "**Amazon EC2**",
+          "purpose": "Virtual servers in the cloud with full OS control.",
+          "clueWords": "*full control*, *custom OS*, *CPU-intensive (Compute Optimized)*"
+        },
+        {
+          "id": "svc-cat-1-2",
+          "service": "**EC2 Auto Scaling**",
+          "purpose": "Automatically adds/removes EC2 instances and replaces impaired ones.",
+          "clueWords": "*scale out/in*, *varying demand*, *replace unhealthy*"
+        },
+        {
+          "id": "svc-cat-1-3",
+          "service": "**Elastic Load Balancing (ELB)**",
+          "purpose": "Distributes incoming traffic across multiple targets/AZs.",
+          "clueWords": "**ALB** = HTTP/HTTPS (+ WAF) · **NLB** = TCP/UDP · **GWLB** = firewalls"
+        },
+        {
+          "id": "svc-cat-1-4",
+          "service": "**AWS Lambda**",
+          "purpose": "Serverless event-driven functions; **max 15-min runtime**.",
+          "clueWords": "*serverless*, *no servers to manage*, *run code on events*"
+        },
+        {
+          "id": "svc-cat-1-5",
+          "service": "**Amazon ECS**",
+          "purpose": "AWS-native container orchestration (Docker).",
+          "clueWords": "*run containers at scale*"
+        },
+        {
+          "id": "svc-cat-1-6",
+          "service": "**Amazon EKS**",
+          "purpose": "Managed Kubernetes on AWS.",
+          "clueWords": "*Kubernetes*"
+        },
+        {
+          "id": "svc-cat-1-7",
+          "service": "**AWS Fargate**",
+          "purpose": "Serverless compute engine for ECS/EKS containers.",
+          "clueWords": "*serverless containers*, *no cluster management*"
+        },
+        {
+          "id": "svc-cat-1-8",
+          "service": "**AWS Elastic Beanstalk**",
+          "purpose": "Upload app code; AWS provisions capacity, ELB, Auto Scaling & health.",
+          "clueWords": "*deploy quickly without creating resources*, *limited AWS knowledge*"
+        },
+        {
+          "id": "svc-cat-1-9",
+          "service": "**Amazon Lightsail**",
+          "purpose": "Simple VPS with pre-configured app stacks & fixed monthly pricing.",
+          "clueWords": "*pre-configured instances*, *application stacks*"
+        },
+        {
+          "id": "svc-cat-1-10",
+          "service": "**AWS Batch**",
+          "purpose": "Plans, schedules, and runs hundreds of thousands of batch jobs.",
+          "clueWords": "*batch jobs*, *simulations*, *pairs with Spot*"
+        },
+        {
+          "id": "svc-cat-1-11",
+          "service": "**EC2 Image Builder**",
+          "purpose": "Automates creation, testing & management of custom AMIs.",
+          "clueWords": "*custom EC2 images*"
+        }
+      ]
+    },
+    {
+      "id": "svc-cat-2",
+      "number": 2,
+      "title": "Storage, Backup & Data Transfer",
+      "shortTitle": "Storage",
+      "services": [
+        {
+          "id": "svc-cat-2-1",
+          "service": "**Amazon S3**",
+          "purpose": "Unlimited, highly durable (**11 nines**) object storage.",
+          "clueWords": "*static content*, *public URL*, *logs*, *cheapest*"
+        },
+        {
+          "id": "svc-cat-2-2",
+          "service": "**S3 Classes**",
+          "purpose": "Tiered storage from hot to cold archive.",
+          "clueWords": "**Intelligent-Tiering** (unknown pattern) · **Glacier Instant** (ms) · **Flexible** (<12h) · **Deep Archive** (12–48h)"
+        },
+        {
+          "id": "svc-cat-2-3",
+          "service": "**Amazon EBS**",
+          "purpose": "Persistent block storage attached to **one EC2 instance**.",
+          "clueWords": "*virtual hard disk*, *snapshots*, *encrypt with KMS*"
+        },
+        {
+          "id": "svc-cat-2-4",
+          "service": "**EC2 Instance Store**",
+          "purpose": "Ephemeral local block storage (**lost on stop/terminate**).",
+          "clueWords": "*temporary storage*, *deleted when stopped*"
+        },
+        {
+          "id": "svc-cat-2-5",
+          "service": "**Amazon EFS**",
+          "purpose": "Shared managed Linux file system (NFS) across **multiple EC2s**.",
+          "clueWords": "*shared file access*, *multiple EC2 instances*"
+        },
+        {
+          "id": "svc-cat-2-6",
+          "service": "**Amazon FSx**",
+          "purpose": "Fully managed third-party file systems.",
+          "clueWords": "**Windows File Server** (SMB/AD) · **Lustre** (HPC)"
+        },
+        {
+          "id": "svc-cat-2-7",
+          "service": "**AWS Storage Gateway**",
+          "purpose": "Hybrid local cache connecting on-prem to cloud storage.",
+          "clueWords": "**S3 File** (NFS) · **FSx File** (Windows) · **Tape** (backup) · **Volume**"
+        },
+        {
+          "id": "svc-cat-2-8",
+          "service": "**AWS DataSync**",
+          "purpose": "Fast **online** data transfer with encryption & validation.",
+          "clueWords": "*move data online*, *between AWS storage services*"
+        },
+        {
+          "id": "svc-cat-2-9",
+          "service": "**AWS Snowball Edge**",
+          "purpose": "Portable offline device (**10 free days**, ingress to S3 free).",
+          "clueWords": "*intermittent/no internet*, *edge processing*, *TB–PB offline*"
+        },
+        {
+          "id": "svc-cat-2-10",
+          "service": "**AWS Snowmobile**",
+          "purpose": "Exabyte-scale data transfer truck *(legacy)*.",
+          "clueWords": "*50–75+ petabytes offline*"
+        },
+        {
+          "id": "svc-cat-2-11",
+          "service": "**AWS Backup**",
+          "purpose": "Centralized policy-driven backup across AWS services.",
+          "clueWords": "*central backup policy*"
+        }
+      ]
+    },
+    {
+      "id": "svc-cat-3",
+      "number": 3,
+      "title": "Databases",
+      "shortTitle": "Databases",
+      "services": [
+        {
+          "id": "svc-cat-3-1",
+          "service": "**Amazon RDS**",
+          "purpose": "Managed relational DB (MySQL, PostgreSQL, MariaDB, Oracle, SQL Server).",
+          "clueWords": "*OLTP*, **Multi-AZ** = HA failover · **Read Replica** = read scaling"
+        },
+        {
+          "id": "svc-cat-3-2",
+          "service": "**Amazon Aurora**",
+          "purpose": "AWS cloud-native relational DB (MySQL/PostgreSQL compatible).",
+          "clueWords": "*high-performance managed relational*, **Serverless** = infrequent use"
+        },
+        {
+          "id": "svc-cat-3-3",
+          "service": "**Amazon DynamoDB**",
+          "purpose": "Serverless **NoSQL** key-value/document database.",
+          "clueWords": "*sub-millisecond latency*, *auto-scale throughput*, *unstructured*"
+        },
+        {
+          "id": "svc-cat-3-4",
+          "service": "**Amazon ElastiCache**",
+          "purpose": "In-memory caching (Redis / Memcached).",
+          "clueWords": "*speed up reads*, *microsecond latency*"
+        },
+        {
+          "id": "svc-cat-3-5",
+          "service": "**Amazon Redshift**",
+          "purpose": "Petabyte-scale cloud **data warehouse** (OLAP).",
+          "clueWords": "*analytics warehouse*, **Serverless** = no infra management"
+        },
+        {
+          "id": "svc-cat-3-6",
+          "service": "**Amazon Neptune**",
+          "purpose": "Managed **graph** database.",
+          "clueWords": "*relationships*, *fraud detection*"
+        },
+        {
+          "id": "svc-cat-3-7",
+          "service": "**Amazon Timestream**",
+          "purpose": "Managed **time-series** database.",
+          "clueWords": "*trillions of events/day*, *IoT telemetry*"
+        },
+        {
+          "id": "svc-cat-3-8",
+          "service": "**Amazon DocumentDB**",
+          "purpose": "MongoDB-compatible **document** database.",
+          "clueWords": "*JSON / MongoDB*"
+        }
+      ]
+    },
+    {
+      "id": "svc-cat-4",
+      "number": 4,
+      "title": "Networking & Content Delivery",
+      "shortTitle": "Networking",
+      "services": [
+        {
+          "id": "svc-cat-4-1",
+          "service": "**Amazon VPC**",
+          "purpose": "Logically isolated virtual network in AWS.",
+          "clueWords": "*subnets*, *route tables*, *isolated network*"
+        },
+        {
+          "id": "svc-cat-4-2",
+          "service": "**Internet Gateway (IGW)**",
+          "purpose": "Two-way internet access for **public subnets**.",
+          "clueWords": "*connect VPC to internet*"
+        },
+        {
+          "id": "svc-cat-4-3",
+          "service": "**NAT Gateway**",
+          "purpose": "**Outbound-only** internet access for **private subnets**.",
+          "clueWords": "*pull updates from private subnet; block inbound*"
+        },
+        {
+          "id": "svc-cat-4-4",
+          "service": "**VPC Flow Logs**",
+          "purpose": "Captures IP traffic logs on VPC network interfaces.",
+          "clueWords": "*log inbound/outbound VPC traffic*"
+        },
+        {
+          "id": "svc-cat-4-5",
+          "service": "**VPC Peering**",
+          "purpose": "Private 1-to-1 connection between **two VPCs**.",
+          "clueWords": "*connect 2 VPCs*"
+        },
+        {
+          "id": "svc-cat-4-6",
+          "service": "**AWS Transit Gateway**",
+          "purpose": "Central **hub / cloud router** linking many VPCs + on-prem.",
+          "clueWords": "*hundreds of VPCs*, *cloud router*"
+        },
+        {
+          "id": "svc-cat-4-7",
+          "service": "**AWS Direct Connect (DX)**",
+          "purpose": "**Dedicated private** fiber line on-prem ↔ AWS.",
+          "clueWords": "*consistent low latency*, *ISP/colocation*, *not internet*"
+        },
+        {
+          "id": "svc-cat-4-8",
+          "service": "**AWS Site-to-Site VPN**",
+          "purpose": "Encrypted tunnel over the **public internet**.",
+          "clueWords": "*quick encrypted on-prem link*"
+        },
+        {
+          "id": "svc-cat-4-9",
+          "service": "**AWS PrivateLink**",
+          "purpose": "Private access to AWS/partner services without internet.",
+          "clueWords": "*private VPC endpoint*"
+        },
+        {
+          "id": "svc-cat-4-10",
+          "service": "**Amazon Route 53**",
+          "purpose": "Highly available & scalable **DNS** service.",
+          "clueWords": "*domain name*, *routing policies*, *cross-Region failover*"
+        },
+        {
+          "id": "svc-cat-4-11",
+          "service": "**Amazon CloudFront**",
+          "purpose": "Global **CDN** using edge locations.",
+          "clueWords": "*low-latency images/videos/APIs worldwide*"
+        },
+        {
+          "id": "svc-cat-4-12",
+          "service": "**AWS Global Accelerator**",
+          "purpose": "Routes traffic via AWS backbone for fast failover.",
+          "clueWords": "*multi-Region failover*, *global network performance*"
+        }
+      ]
+    },
+    {
+      "id": "svc-cat-5",
+      "number": 5,
+      "title": "Security, Identity & Compliance",
+      "shortTitle": "Security",
+      "services": [
+        {
+          "id": "svc-cat-5-1",
+          "service": "**AWS IAM** *(Free)*",
+          "purpose": "Users, groups, roles, policies, MFA & least privilege.",
+          "clueWords": "*root user*, *IAM roles (EC2 → S3)*, *access keys*"
+        },
+        {
+          "id": "svc-cat-5-2",
+          "service": "**IAM Credential Report**",
+          "purpose": "Lists users + password, access key & MFA status.",
+          "clueWords": "*audit rotation/MFA status*"
+        },
+        {
+          "id": "svc-cat-5-3",
+          "service": "**IAM Access Analyzer**",
+          "purpose": "Finds resources (S3, roles) **shared externally**.",
+          "clueWords": "*shared with another account/public*"
+        },
+        {
+          "id": "svc-cat-5-4",
+          "service": "**IAM Access Advisor**",
+          "purpose": "Shows services **last accessed** by a user (date range).",
+          "clueWords": "*unused permissions / last accessed*"
+        },
+        {
+          "id": "svc-cat-5-5",
+          "service": "**AWS STS**",
+          "purpose": "Issues **temporary, limited-privilege credentials**.",
+          "clueWords": "*temporary tokens*"
+        },
+        {
+          "id": "svc-cat-5-6",
+          "service": "**IAM Identity Center**",
+          "purpose": "**Workforce SSO** across AWS accounts & SAML 2.0 apps.",
+          "clueWords": "*employees*, *central user portal*"
+        },
+        {
+          "id": "svc-cat-5-7",
+          "service": "**Amazon Cognito**",
+          "purpose": "**Customer/app user** auth + social media logins.",
+          "clueWords": "*mobile/web app users*, *social IdPs*"
+        },
+        {
+          "id": "svc-cat-5-8",
+          "service": "**AWS Directory Service**",
+          "purpose": "Managed Microsoft Active Directory on AWS.",
+          "clueWords": "*managed AD*"
+        },
+        {
+          "id": "svc-cat-5-9",
+          "service": "**AWS Organizations** *(Free)*",
+          "purpose": "Multi-account grouping, **SCPs** & consolidated billing.",
+          "clueWords": "*multiple accounts*, *SCPs*, *one bill*"
+        },
+        {
+          "id": "svc-cat-5-10",
+          "service": "**AWS Control Tower**",
+          "purpose": "Automated secure multi-account **landing zone**.",
+          "clueWords": "*landing zone*, *guardrails*"
+        },
+        {
+          "id": "svc-cat-5-11",
+          "service": "**AWS Shield**",
+          "purpose": "**DDoS** protection (Standard free; Advanced paid).",
+          "clueWords": "*network/transport DDoS*"
+        },
+        {
+          "id": "svc-cat-5-12",
+          "service": "**AWS WAF**",
+          "purpose": "Web firewall blocking **SQLi / XSS** on CloudFront, ALB, API GW.",
+          "clueWords": "*SQL injection*, *cross-site scripting*"
+        },
+        {
+          "id": "svc-cat-5-13",
+          "service": "**AWS Firewall Manager**",
+          "purpose": "Central management of WAF, Shield & SGs across accounts.",
+          "clueWords": "*multi-account security groups*"
+        },
+        {
+          "id": "svc-cat-5-14",
+          "service": "**Amazon GuardDuty**",
+          "purpose": "ML-based **active threat detection**.",
+          "clueWords": "*malicious IPs*, *unusual API calls*"
+        },
+        {
+          "id": "svc-cat-5-15",
+          "service": "**Amazon Inspector**",
+          "purpose": "Automated **vulnerability scanning** (EC2, ECR, Lambda).",
+          "clueWords": "*scan vulnerabilities*"
+        },
+        {
+          "id": "svc-cat-5-16",
+          "service": "**Amazon Macie**",
+          "purpose": "Discovers **sensitive data (PII) in S3** via ML.",
+          "clueWords": "*sensitive data / IP in S3*"
+        },
+        {
+          "id": "svc-cat-5-17",
+          "service": "**Amazon Detective**",
+          "purpose": "ML-based **root-cause security investigation**.",
+          "clueWords": "*investigate security findings*"
+        },
+        {
+          "id": "svc-cat-5-18",
+          "service": "**AWS Security Hub**",
+          "purpose": "**CSPM** dashboard aggregating security alerts.",
+          "clueWords": "*aggregate alerts*, *standardized format*"
+        },
+        {
+          "id": "svc-cat-5-19",
+          "service": "**AWS KMS**",
+          "purpose": "Managed **encryption keys** (EBS, S3 SSE-KMS, RDS).",
+          "clueWords": "*encrypt EBS*, *managed keys*"
+        },
+        {
+          "id": "svc-cat-5-20",
+          "service": "**AWS CloudHSM**",
+          "purpose": "Dedicated single-tenant **hardware key management**.",
+          "clueWords": "*dedicated HSM*"
+        },
+        {
+          "id": "svc-cat-5-21",
+          "service": "**AWS Secrets Manager**",
+          "purpose": "Stores & **auto-rotates** DB credentials/secrets.",
+          "clueWords": "*rotate credentials automatically*"
+        },
+        {
+          "id": "svc-cat-5-22",
+          "service": "**SSM Parameter Store**",
+          "purpose": "Cheap/free centralized config values & passwords.",
+          "clueWords": "*MOST cost-effective config store*"
+        },
+        {
+          "id": "svc-cat-5-23",
+          "service": "**AWS ACM**",
+          "purpose": "Provisions & renews **SSL/TLS certificates**.",
+          "clueWords": "*HTTPS certificates*"
+        },
+        {
+          "id": "svc-cat-5-24",
+          "service": "**AWS Artifact**",
+          "purpose": "On-demand AWS **compliance reports** (SOC/ISO/PCI).",
+          "clueWords": "*reports for auditors*"
+        },
+        {
+          "id": "svc-cat-5-25",
+          "service": "**AWS Audit Manager**",
+          "purpose": "Continuously collects audit evidence.",
+          "clueWords": "*automate audit evidence*"
+        },
+        {
+          "id": "svc-cat-5-26",
+          "service": "**Security Group / NACL**",
+          "purpose": "**SG** = instance, stateful, allow-only · **NACL** = subnet, stateless, allow/deny.",
+          "clueWords": "*instance vs. subnet firewall*"
+        }
+      ]
+    },
+    {
+      "id": "svc-cat-6",
+      "number": 6,
+      "title": "Monitoring, Management & Hybrid Edge",
+      "shortTitle": "Monitoring",
+      "services": [
+        {
+          "id": "svc-cat-6-1",
+          "service": "**AWS CloudTrail**",
+          "purpose": "Audits **API calls & user activity** (*who did what?*).",
+          "clueWords": "*who terminated EC2?*, *API audit*"
+        },
+        {
+          "id": "svc-cat-6-2",
+          "service": "**Amazon CloudWatch**",
+          "purpose": "Real-time **metrics, logs & alarms** (*how is it performing?*).",
+          "clueWords": "*CPU alarm*, *billing alarm*, *Auto Scaling trigger*"
+        },
+        {
+          "id": "svc-cat-6-3",
+          "service": "**AWS Config**",
+          "purpose": "Records **configuration history** & compliance drift.",
+          "clueWords": "*track config changes*, *auditors*"
+        },
+        {
+          "id": "svc-cat-6-4",
+          "service": "**AWS Trusted Advisor**",
+          "purpose": "Best-practice checks (cost, performance, security, limits, fault tolerance).",
+          "clueWords": "*open ports*, *unrotated keys*, *underutilized*"
+        },
+        {
+          "id": "svc-cat-6-5",
+          "service": "**AWS Health Dashboard**",
+          "purpose": "Service outages & account-specific health events.",
+          "clueWords": "*AWS service availability*"
+        },
+        {
+          "id": "svc-cat-6-6",
+          "service": "**AWS Systems Manager**",
+          "purpose": "Operational hub (**Session Manager**, **Parameter Store**, patching).",
+          "clueWords": "*connect to EC2 without SSH*"
+        },
+        {
+          "id": "svc-cat-6-7",
+          "service": "**AWS Outposts**",
+          "purpose": "AWS hardware installed **inside your data center**.",
+          "clueWords": "*data residency*, *on-premises hybrid*"
+        },
+        {
+          "id": "svc-cat-6-8",
+          "service": "**AWS Local Zones**",
+          "purpose": "AWS extension near a large metro city.",
+          "clueWords": "*single-digit-ms to metro area*"
+        },
+        {
+          "id": "svc-cat-6-9",
+          "service": "**AWS Wavelength**",
+          "purpose": "AWS compute inside **5G telecom** networks.",
+          "clueWords": "*5G / mobile edge latency*"
+        }
+      ]
+    },
+    {
+      "id": "svc-cat-7",
+      "number": 7,
+      "title": "Analytics & AI/ML",
+      "shortTitle": "Analytics",
+      "services": [
+        {
+          "id": "svc-cat-7-1",
+          "service": "**Amazon Athena**",
+          "purpose": "Serverless **SQL queries directly on S3**.",
+          "clueWords": "*query CSV/logs in S3*, *occasional*"
+        },
+        {
+          "id": "svc-cat-7-2",
+          "service": "**AWS Glue**",
+          "purpose": "Serverless **ETL** (discover, transform, integrate data).",
+          "clueWords": "*prepare/transform data*"
+        },
+        {
+          "id": "svc-cat-7-3",
+          "service": "**Amazon QuickSight**",
+          "purpose": "Interactive **BI dashboards** & ML insights (*Q* = NLP).",
+          "clueWords": "*dashboards*, *visualizations*"
+        },
+        {
+          "id": "svc-cat-7-4",
+          "service": "**Amazon Kinesis**",
+          "purpose": "Real-time streaming data ingestion & processing.",
+          "clueWords": "*real-time streams*"
+        },
+        {
+          "id": "svc-cat-7-5",
+          "service": "**Amazon EMR**",
+          "purpose": "Managed big data processing (Hadoop / Spark).",
+          "clueWords": "*Hadoop / Spark*"
+        },
+        {
+          "id": "svc-cat-7-6",
+          "service": "**Amazon OpenSearch**",
+          "purpose": "Search and log analytics engine.",
+          "clueWords": "*log search*"
+        },
+        {
+          "id": "svc-cat-7-7",
+          "service": "**Amazon SageMaker AI**",
+          "purpose": "Build, train, and deploy custom ML models.",
+          "clueWords": "*custom ML*, *covered by Savings Plans*"
+        },
+        {
+          "id": "svc-cat-7-8",
+          "service": "**Amazon Rekognition**",
+          "purpose": "Analyze **images and videos**.",
+          "clueWords": "*detect objects/faces*"
+        },
+        {
+          "id": "svc-cat-7-9",
+          "service": "**Amazon Polly / Transcribe**",
+          "purpose": "**Text → speech** / **Speech → text**.",
+          "clueWords": "*lifelike voice* / *audio transcription*"
+        },
+        {
+          "id": "svc-cat-7-10",
+          "service": "**Amazon Comprehend**",
+          "purpose": "**NLP** — text classification, sentiment, entities.",
+          "clueWords": "*classify books/text*"
+        },
+        {
+          "id": "svc-cat-7-11",
+          "service": "**Amazon Kendra**",
+          "purpose": "Intelligent enterprise **document search**.",
+          "clueWords": "*search text in S3 documents*"
+        },
+        {
+          "id": "svc-cat-7-12",
+          "service": "**Amazon Lex**",
+          "purpose": "Conversational **chatbots** (voice & text).",
+          "clueWords": "*chatbot*"
+        },
+        {
+          "id": "svc-cat-7-13",
+          "service": "**Amazon Personalize**",
+          "purpose": "Real-time **product recommendations**.",
+          "clueWords": "*recommendations*"
+        },
+        {
+          "id": "svc-cat-7-14",
+          "service": "**Textract / Translate**",
+          "purpose": "Extract form text / translate languages.",
+          "clueWords": "*scanned PDFs* / *translation*"
+        }
+      ]
+    },
+    {
+      "id": "svc-cat-8",
+      "number": 8,
+      "title": "Integration, Developer Tools, IaC & Access",
+      "shortTitle": "Integration",
+      "services": [
+        {
+          "id": "svc-cat-8-1",
+          "service": "**Amazon SQS**",
+          "purpose": "Pull **message queue** for decoupling (**FIFO** option).",
+          "clueWords": "*queue*, *FIFO*, *loose coupling*"
+        },
+        {
+          "id": "svc-cat-8-2",
+          "service": "**Amazon SNS**",
+          "purpose": "**Pub/Sub** push notifications (email, SMS, alarms).",
+          "clueWords": "*publishers & subscribers*, *CloudWatch alert*"
+        },
+        {
+          "id": "svc-cat-8-3",
+          "service": "**Amazon EventBridge**",
+          "purpose": "Serverless **event bus** routing events.",
+          "clueWords": "*event-driven routing*"
+        },
+        {
+          "id": "svc-cat-8-4",
+          "service": "**AWS Step Functions**",
+          "purpose": "Orchestrate multi-step serverless workflows.",
+          "clueWords": "*workflow orchestration*"
+        },
+        {
+          "id": "svc-cat-8-5",
+          "service": "**AWS CloudFormation**",
+          "purpose": "**IaC** templates (JSON/YAML) for repeatable stacks.",
+          "clueWords": "*reusable templates*, *multi-Region stacks*"
+        },
+        {
+          "id": "svc-cat-8-6",
+          "service": "**AWS CDK**",
+          "purpose": "Define IaC using **programming languages**.",
+          "clueWords": "*code-based IaC*"
+        },
+        {
+          "id": "svc-cat-8-7",
+          "service": "**AWS Service Catalog**",
+          "purpose": "Govern approved IaC templates / IT services.",
+          "clueWords": "*enforce deployment standards*"
+        },
+        {
+          "id": "svc-cat-8-8",
+          "service": "**CodePipeline / Build / Deploy**",
+          "purpose": "CI/CD orchestration / compile & test / automated deploy.",
+          "clueWords": "*automated release pipeline*"
+        },
+        {
+          "id": "svc-cat-8-9",
+          "service": "**AWS X-Ray**",
+          "purpose": "Distributed tracing for apps *(OpenTelemetry for new apps)*.",
+          "clueWords": "*request tracing*"
+        },
+        {
+          "id": "svc-cat-8-10",
+          "service": "**Console / CLI / SDK / CloudShell**",
+          "purpose": "GUI / scripts / app code / browser terminal.",
+          "clueWords": "*web interface* / *scripts* / *code* / *browser CLI*"
+        },
+        {
+          "id": "svc-cat-8-11",
+          "service": "**AWS Amplify / AppSync**",
+          "purpose": "Full-stack web/mobile hosting / GraphQL APIs.",
+          "clueWords": "*frontend hosting* / *GraphQL*"
+        }
+      ]
+    },
+    {
+      "id": "svc-cat-9",
+      "number": 9,
+      "title": "Migration, End-User, Business & IoT",
+      "shortTitle": "Migration",
+      "services": [
+        {
+          "id": "svc-cat-9-1",
+          "service": "**AWS Application Discovery**",
+          "purpose": "Gathers on-prem server specs (IP, MAC, hostname).",
+          "clueWords": "*plan migration inventory*"
+        },
+        {
+          "id": "svc-cat-9-2",
+          "service": "**AWS Migration Hub**",
+          "purpose": "Single dashboard to track migration progress.",
+          "clueWords": "*track migration*"
+        },
+        {
+          "id": "svc-cat-9-3",
+          "service": "**AWS DMS (+ SCT)**",
+          "purpose": "Migrates databases (**SCT** converts commercial schemas).",
+          "clueWords": "*DB migration*, *NoSQL to DynamoDB*"
+        },
+        {
+          "id": "svc-cat-9-4",
+          "service": "**AWS MGN**",
+          "purpose": "Migrates physical/virtual **servers** (Rehost).",
+          "clueWords": "*lift-and-shift servers*"
+        },
+        {
+          "id": "svc-cat-9-5",
+          "service": "**Migration Evaluator**",
+          "purpose": "Free data-driven **business case** for migration.",
+          "clueWords": "*on-prem vs. AWS business case*"
+        },
+        {
+          "id": "svc-cat-9-6",
+          "service": "**Amazon WorkSpaces**",
+          "purpose": "Managed **virtual desktops**.",
+          "clueWords": "*remote employee desktops*"
+        },
+        {
+          "id": "svc-cat-9-7",
+          "service": "**Amazon AppStream 2.0**",
+          "purpose": "Streams heavy desktop apps to lightweight laptops.",
+          "clueWords": "*low-cost laptops*"
+        },
+        {
+          "id": "svc-cat-9-8",
+          "service": "**Amazon Connect**",
+          "purpose": "Cloud **contact center** (voice calls & web chat).",
+          "clueWords": "*customer service / call center*"
+        },
+        {
+          "id": "svc-cat-9-9",
+          "service": "**Amazon SES**",
+          "purpose": "Bulk **email** sending service.",
+          "clueWords": "*transactional/marketing email*"
+        },
+        {
+          "id": "svc-cat-9-10",
+          "service": "**AWS IoT Core / Greengrass**",
+          "purpose": "Connect IoT devices / run local edge compute.",
+          "clueWords": "*IoT sensors*"
+        }
+      ]
+    },
+    {
+      "id": "svc-cat-10",
+      "number": 10,
+      "title": "Billing, Cost & Support",
+      "shortTitle": "Billing",
+      "services": [
+        {
+          "id": "svc-cat-10-1",
+          "service": "**AWS Pricing Calculator**",
+          "purpose": "**Estimate** monthly cost **before** deploying.",
+          "clueWords": "*future estimate*, *pre-deployment*"
+        },
+        {
+          "id": "svc-cat-10-2",
+          "service": "**AWS Cost Explorer**",
+          "purpose": "**Visualize** past spend & forecasts; free EC2 rightsizing.",
+          "clueWords": "*spend over time*"
+        },
+        {
+          "id": "svc-cat-10-3",
+          "service": "**AWS Budgets**",
+          "purpose": "Custom **spending limits & threshold alerts**.",
+          "clueWords": "*notify when exceeded*"
+        },
+        {
+          "id": "svc-cat-10-4",
+          "service": "**Cost & Usage Report (CUR)**",
+          "purpose": "Most detailed raw billing data (**QuickSight** source).",
+          "clueWords": "*granular billing data*"
+        },
+        {
+          "id": "svc-cat-10-5",
+          "service": "**Cost Allocation Tags**",
+          "purpose": "Categorize costs by department, env, or app.",
+          "clueWords": "*activate tags to track costs*"
+        },
+        {
+          "id": "svc-cat-10-6",
+          "service": "**Consolidated Billing**",
+          "purpose": "One bill + pooled volume discounts (*Organizations*).",
+          "clueWords": "*multiple accounts, one bill*"
+        },
+        {
+          "id": "svc-cat-10-7",
+          "service": "**AWS Compute Optimizer**",
+          "purpose": "ML-based **rightsizing** recommendations.",
+          "clueWords": "*low-usage EC2*"
+        },
+        {
+          "id": "svc-cat-10-8",
+          "service": "**Customer Carbon Footprint Tool**",
+          "purpose": "Track & forecast AWS **carbon emissions**.",
+          "clueWords": "*sustainability / emissions*"
+        },
+        {
+          "id": "svc-cat-10-9",
+          "service": "**AWS Support Plans**",
+          "purpose": "**Basic** (free) · **Dev** · **Business** (24/7 + full TA) · **Ent. On-Ramp** (pool TAM) · **Enterprise** (designated TAM + Concierge + IEM).",
+          "clueWords": "*TAM*, *concierge*, *IEM launch readiness*"
+        },
+        {
+          "id": "svc-cat-10-10",
+          "service": "**re:Post / Marketplace / APN / AMS / ProServe**",
+          "purpose": "Community Q&A / 3rd-party software / consultants / managed ops / AWS experts.",
+          "clueWords": "*third-party IDS*, *consultants*, *landing zone ops*"
+        }
+      ]
+    }
+  ],
+  "totalServices": 122
 }

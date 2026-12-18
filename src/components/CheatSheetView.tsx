@@ -13,14 +13,18 @@ import {
   Shuffle,
   Table as TableIcon,
 } from 'lucide-react';
-import type { ConfusingPair, KeyCorrection } from '../types';
+import type { ConfusingPair, KeyCorrection, ServiceCategory } from '../types';
+import { ServicesCheatSheet } from './ServicesCheatSheet';
 import type { ActiveRoute } from './Sidebar';
 
 interface CheatSheetViewProps {
-  tab: 'pairs' | 'numbers' | 'corrections';
+  tab: 'services' | 'pairs' | 'numbers' | 'corrections';
   pairs: ConfusingPair[];
   corrections: KeyCorrection[];
-  onChangeTab: (tab: 'pairs' | 'numbers' | 'corrections') => void;
+  serviceCategories: ServiceCategory[];
+  totalServices: number;
+  serviceQuery?: string;
+  onChangeTab: (tab: 'services' | 'pairs' | 'numbers' | 'corrections') => void;
   onNavigate: (route: ActiveRoute) => void;
 }
 
@@ -51,6 +55,9 @@ export function CheatSheetView({
   tab,
   pairs,
   corrections,
+  serviceCategories,
+  totalServices,
+  serviceQuery,
   onChangeTab,
   onNavigate,
 }: CheatSheetViewProps) {
@@ -106,6 +113,7 @@ export function CheatSheetView({
         style={{ borderColor: 'var(--border-color)' }}
       >
         {[
+          { id: 'services' as const, label: `Services (${totalServices})`, icon: Layers },
           { id: 'pairs' as const, label: 'Confusing Pairs (14)', icon: GitCompare },
           { id: 'numbers' as const, label: 'Numbers to Memorize', icon: Hash },
           { id: 'corrections' as const, label: 'Answer-Key Corrections (5)', icon: AlertTriangle },
@@ -131,6 +139,15 @@ export function CheatSheetView({
           );
         })}
       </div>
+
+      {/* Tab 0: Complete Services Cheat Sheet */}
+      {tab === 'services' && (
+        <ServicesCheatSheet
+          categories={serviceCategories}
+          totalServices={totalServices}
+          initialQuery={serviceQuery}
+        />
+      )}
 
       {/* Tab 1: Confusing Pairs */}
       {tab === 'pairs' && (

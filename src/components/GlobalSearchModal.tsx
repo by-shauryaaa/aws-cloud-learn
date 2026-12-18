@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, BookOpen, FileQuestion, Search, X } from 'lucide-react';
-import type { PracticeQuestion, StudyBlock } from '../types';
+import { AlertTriangle, BookOpen, FileQuestion, Layers, Search, X } from 'lucide-react';
+import type { PracticeQuestion, ServiceCategory, StudyBlock } from '../types';
 import type { ActiveRoute } from './Sidebar';
 
 interface GlobalSearchModalProps {
   open: boolean;
   blocks: StudyBlock[];
   questions: PracticeQuestion[];
+  serviceCategories: ServiceCategory[];
   onClose: () => void;
   onNavigate: (route: ActiveRoute) => void;
 }
@@ -48,6 +49,7 @@ export function GlobalSearchModal({
   open,
   blocks,
   questions,
+  serviceCategories,
   onClose,
   onNavigate,
 }: GlobalSearchModalProps) {
@@ -73,11 +75,29 @@ export function GlobalSearchModal({
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return { blockHits: [], questionHits: [], totalQuestions: 0 };
+    if (!q) return { serviceHits: [], blockHits: [], questionHits: [], totalQuestions: 0 };
 
     // Support direct Q# search like "q29" or "29"
     const qNumMatch = q.match(/^q?#?(\d{1,3})$/);
     const exactQNum = qNumMatch ? parseInt(qNumMatch[1], 10) : null;
+
+    const serviceHits = serviceCategories
+      .flatMap((cat) =>
+        cat.services.map((s) => ({
+          ...s,
+          catTitle: `${cat.number}. ${cat.shortTitle}`,
+          cleanName: s.service.replace(/[*_`]/g, ''),
+          cleanPurpose: s.purpose.replace(/[*_`]/g, ''),
+          cleanClues: s.clueWords.replace(/[*_`]/g, ''),
+        }))
+      )
+      .filter(
+        (s) =>
+          s.cleanName.toLowerCase().includes(q) ||
+          s.cleanPurpose.toLowerCase().includes(q) ||
+          s.cleanClues.toLowerCase().includes(q)
+      )
+      .slice(0, 8);
 
     const blockHits = blocks
       .filter(
@@ -98,11 +118,12 @@ export function GlobalSearchModal({
     });
 
     return {
+      serviceHits,
       blockHits,
       questionHits: matchedQuestions.slice(0, 15),
       totalQuestions: matchedQuestions.length,
     };
-  }, [query, blocks, questions]);
+  }, [query, blocks, questions, serviceCategories]);
 
   if (!open) return null;
 
@@ -181,12 +202,57 @@ export function GlobalSearchModal({
                 )}
               </div>
             </div>
-          ) : results.blockHits.length === 0 && results.questionHits.length === 0 ? (
+          ) : results.serviceHits.length === 0 && results.blockHits.length === 0 && results.questionHits.length === 0 ? (
             <div className="py-10 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
               No matches found for &ldquo;{trimmed}&rdquo;.
             </div>
           ) : (
             <>
+              {results.serviceHits.length > 0 && (
+                <div>
+                  <div
+                    className="px-2 mb-1.5 text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5"
+                    style={{ color: 'var(--text-muted)' }}
+                  >
+                    <Layers className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
+                    Services Cheat Sheet ({results.serviceHits.length})
+                  </div>
+                  <div className="space-y-1">
+                    {results.serviceHits.map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => {
+                          onNavigate({
+                            view: 'cheatsheet',
+                            tab: 'services',
+                            serviceQuery: trimmed,
+                          });
+                          onClose();
+                        }}
+                        className="w-full text-left px-3 py-2 rounded border border-transparent hover:border-[var(--accent)] cursor-pointer transition-colors"
+                        style={{ backgroundColor: 'var(--bg-page)' }}
+                      >
+                        <div className="flex items-center gap-2 mb-0.5 flex-wrap">
+                          <span className="text-sm font-semibold" style={{ color: 'var(--ink-strong)' }}>
+                            <Highlight text={s.cleanName} query={trimmed} />
+                          </span>
+                          <span
+                            className="font-mono text-[10px] px-1.5 py-0.5 rounded"
+                            style={{ backgroundColor: 'var(--badge-bg)', color: 'var(--text-secondary)' }}
+                          >
+                            {s.catTitle}
+                          </span>
+                        </div>
+                        <p className="text-xs line-clamp-1" style={{ color: 'var(--text-secondary)' }}>
+                          <Highlight text={s.cleanPurpose} query={trimmed} />
+                        </p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {results.blockHits.length > 0 && (
                 <div>
                   <div
