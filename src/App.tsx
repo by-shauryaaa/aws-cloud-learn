@@ -86,8 +86,14 @@ export function App() {
     'clf-c02-schedule-done',
     []
   );
-  const [trackerPaused, setTrackerPaused] = useState(false);
-  const [breakActive, setBreakActive] = useState(false);
+  const [trackerPaused, setTrackerPaused] = useLocalStorage<boolean>(
+    'clf-c02-tracker-paused',
+    false
+  );
+  const [breakActive, setBreakActive] = useLocalStorage<boolean>(
+    'clf-c02-break-active',
+    false
+  );
   const [activeDomainQuizId, setActiveDomainQuizId] = useState<string | null>(null);
   const [route, setRoute] = useState<ActiveRoute>(() => parseHashRoute());
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
