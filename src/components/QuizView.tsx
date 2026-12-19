@@ -6,6 +6,7 @@ import {
   Bookmark,
   CheckCircle2,
   ClipboardCheck,
+  Clock,
   Info,
   Play,
   RotateCcw,
@@ -14,7 +15,8 @@ import {
 } from 'lucide-react';
 import type { PracticeQuestion } from '../types';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { QUESTION_EXPLANATIONS } from '../data/domainQuizzes';
+import { DOMAIN_QUIZZES, QUESTION_EXPLANATIONS } from '../data/domainQuizzes';
+import { formatDuration } from '../data/studySchedule';
 
 interface QuizViewProps {
   questions: PracticeQuestion[];
@@ -34,16 +36,20 @@ interface SavedQuizSession {
   currentIndex: number;
   selections: Record<number, string[]>;
   checkedIds: number[];
+  timeLimitSeconds?: number | null;
+  remainingSeconds?: number | null;
 }
 
 const DEFAULT_SESSION: SavedQuizSession = {
   phase: 'setup',
   mode: 'study',
-  rangeLabel: 'All 450',
+  rangeLabel: 'All Domains',
   questionIds: [],
   currentIndex: 0,
   selections: {},
   checkedIds: [],
+  timeLimitSeconds: null,
+  remainingSeconds: null,
 };
 
 function arraysEqualSorted(a: string[], b: string[]): boolean {
@@ -62,16 +68,16 @@ function shuffleArray<T>(items: T[]): T[] {
   return arr;
 }
 
-const RANGE_OPTIONS = [
-  { id: '1–100', label: 'Q1–100' },
-  { id: '101–250', label: 'Q101–250' },
-  { id: '251–350', label: 'Q251–350' },
-  { id: '351–400', label: 'Q351–400' },
-  { id: '401–450', label: 'Q401–450' },
-  { id: 'all', label: 'All 450' },
-  { id: 'bookmarked', label: 'Bookmarked Only' },
-  { id: 'corrected', label: 'Corrected Keys (5)' },
-];
+// Exact official AWS CLF-C02 exam ratio: 65 questions in 90 minutes
+const AWS_EXAM_QS = 65;
+const AWS_EXAM_MINUTES = 90;
+const TIME_PRESETS_MIN = [15, 20, 30, 45, 60, 90];
+
+function questionsForMinutes(minutes: number): number {
+  return Math.max(1, Math.round((minutes * AWS_EXAM_QS) / AWS_EXAM_MINUTES));
+}
+
+const ALL_DOMAIN_IDS = DOMAIN_QUIZZES.map((d) => d.domainId);
 
 export function QuizView({
   questions,
@@ -85,27 +91,77 @@ export function QuizView({
   );
 
   // Setup state
-  const [selectedRange, setSelectedRange] = useState<string>(initialRange || '1–100');
+  const [selectedDomains, setSelectedDomains] = useState<string[]>(ALL_DOMAIN_IDS);
+  const [specialFilter, setSpecialFilter] = useState<'bookmarked' | 'corrected' | null>(
+    initialRange === 'bookmarked' || initialRange === 'corrected' ? initialRange : null
+  );
   const [mode, setMode] = useState<QuizMode>('study');
-  const [randomize, setRandomize] = useState<boolean>(false);
+  const [randomize, setRandomize] = useState<boolean>(true);
+  const [lengthMode, setLengthMode] = useState<'questions' | 'time'>('time');
   const [limit, setLimit] = useState<string>('all');
+  const [timeMinutes, setTimeMinutes] = useState<number>(30);
   const [reviewFilter, setReviewFilter] = useState<'all' | 'incorrect' | 'correct' | 'bookmarked' | 'corrected'>('all');
 
   useEffect(() => {
-    if (initialRange) {
-      setSelectedRange(initialRange);
+    if (initialRange === 'bookmarked' || initialRange === 'corrected') {
+      setSpecialFilter(initialRange);
+    } else if (initialRange) {
+      setSpecialFilter(null);
+      setSelectedDomains(ALL_DOMAIN_IDS);
     }
   }, [initialRange]);
 
   const questionMap = useMemo(() => new Map(questions.map((q) => [q.id, q])), [questions]);
   const bookmarkSet = useMemo(() => new Set(bookmarks), [bookmarks]);
 
+  const allSelected = selectedDomains.length === ALL_DOMAIN_IDS.length && !specialFilter;
+
+  const toggleDomain = (domainId: string) => {
+    setSpecialFilter(null);
+    setSelectedDomains((prev) => {
+      if (prev.includes(domainId)) {
+        const next = prev.filter((id) => id !== domainId);
+        return next.length > 0 ? next : [domainId]; // always keep at least 1 selected
+      }
+      return [...prev, domainId];
+    });
+  };
+
+  const selectAllDomains = () => {
+    setSpecialFilter(null);
+    setSelectedDomains(ALL_DOMAIN_IDS);
+  };
+
   const poolForSetup = useMemo(() => {
-    if (selectedRange === 'all') return questions;
-    if (selectedRange === 'bookmarked') return questions.filter((q) => bookmarkSet.has(q.id));
-    if (selectedRange === 'corrected') return questions.filter((q) => !!q.correction);
-    return questions.filter((q) => q.part === selectedRange);
-  }, [questions, selectedRange, bookmarkSet]);
+    if (specialFilter === 'bookmarked') return questions.filter((q) => bookmarkSet.has(q.id));
+    if (specialFilter === 'corrected') return questions.filter((q) => !!q.correction);
+    const idSet = new Set<number>();
+    for (const d of DOMAIN_QUIZZES) {
+      if (selectedDomains.includes(d.domainId)) {
+        for (const id of d.questionIds) idSet.add(id);
+      }
+    }
+    return questions.filter((q) => idSet.has(q.id));
+  }, [questions, selectedDomains, specialFilter, bookmarkSet]);
+
+  const targetCount = useMemo(() => {
+    if (lengthMode === 'time') {
+      return Math.min(poolForSetup.length, questionsForMinutes(timeMinutes));
+    }
+    if (limit === 'all') return poolForSetup.length;
+    const cap = parseInt(limit, 10);
+    return Number.isFinite(cap) && cap > 0 ? Math.min(poolForSetup.length, cap) : poolForSetup.length;
+  }, [lengthMode, timeMinutes, limit, poolForSetup.length]);
+
+  const activeTimeLimitSeconds = useMemo(() => {
+    if (lengthMode !== 'time') return null;
+    // Scale seconds proportionally if pool has fewer questions than the time preset requests
+    const fullPresetQs = questionsForMinutes(timeMinutes);
+    if (targetCount < fullPresetQs && fullPresetQs > 0) {
+      return Math.max(60, Math.round((targetCount * AWS_EXAM_MINUTES * 60) / AWS_EXAM_QS));
+    }
+    return timeMinutes * 60;
+  }, [lengthMode, timeMinutes, targetCount]);
 
   const startQuiz = (customIds?: number[], customMode?: QuizMode, customLabel?: string) => {
     let ids = customIds ? [...customIds] : poolForSetup.map((q) => q.id);
@@ -114,21 +170,34 @@ export function QuizView({
     if (!customIds && randomize) {
       ids = shuffleArray(ids);
     }
-    if (!customIds && limit !== 'all') {
-      const cap = parseInt(limit, 10);
-      if (Number.isFinite(cap) && cap > 0) ids = ids.slice(0, cap);
+    if (!customIds && targetCount < ids.length) {
+      ids = ids.slice(0, targetCount);
     }
 
     const chosenMode = customMode || mode;
-    const rangeObj = RANGE_OPTIONS.find((r) => r.id === selectedRange);
+    const label = customLabel
+      ? customLabel
+      : specialFilter === 'bookmarked'
+        ? 'Bookmarked'
+        : specialFilter === 'corrected'
+          ? 'Corrected Keys'
+          : allSelected
+            ? 'All Domains'
+            : selectedDomains
+                .map((id) => `D${DOMAIN_QUIZZES.find((d) => d.domainId === id)?.domainNumber || ''}`)
+                .join(' + ');
+
+    const timeLimit = customIds ? null : activeTimeLimitSeconds;
     setSession({
       phase: 'running',
       mode: chosenMode,
-      rangeLabel: customLabel || rangeObj?.label || selectedRange,
+      rangeLabel: label,
       questionIds: ids,
       currentIndex: 0,
       selections: {},
       checkedIds: [],
+      timeLimitSeconds: timeLimit,
+      remainingSeconds: timeLimit,
     });
     setReviewFilter('all');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -202,10 +271,33 @@ export function QuizView({
     }));
   }, [setSession]);
 
-  const finishExam = () => {
+  const finishExam = useCallback(() => {
     setSession((prev) => ({ ...prev, phase: 'results' }));
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, [setSession]);
+
+  // Countdown timer for timed quiz sessions (pauses while tab is hidden)
+  useEffect(() => {
+    if (session.phase !== 'running') return;
+    if (typeof session.remainingSeconds !== 'number') return;
+    if (session.remainingSeconds <= 0) {
+      finishExam();
+      return;
+    }
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      setSession((prev) => {
+        if (prev.phase !== 'running' || typeof prev.remainingSeconds !== 'number') return prev;
+        const next = Math.max(0, prev.remainingSeconds - 1);
+        return {
+          ...prev,
+          remainingSeconds: next,
+          phase: next === 0 ? 'results' : prev.phase,
+        };
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [session.phase, session.remainingSeconds, setSession, finishExam]);
 
   // Keyboard shortcuts during quiz
   useEffect(() => {
@@ -291,31 +383,39 @@ export function QuizView({
             borderColor: 'var(--border-color)',
           }}
         >
-          {/* Range Selection */}
+          {/* Domain Multi-Select */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider mb-2.5" style={{ color: 'var(--text-secondary)' }}>
-              1. Question Range
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {RANGE_OPTIONS.map((opt) => {
-                const active = selectedRange === opt.id;
-                const count =
-                  opt.id === 'all'
-                    ? questions.length
-                    : opt.id === 'bookmarked'
-                      ? bookmarks.length
-                      : opt.id === 'corrected'
-                        ? 5
-                        : questions.filter((q) => q.part === opt.id).length;
+            <div className="flex items-center justify-between gap-2 mb-2.5">
+              <label className="block text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+                1. Domains (select one or more)
+              </label>
+              {specialFilter && (
+                <button
+                  type="button"
+                  onClick={selectAllDomains}
+                  className="text-[11px] font-semibold cursor-pointer hover:underline"
+                  style={{ color: 'var(--accent-text)' }}
+                >
+                  Clear {specialFilter} filter
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              {DOMAIN_QUIZZES.map((d) => {
+                const active = !specialFilter && selectedDomains.includes(d.domainId);
                 return (
                   <button
-                    key={opt.id}
+                    key={d.domainId}
                     type="button"
-                    onClick={() => setSelectedRange(opt.id)}
+                    onClick={() => toggleDomain(d.domainId)}
                     className="px-3 py-2.5 rounded border text-left cursor-pointer transition-colors"
                     style={
                       active
-                        ? { backgroundColor: 'var(--bg-table-head)', borderColor: 'var(--accent)', color: 'var(--text-table-head)' }
+                        ? {
+                            backgroundColor: 'var(--bg-table-head)',
+                            borderColor: 'var(--accent)',
+                            color: 'var(--text-table-head)',
+                          }
                         : {
                             backgroundColor: 'var(--bg-page)',
                             borderColor: 'var(--border-color)',
@@ -323,16 +423,43 @@ export function QuizView({
                           }
                     }
                   >
-                    <div className="text-xs font-bold">{opt.label}</div>
+                    <div className="text-xs font-bold">Domain {d.domainNumber}</div>
                     <div
                       className="text-[11px] font-mono mt-0.5"
                       style={{ color: active ? '#FFD08A' : 'var(--text-muted)' }}
                     >
-                      {count} Q{count === 1 ? '' : 's'}
+                      {d.questionIds.length} Qs · {d.weight}
                     </div>
                   </button>
                 );
               })}
+
+              <button
+                type="button"
+                onClick={selectAllDomains}
+                className="px-3 py-2.5 rounded border text-left cursor-pointer transition-colors"
+                style={
+                  allSelected
+                    ? {
+                        backgroundColor: 'var(--bg-table-head)',
+                        borderColor: 'var(--accent)',
+                        color: 'var(--text-table-head)',
+                      }
+                    : {
+                        backgroundColor: 'var(--bg-page)',
+                        borderColor: 'var(--border-color)',
+                        color: 'var(--text-primary)',
+                      }
+                }
+              >
+                <div className="text-xs font-bold">All</div>
+                <div
+                  className="text-[11px] font-mono mt-0.5"
+                  style={{ color: allSelected ? '#FFD08A' : 'var(--text-muted)' }}
+                >
+                  {questions.length} Qs
+                </div>
+              </button>
             </div>
           </div>
 
@@ -386,25 +513,79 @@ export function QuizView({
           {/* Length & Randomize */}
           <div className="grid sm:grid-cols-2 gap-4 pt-1">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider mb-2" style={{ color: 'var(--text-secondary)' }}>
-                3. Session Length
-              </label>
-              <select
-                value={limit}
-                onChange={(e) => setLimit(e.target.value)}
-                className="w-full h-10 px-3 rounded border text-sm font-medium cursor-pointer"
-                style={{
-                  backgroundColor: 'var(--bg-page)',
-                  borderColor: 'var(--border-color)',
-                  color: 'var(--text-primary)',
-                }}
-              >
-                <option value="all">All in range ({poolForSetup.length} questions)</option>
-                <option value="10">Quick 10 questions</option>
-                <option value="25">Practice 25 questions</option>
-                <option value="50">Full 50 scored questions</option>
-                <option value="65">Exam simulation (65 questions)</option>
-              </select>
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <label className="block text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+                  3. Session Length
+                </label>
+                <div
+                  className="inline-flex rounded border p-0.5 text-[11px] font-semibold"
+                  style={{ backgroundColor: 'var(--bg-page)', borderColor: 'var(--border-color)' }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setLengthMode('time')}
+                    className="px-2 py-0.5 rounded cursor-pointer transition-colors"
+                    style={
+                      lengthMode === 'time'
+                        ? { backgroundColor: 'var(--bg-table-head)', color: 'var(--text-table-head)' }
+                        : { color: 'var(--text-secondary)' }
+                    }
+                  >
+                    By Time
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLengthMode('questions')}
+                    className="px-2 py-0.5 rounded cursor-pointer transition-colors"
+                    style={
+                      lengthMode === 'questions'
+                        ? { backgroundColor: 'var(--bg-table-head)', color: 'var(--text-table-head)' }
+                        : { color: 'var(--text-secondary)' }
+                    }
+                  >
+                    By Questions
+                  </button>
+                </div>
+              </div>
+
+              {lengthMode === 'time' ? (
+                <select
+                  value={timeMinutes}
+                  onChange={(e) => setTimeMinutes(parseInt(e.target.value, 10))}
+                  className="w-full h-10 px-3 rounded border text-sm font-medium cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--bg-page)',
+                    borderColor: 'var(--border-color)',
+                    color: 'var(--text-primary)',
+                  }}
+                >
+                  {TIME_PRESETS_MIN.map((mins) => {
+                    const qsForMins = Math.min(poolForSetup.length, questionsForMinutes(mins));
+                    return (
+                      <option key={mins} value={mins}>
+                        {mins} min ({qsForMins} Qs{mins === 90 ? ' · Full AWS Exam' : ''})
+                      </option>
+                    );
+                  })}
+                </select>
+              ) : (
+                <select
+                  value={limit}
+                  onChange={(e) => setLimit(e.target.value)}
+                  className="w-full h-10 px-3 rounded border text-sm font-medium cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--bg-page)',
+                    borderColor: 'var(--border-color)',
+                    color: 'var(--text-primary)',
+                  }}
+                >
+                  <option value="all">All selected ({poolForSetup.length} questions)</option>
+                  <option value="10">Quick 10 questions</option>
+                  <option value="25">Practice 25 questions</option>
+                  <option value="50">Full 50 scored questions</option>
+                  <option value="65">Exam simulation (65 questions)</option>
+                </select>
+              )}
             </div>
 
             <div className="flex items-end">
@@ -462,7 +643,9 @@ export function QuizView({
             <span className="text-xs font-mono" style={{ color: 'var(--text-muted)' }}>
               {poolForSetup.length === 0
                 ? 'No questions in this selection'
-                : `Ready: ${limit === 'all' ? poolForSetup.length : Math.min(parseInt(limit, 10), poolForSetup.length)} question(s)`}
+                : lengthMode === 'time' && activeTimeLimitSeconds
+                  ? `Ready: ${targetCount} Qs · ${Math.round(activeTimeLimitSeconds / 60)} min (AWS pace: 65 Qs / 90 min)`
+                  : `Ready: ${targetCount} question(s) from ${poolForSetup.length}-Q pool`}
             </span>
             <button
               type="button"
@@ -791,6 +974,29 @@ export function QuizView({
         </div>
 
         <div className="flex items-center gap-3 text-xs font-mono">
+          {typeof session.remainingSeconds === 'number' && (
+            <span
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border font-semibold"
+              style={{
+                backgroundColor:
+                  session.remainingSeconds <= 120 ? 'var(--error-bg)' : 'var(--bg-surface)',
+                borderColor:
+                  session.remainingSeconds <= 120 ? 'var(--error-border)' : 'var(--border-color)',
+                color:
+                  session.remainingSeconds <= 120 ? 'var(--aws-red)' : 'var(--text-primary)',
+              }}
+              title="Remaining time (AWS exam pace: 65 Qs / 90 min)"
+            >
+              <Clock
+                className="w-3.5 h-3.5"
+                style={{
+                  color:
+                    session.remainingSeconds <= 120 ? 'var(--aws-red)' : 'var(--accent)',
+                }}
+              />
+              {formatDuration(session.remainingSeconds)}
+            </span>
+          )}
           <span style={{ color: 'var(--text-secondary)' }}>
             Answered {answeredCount}/{sessionQuestions.length}
           </span>
