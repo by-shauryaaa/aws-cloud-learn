@@ -319,10 +319,11 @@ export function StudyBlockView({
                     {domainBest ? ` · Best: ${domainBest.correct}/${domainBest.total}` : ''}
                   </div>
                   <div className="text-base font-bold mt-0.5" style={{ color: 'var(--ink-strong)' }}>
-                    Test yourself on {endDomainQuiz.questionIds.length} curated questions
+                    {endDomainQuiz.sampleSize} random questions from a {endDomainQuiz.questionIds.length}-Q pool
                   </div>
                   <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>
-                    Launches in Focus Mode with instant answer checking and explanations.
+                    Launches in Focus Mode ({endDomainQuiz.targetMinutes} min pace) with shuffled
+                    options, instant grading, and explanations.
                   </p>
                 </div>
                 <button

@@ -260,7 +260,8 @@ export function StudyScheduleView({
       >
         <div className="flex items-center justify-between text-xs mb-2">
           <span className="font-semibold" style={{ color: 'var(--ink-strong)' }}>
-            Session Pacing ({overallPct}% of 3h 20m target)
+            Session Pacing ({overallPct}% of {Math.floor(TOTAL_SCHEDULE_MINUTES / 60)}h{' '}
+            {TOTAL_SCHEDULE_MINUTES % 60}m target)
           </span>
           <span className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
             {trackerPaused ? 'Tracker paused' : breakActive ? 'Break timer running' : 'Auto-tracking active'}

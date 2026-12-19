@@ -10,6 +10,7 @@ import {
   Minimize2,
   Moon,
   RotateCcw,
+  Shuffle,
   Sun,
   XCircle,
 } from 'lucide-react';
@@ -31,6 +32,95 @@ interface DomainQuizFocusViewProps {
   onSaveScore: (domainId: string, correct: number, total: number) => void;
   onExit: () => void;
   onGoToNextDomain: (nextBlockId: string) => void;
+}
+
+interface ShuffledOption {
+  displayLabel: string; // A..E on screen
+  originalLabel: string; // A..E from source file
+  text: string;
+}
+
+interface PreparedSession {
+  ids: number[];
+  optionsByQ: Record<number, ShuffledOption[]>;
+  origToDisplayByQ: Record<number, Record<string, string>>;
+}
+
+const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+function shuffleArray<T>(items: T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function buildSession(
+  poolIds: number[],
+  sampleCount: number,
+  questionMap: Map<number, PracticeQuestion>
+): PreparedSession {
+  const picked = shuffleArray(poolIds).slice(0, Math.min(sampleCount, poolIds.length));
+  const optionsByQ: Record<number, ShuffledOption[]> = {};
+  const origToDisplayByQ: Record<number, Record<string, string>> = {};
+
+  for (const id of picked) {
+    const q = questionMap.get(id);
+    if (!q) continue;
+    const shuffled = shuffleArray(q.options);
+    const map: Record<string, string> = {};
+    optionsByQ[id] = shuffled.map((opt, idx) => {
+      const displayLabel = LETTERS[idx] || opt.label;
+      map[opt.label] = displayLabel;
+      return {
+        displayLabel,
+        originalLabel: opt.label,
+        text: opt.text,
+      };
+    });
+    origToDisplayByQ[id] = map;
+  }
+
+  return { ids: picked, optionsByQ, origToDisplayByQ };
+}
+
+/**
+ * Remaps original option letters (A..E) referenced in explanation text to their
+ * shuffled display letters so feedback always matches the options on screen.
+ */
+function remapExplanationLetters(
+  text: string,
+  origToDisplay: Record<string, string> | undefined
+): string {
+  if (!origToDisplay) return text;
+  const lines = text.split('\n');
+
+  const remapLine1 = (line: string) =>
+    // Only remap explicit parenthetical refs like "(A)", "(B, ...)", "(A, ...)"
+    line.replace(/\(([A-E])(?=[,)\s])/g, (_m, letter: string) => `(${origToDisplay[letter] || letter}`);
+
+  const remapWhyLine = (line: string) => {
+    const prefix = 'Why not others: ';
+    if (!line.startsWith(prefix)) return remapLine1(line);
+    const body = line.slice(prefix.length);
+    // Replace standalone option letters used as labels/lists (e.g. "A:", "A & B:", "A, B, and D")
+    const remapped = body.replace(
+      /(^|[\s·(])([A-E])(?=[:&,)\s/]|$)/g,
+      (match, pre: string, letter: string, offset: number, full: string) => {
+        // Avoid turning English article "A" before a regular lowercase word into another letter
+        const after = full.slice(offset + match.length);
+        if (letter === 'A' && /^\s+[a-z]/.test(after) && !/^\s+(?:and|or)\b/.test(after)) {
+          return match;
+        }
+        return `${pre}${origToDisplay[letter] || letter}`;
+      }
+    );
+    return `${prefix}${remapped}`;
+  };
+
+  return lines.map((line, i) => (i === 0 ? remapLine1(line) : remapWhyLine(line))).join('\n');
 }
 
 function arraysEqualSorted(a: string[], b: string[]): boolean {
@@ -56,46 +146,56 @@ export function DomainQuizFocusView({
   const questionMap = useMemo(() => new Map(questions.map((q) => [q.id, q])), [questions]);
   const bookmarkSet = useMemo(() => new Set(bookmarks), [bookmarks]);
 
-  const [activeIds, setActiveIds] = useState<number[]>(quiz.questionIds);
+  const [session, setSession] = useState<PreparedSession>(() =>
+    buildSession(quiz.questionIds, quiz.sampleSize, questionMap)
+  );
   const [isRetryRun, setIsRetryRun] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
+  // Selections store ORIGINAL option labels so grading stays invariant even if options shuffle
   const [selections, setSelections] = useState<Record<number, string[]>>({});
   const [checkedIds, setCheckedIds] = useState<number[]>([]);
   const [phase, setPhase] = useState<'running' | 'summary'>('running');
 
   const activeQuestions = useMemo(
-    () => activeIds.map((id) => questionMap.get(id)).filter(Boolean) as PracticeQuestion[],
-    [activeIds, questionMap]
+    () => session.ids.map((id) => questionMap.get(id)).filter(Boolean) as PracticeQuestion[],
+    [session.ids, questionMap]
   );
 
   const currentQ = activeQuestions[currentIndex];
+  const currentOptions = currentQ ? session.optionsByQ[currentQ.id] || [] : [];
+  const currentOrigToDisplay = currentQ ? session.origToDisplayByQ[currentQ.id] : undefined;
   const currentSelection = currentQ ? selections[currentQ.id] || [] : [];
   const isChecked = currentQ ? checkedIds.includes(currentQ.id) : false;
   const isCorrectNow =
     isChecked && currentQ ? arraysEqualSorted(currentSelection, currentQ.correctAnswer) : false;
 
+  const displayedCorrectLabels = useMemo(() => {
+    if (!currentQ || !currentOrigToDisplay) return [];
+    return currentQ.correctAnswer
+      .map((orig) => currentOrigToDisplay[orig] || orig)
+      .sort();
+  }, [currentQ, currentOrigToDisplay]);
+
   const selectOptionInstant = useCallback(
-    (label: string) => {
+    (originalLabel: string) => {
       if (!currentQ) return;
-      // Lock after answer has been checked so user sees clear feedback
       if (checkedIds.includes(currentQ.id)) return;
 
       const existing = selections[currentQ.id] || [];
       let next: string[];
 
       if (currentQ.multiSelect) {
-        if (existing.includes(label)) {
-          next = existing.filter((x) => x !== label);
+        if (existing.includes(originalLabel)) {
+          next = existing.filter((x) => x !== originalLabel);
         } else {
-          next = [...existing, label].sort();
+          next = [...existing, originalLabel].sort();
         }
       } else {
-        next = [label];
+        next = [originalLabel];
       }
 
       setSelections((prev) => ({ ...prev, [currentQ.id]: next }));
 
-      // Instant check as soon as required selection count is reached (1 for single, 2 for Choose two)
       if (next.length === currentQ.selectCount) {
         setCheckedIds((prev) => (prev.includes(currentQ.id) ? prev : [...prev, currentQ.id]));
       }
@@ -144,7 +244,7 @@ export function DomainQuizFocusView({
 
   const retryMissed = () => {
     if (summary.missedIds.length === 0) return;
-    setActiveIds(summary.missedIds);
+    setSession(buildSession(summary.missedIds, summary.missedIds.length, questionMap));
     setIsRetryRun(true);
     setCurrentIndex(0);
     setSelections({});
@@ -153,8 +253,8 @@ export function DomainQuizFocusView({
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  const restartFull = () => {
-    setActiveIds(quiz.questionIds);
+  const startNewRandomSet = () => {
+    setSession(buildSession(quiz.questionIds, quiz.sampleSize, questionMap));
     setIsRetryRun(false);
     setCurrentIndex(0);
     setSelections({});
@@ -163,7 +263,6 @@ export function DomainQuizFocusView({
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  // Keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -188,10 +287,10 @@ export function DomainQuizFocusView({
         '5': 4,
       };
       if (key in idxMap) {
-        const opt = currentQ.options[idxMap[key]];
+        const opt = currentOptions[idxMap[key]];
         if (opt) {
           e.preventDefault();
-          selectOptionInstant(opt.label);
+          selectOptionInstant(opt.originalLabel);
         }
       } else if (e.key === 'Enter' || e.key === 'ArrowRight') {
         if (isChecked || e.key === 'ArrowRight') {
@@ -205,7 +304,7 @@ export function DomainQuizFocusView({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [phase, currentQ, isChecked, onExit, selectOptionInstant, goNext, goPrev]);
+  }, [phase, currentQ, currentOptions, isChecked, onExit, selectOptionInstant, goNext, goPrev]);
 
   const answeredCount = checkedIds.length;
   const progressPct =
@@ -312,6 +411,11 @@ export function DomainQuizFocusView({
                   </span>
                 )}
               </h1>
+              {!isRetryRun && (
+                <p className="text-xs font-mono mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                  {activeQuestions.length} random from {quiz.questionIds.length}-Q pool · shuffled options
+                </p>
+              )}
             </div>
             {phase === 'running' && (
               <span className="text-xs font-mono font-semibold" style={{ color: 'var(--text-secondary)' }}>
@@ -413,11 +517,11 @@ export function DomainQuizFocusView({
                 {currentQ.prompt}
               </h2>
 
-              {/* Options — instant grade on click */}
+              {/* Shuffled Options — instant grade on click */}
               <div className="space-y-2.5">
-                {currentQ.options.map((opt) => {
-                  const isSelected = currentSelection.includes(opt.label);
-                  const isRightOpt = currentQ.correctAnswer.includes(opt.label);
+                {currentOptions.map((opt) => {
+                  const isSelected = currentSelection.includes(opt.originalLabel);
+                  const isRightOpt = currentQ.correctAnswer.includes(opt.originalLabel);
 
                   let bg = 'var(--bg-surface-alt)';
                   let border = 'var(--border-color)';
@@ -445,10 +549,10 @@ export function DomainQuizFocusView({
 
                   return (
                     <button
-                      key={opt.label}
+                      key={opt.originalLabel}
                       type="button"
                       disabled={isChecked}
-                      onClick={() => selectOptionInstant(opt.label)}
+                      onClick={() => selectOptionInstant(opt.originalLabel)}
                       className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-left text-sm transition-colors ${
                         isChecked ? 'cursor-default' : 'cursor-pointer hover:border-[var(--accent)]'
                       }`}
@@ -458,11 +562,14 @@ export function DomainQuizFocusView({
                         className="font-mono font-bold text-xs w-6 h-6 rounded shrink-0 inline-flex items-center justify-center mt-0.5 border"
                         style={{
                           backgroundColor: badgeBg,
-                          borderColor: isChecked && (isRightOpt || isSelected) ? 'transparent' : 'var(--border-color)',
+                          borderColor:
+                            isChecked && (isRightOpt || isSelected)
+                              ? 'transparent'
+                              : 'var(--border-color)',
                           color: badgeColor,
                         }}
                       >
-                        {opt.label}
+                        {opt.displayLabel}
                       </span>
                       <span className="flex-1 leading-relaxed" style={{ color: 'var(--text-primary)' }}>
                         {opt.text}
@@ -484,7 +591,6 @@ export function DomainQuizFocusView({
                 })}
               </div>
 
-              {/* Helper hint for Choose two before checking */}
               {currentQ.multiSelect && !isChecked && (
                 <p className="text-xs mt-3 font-medium" style={{ color: 'var(--text-muted)' }}>
                   Select {currentQ.selectCount} options — your answer is graded immediately on the
@@ -516,7 +622,7 @@ export function DomainQuizFocusView({
                       ) : (
                         <>
                           <XCircle className="w-4 h-4 shrink-0" />
-                          Incorrect — Correct answer: {currentQ.correctAnswer.join(' & ')}
+                          Incorrect — Correct answer: {displayedCorrectLabels.join(' & ')}
                         </>
                       )}
                     </div>
@@ -538,9 +644,12 @@ export function DomainQuizFocusView({
                       Explanation
                     </div>
                     <p className="whitespace-pre-line" style={{ color: 'var(--text-primary)' }}>
-                      {QUESTION_EXPLANATIONS[currentQ.id] ||
-                        currentQ.pdfNote ||
-                        `Official answer: ${currentQ.correctAnswer.join(', ')}.`}
+                      {remapExplanationLetters(
+                        QUESTION_EXPLANATIONS[currentQ.id] ||
+                          currentQ.pdfNote ||
+                          `Official answer: ${displayedCorrectLabels.join(', ')}.`,
+                        currentOrigToDisplay
+                      )}
                     </p>
                   </div>
 
@@ -649,7 +758,10 @@ export function DomainQuizFocusView({
                 {summary.correct} / {summary.total} Correct ({summary.pct}%)
               </h2>
               <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
-                {quiz.title} {isRetryRun ? '— Retry Missed Run' : `(${quiz.weight} of exam)`}
+                {quiz.title}{' '}
+                {isRetryRun
+                  ? '— Retry Missed Run'
+                  : `(${quiz.weight} of exam · sampled from ${quiz.questionIds.length}-Q pool)`}
               </p>
 
               {/* Missed Question Numbers */}
@@ -671,7 +783,7 @@ export function DomainQuizFocusView({
                         key={qId}
                         type="button"
                         onClick={() => {
-                          const idx = activeIds.indexOf(qId);
+                          const idx = session.ids.indexOf(qId);
                           if (idx >= 0) {
                             setCurrentIndex(idx);
                             setPhase('running');
@@ -709,7 +821,7 @@ export function DomainQuizFocusView({
 
                 <button
                   type="button"
-                  onClick={restartFull}
+                  onClick={startNewRandomSet}
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md border text-xs font-semibold cursor-pointer hover:border-[var(--accent)]"
                   style={{
                     backgroundColor: 'var(--bg-surface-alt)',
@@ -717,7 +829,8 @@ export function DomainQuizFocusView({
                     color: 'var(--text-primary)',
                   }}
                 >
-                  Retake Full Quiz ({quiz.questionIds.length})
+                  <Shuffle className="w-3.5 h-3.5" />
+                  New Random Set ({quiz.sampleSize} Qs)
                 </button>
 
                 {quiz.nextBlockId && (

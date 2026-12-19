@@ -290,7 +290,8 @@ export function FocusModeView({
                   className="text-[11px] font-mono font-bold uppercase tracking-wider"
                   style={{ color: 'var(--accent-text)' }}
                 >
-                  End of Domain {endDomainQuiz.domainNumber} · {endDomainQuiz.questionIds.length} Qs
+                  End of Domain {endDomainQuiz.domainNumber} · {endDomainQuiz.sampleSize} random of{' '}
+                  {endDomainQuiz.questionIds.length} Qs
                   {domainBest ? ` · Best: ${domainBest.correct}/${domainBest.total}` : ''}
                 </div>
                 <div className="text-sm font-bold mt-0.5" style={{ color: 'var(--ink-strong)' }}>
