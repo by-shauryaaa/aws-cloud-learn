@@ -4,13 +4,14 @@ import {
   ArrowLeft,
   ArrowRight,
   Bookmark,
+  Check,
   CheckCircle2,
   ClipboardCheck,
   Clock,
   Info,
+  ListOrdered,
   Play,
   RotateCcw,
-  Shuffle,
   XCircle,
 } from 'lucide-react';
 import type { PracticeQuestion } from '../types';
@@ -363,44 +364,98 @@ export function QuizView({
 
   // --- SETUP VIEW ---
   if (session.phase === 'setup') {
+    const shortDomainNames: Record<number, string> = {
+      1: 'Cloud Concepts',
+      2: 'Security & Compliance',
+      3: 'Cloud Tech & Services',
+      4: 'Billing & Support',
+    };
+    const questionPresets = [
+      { value: '10', label: '10 Qs', sub: 'Quick drill' },
+      { value: '25', label: '25 Qs', sub: 'Practice' },
+      { value: '50', label: '50 Qs', sub: 'Scored set' },
+      { value: '65', label: '65 Qs', sub: 'Full exam' },
+      { value: 'all', label: 'All', sub: `${poolForSetup.length} Qs` },
+    ];
+
     return (
       <div className="w-full max-w-[820px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2.5">
+          <h1
+            className="text-2xl font-bold tracking-tight flex items-center gap-2.5"
+            style={{ color: 'var(--ink-strong)' }}
+          >
             <ClipboardCheck className="w-6 h-6" style={{ color: 'var(--accent)' }} />
             Interactive Quiz Mode
           </h1>
           <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
-            Configure a Study Mode drill (instant feedback) or Exam Mode simulation (graded at the
-            end). Both single-choice and &ldquo;Choose two&rdquo; questions are scored strictly.
+            Build a custom timed simulation or untimed drill from any combination of domains.
           </p>
         </div>
 
         <div
-          className="rounded-md border p-5 sm:p-6 space-y-6"
+          className="rounded-xl border overflow-hidden"
           style={{
             backgroundColor: 'var(--bg-surface)',
             borderColor: 'var(--border-color)',
           }}
         >
-          {/* Domain Multi-Select */}
-          <div>
-            <div className="flex items-center justify-between gap-2 mb-2.5">
-              <label className="block text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
-                1. Domains (select one or more)
-              </label>
-              {specialFilter && (
+          {/* Step 1: Domains */}
+          <div className="p-5 sm:p-6 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+              <div className="flex items-center gap-2">
+                <span
+                  className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded"
+                  style={{ backgroundColor: 'var(--badge-bg)', color: 'var(--text-secondary)' }}
+                >
+                  1
+                </span>
+                <label
+                  className="text-xs font-bold uppercase tracking-wider"
+                  style={{ color: 'var(--ink-strong)' }}
+                >
+                  Select Domains
+                </label>
+                <span className="text-xs font-mono" style={{ color: 'var(--text-muted)' }}>
+                  · {poolForSetup.length} Qs in pool
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {specialFilter && (
+                  <button
+                    type="button"
+                    onClick={selectAllDomains}
+                    className="text-xs font-semibold cursor-pointer hover:underline"
+                    style={{ color: 'var(--accent-text)' }}
+                  >
+                    Clear {specialFilter} filter
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={selectAllDomains}
-                  className="text-[11px] font-semibold cursor-pointer hover:underline"
-                  style={{ color: 'var(--accent-text)' }}
+                  className="px-2.5 py-1 rounded-md border text-[11px] font-semibold cursor-pointer transition-colors hover:border-[var(--accent)]"
+                  style={
+                    allSelected
+                      ? {
+                          backgroundColor: 'var(--accent-soft)',
+                          borderColor: 'var(--accent)',
+                          color: 'var(--accent-text)',
+                        }
+                      : {
+                          backgroundColor: 'var(--bg-surface-alt)',
+                          borderColor: 'var(--border-color)',
+                          color: 'var(--text-secondary)',
+                        }
+                  }
                 >
-                  Clear {specialFilter} filter
+                  {allSelected ? 'All 4 Selected' : 'Select All (450)'}
                 </button>
-              )}
+              </div>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               {DOMAIN_QUIZZES.map((d) => {
                 const active = !specialFilter && selectedDomains.includes(d.domainId);
                 return (
@@ -408,77 +463,85 @@ export function QuizView({
                     key={d.domainId}
                     type="button"
                     onClick={() => toggleDomain(d.domainId)}
-                    className="px-3 py-2.5 rounded border text-left cursor-pointer transition-colors"
-                    style={
-                      active
-                        ? {
-                            backgroundColor: 'var(--bg-table-head)',
-                            borderColor: 'var(--accent)',
-                            color: 'var(--text-table-head)',
-                          }
-                        : {
-                            backgroundColor: 'var(--bg-page)',
-                            borderColor: 'var(--border-color)',
-                            color: 'var(--text-primary)',
-                          }
-                    }
+                    className="flex items-start gap-2.5 p-3 rounded-lg border text-left cursor-pointer transition-colors hover:border-[var(--accent)]"
+                    style={{
+                      backgroundColor: active ? 'var(--bg-surface-alt)' : 'var(--bg-page)',
+                      borderColor: active ? 'var(--accent)' : 'var(--border-color)',
+                    }}
                   >
-                    <div className="text-xs font-bold">Domain {d.domainNumber}</div>
-                    <div
-                      className="text-[11px] font-mono mt-0.5"
-                      style={{ color: active ? '#FFD08A' : 'var(--text-muted)' }}
+                    <span
+                      className="mt-0.5 w-4 h-4 rounded shrink-0 flex items-center justify-center border transition-colors"
+                      style={
+                        active
+                          ? {
+                              backgroundColor: 'var(--accent)',
+                              borderColor: 'var(--accent)',
+                              color: 'var(--accent-fg)',
+                            }
+                          : {
+                              backgroundColor: 'var(--bg-surface)',
+                              borderColor: 'var(--border-color)',
+                            }
+                      }
                     >
-                      {d.questionIds.length} Qs · {d.weight}
+                      {active && <Check className="w-3 h-3 stroke-[3]" />}
+                    </span>
+                    <div className="min-w-0">
+                      <div
+                        className="text-xs font-bold leading-snug"
+                        style={{ color: 'var(--ink-strong)' }}
+                      >
+                        Domain {d.domainNumber}
+                      </div>
+                      <div
+                        className="text-[11px] truncate"
+                        style={{ color: 'var(--text-secondary)' }}
+                      >
+                        {shortDomainNames[d.domainNumber]}
+                      </div>
+                      <div
+                        className="text-[11px] font-mono mt-1"
+                        style={{ color: 'var(--text-muted)' }}
+                      >
+                        {d.questionIds.length} Qs · {d.weight}
+                      </div>
                     </div>
                   </button>
                 );
               })}
-
-              <button
-                type="button"
-                onClick={selectAllDomains}
-                className="px-3 py-2.5 rounded border text-left cursor-pointer transition-colors"
-                style={
-                  allSelected
-                    ? {
-                        backgroundColor: 'var(--bg-table-head)',
-                        borderColor: 'var(--accent)',
-                        color: 'var(--text-table-head)',
-                      }
-                    : {
-                        backgroundColor: 'var(--bg-page)',
-                        borderColor: 'var(--border-color)',
-                        color: 'var(--text-primary)',
-                      }
-                }
-              >
-                <div className="text-xs font-bold">All</div>
-                <div
-                  className="text-[11px] font-mono mt-0.5"
-                  style={{ color: allSelected ? '#FFD08A' : 'var(--text-muted)' }}
-                >
-                  {questions.length} Qs
-                </div>
-              </button>
             </div>
           </div>
 
-          {/* Mode Selection */}
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider mb-2.5" style={{ color: 'var(--text-secondary)' }}>
-              2. Grading Mode
-            </label>
+          {/* Step 2: Grading Mode */}
+          <div className="p-5 sm:p-6 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
+            <div className="flex items-center gap-2 mb-3.5">
+              <span
+                className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded"
+                style={{ backgroundColor: 'var(--badge-bg)', color: 'var(--text-secondary)' }}
+              >
+                2
+              </span>
+              <label
+                className="text-xs font-bold uppercase tracking-wider"
+                style={{ color: 'var(--ink-strong)' }}
+              >
+                Grading Mode
+              </label>
+            </div>
+
             <div className="grid sm:grid-cols-2 gap-3">
               {[
-              {
-                id: 'study' as const,
-                title: 'Study Mode (Instant Check)',
-                desc: 'Click an option to immediately see green/red feedback, explanations, and official PDF corrections.',
-              },
+                {
+                  id: 'study' as const,
+                  title: 'Study Mode',
+                  badge: 'Instant feedback',
+                  desc: 'Click an option to check right away and see explanations below.',
+                },
                 {
                   id: 'exam' as const,
-                  title: 'Exam Mode (Grade at End)',
-                  desc: 'Simulates the real CLF-C02 exam. Answer all questions before viewing your score and explanations.',
+                  title: 'Exam Mode',
+                  badge: 'Grade at end',
+                  desc: 'Hold feedback until you submit, mirroring the real exam.',
                 },
               ].map((m) => {
                 const active = mode === m.id;
@@ -487,22 +550,46 @@ export function QuizView({
                     key={m.id}
                     type="button"
                     onClick={() => setMode(m.id)}
-                    className="p-3.5 rounded border text-left cursor-pointer transition-colors"
-                    style={
-                      active
-                        ? {
-                            backgroundColor: 'var(--accent-soft)',
-                            borderColor: 'var(--accent)',
-                          }
-                        : {
-                            backgroundColor: 'var(--bg-page)',
-                            borderColor: 'var(--border-color)',
-                          }
-                    }
+                    className="flex items-start gap-3 p-3.5 rounded-lg border text-left cursor-pointer transition-colors hover:border-[var(--accent)]"
+                    style={{
+                      backgroundColor: active ? 'var(--bg-surface-alt)' : 'var(--bg-page)',
+                      borderColor: active ? 'var(--accent)' : 'var(--border-color)',
+                    }}
                   >
-                    <div className="text-sm font-bold">{m.title}</div>
-                    <div className="text-xs mt-1 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                      {m.desc}
+                    <span
+                      className="mt-0.5 w-4 h-4 rounded-full shrink-0 flex items-center justify-center border"
+                      style={{
+                        borderColor: active ? 'var(--accent)' : 'var(--border-color)',
+                      }}
+                    >
+                      {active && (
+                        <span
+                          className="w-2 h-2 rounded-full"
+                          style={{ backgroundColor: 'var(--accent)' }}
+                        />
+                      )}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-sm font-bold" style={{ color: 'var(--ink-strong)' }}>
+                          {m.title}
+                        </span>
+                        <span
+                          className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded"
+                          style={{
+                            backgroundColor: active ? 'var(--accent-soft)' : 'var(--badge-bg)',
+                            color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
+                          }}
+                        >
+                          {m.badge}
+                        </span>
+                      </div>
+                      <p
+                        className="text-xs mt-1 leading-relaxed"
+                        style={{ color: 'var(--text-secondary)' }}
+                      >
+                        {m.desc}
+                      </p>
                     </div>
                   </button>
                 );
@@ -510,148 +597,227 @@ export function QuizView({
             </div>
           </div>
 
-          {/* Length & Randomize */}
-          <div className="grid sm:grid-cols-2 gap-4 pt-1">
-            <div>
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <label className="block text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
-                  3. Session Length
-                </label>
-                <div
-                  className="inline-flex rounded border p-0.5 text-[11px] font-semibold"
-                  style={{ backgroundColor: 'var(--bg-page)', borderColor: 'var(--border-color)' }}
+          {/* Step 3: Session Length (Full-width segmented panel: By Time vs By Questions) */}
+          <div className="p-5 sm:p-6 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
+            <div className="flex items-center gap-2 mb-3.5">
+              <span
+                className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded"
+                style={{ backgroundColor: 'var(--badge-bg)', color: 'var(--text-secondary)' }}
+              >
+                3
+              </span>
+              <label
+                className="text-xs font-bold uppercase tracking-wider"
+                style={{ color: 'var(--ink-strong)' }}
+              >
+                Session Length
+              </label>
+            </div>
+
+            <div
+              className="rounded-lg border overflow-hidden"
+              style={{
+                backgroundColor: 'var(--bg-page)',
+                borderColor: 'var(--border-color)',
+              }}
+            >
+              {/* Segmented full-width header tabs */}
+              <div
+                className="grid grid-cols-2 border-b"
+                style={{ borderColor: 'var(--border-color)' }}
+              >
+                <button
+                  type="button"
+                  onClick={() => setLengthMode('time')}
+                  className="flex items-center justify-center gap-2 py-2.5 px-3 text-xs font-bold cursor-pointer border-b-2 transition-colors"
+                  style={
+                    lengthMode === 'time'
+                      ? {
+                          backgroundColor: 'var(--bg-surface-alt)',
+                          borderBottomColor: 'var(--accent)',
+                          color: 'var(--ink-strong)',
+                        }
+                      : {
+                          backgroundColor: 'transparent',
+                          borderBottomColor: 'transparent',
+                          color: 'var(--text-secondary)',
+                        }
+                  }
                 >
-                  <button
-                    type="button"
-                    onClick={() => setLengthMode('time')}
-                    className="px-2 py-0.5 rounded cursor-pointer transition-colors"
-                    style={
-                      lengthMode === 'time'
-                        ? { backgroundColor: 'var(--bg-table-head)', color: 'var(--text-table-head)' }
-                        : { color: 'var(--text-secondary)' }
-                    }
+                  <Clock
+                    className="w-3.5 h-3.5"
+                    style={{ color: lengthMode === 'time' ? 'var(--accent)' : 'currentColor' }}
+                  />
+                  By Time
+                  <span
+                    className="hidden sm:inline font-mono text-[10px] font-normal"
+                    style={{ color: 'var(--text-muted)' }}
                   >
-                    By Time
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setLengthMode('questions')}
-                    className="px-2 py-0.5 rounded cursor-pointer transition-colors"
-                    style={
-                      lengthMode === 'questions'
-                        ? { backgroundColor: 'var(--bg-table-head)', color: 'var(--text-table-head)' }
-                        : { color: 'var(--text-secondary)' }
-                    }
+                    (AWS Pace)
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setLengthMode('questions')}
+                  className="flex items-center justify-center gap-2 py-2.5 px-3 text-xs font-bold cursor-pointer border-l border-b-2 transition-colors"
+                  style={
+                    lengthMode === 'questions'
+                      ? {
+                          backgroundColor: 'var(--bg-surface-alt)',
+                          borderLeftColor: 'var(--border-color)',
+                          borderBottomColor: 'var(--accent)',
+                          color: 'var(--ink-strong)',
+                        }
+                      : {
+                          backgroundColor: 'transparent',
+                          borderLeftColor: 'var(--border-color)',
+                          borderBottomColor: 'transparent',
+                          color: 'var(--text-secondary)',
+                        }
+                  }
+                >
+                  <ListOrdered
+                    className="w-3.5 h-3.5"
+                    style={{ color: lengthMode === 'questions' ? 'var(--accent)' : 'currentColor' }}
+                  />
+                  By Questions
+                  <span
+                    className="hidden sm:inline font-mono text-[10px] font-normal"
+                    style={{ color: 'var(--text-muted)' }}
                   >
-                    By Questions
-                  </button>
-                </div>
+                    (Untimed)
+                  </span>
+                </button>
               </div>
 
-              {lengthMode === 'time' ? (
-                <select
-                  value={timeMinutes}
-                  onChange={(e) => setTimeMinutes(parseInt(e.target.value, 10))}
-                  className="w-full h-10 px-3 rounded border text-sm font-medium cursor-pointer"
-                  style={{
-                    backgroundColor: 'var(--bg-page)',
-                    borderColor: 'var(--border-color)',
-                    color: 'var(--text-primary)',
-                  }}
-                >
-                  {TIME_PRESETS_MIN.map((mins) => {
-                    const qsForMins = Math.min(poolForSetup.length, questionsForMinutes(mins));
-                    return (
-                      <option key={mins} value={mins}>
-                        {mins} min ({qsForMins} Qs{mins === 90 ? ' · Full AWS Exam' : ''})
-                      </option>
-                    );
-                  })}
-                </select>
-              ) : (
-                <select
-                  value={limit}
-                  onChange={(e) => setLimit(e.target.value)}
-                  className="w-full h-10 px-3 rounded border text-sm font-medium cursor-pointer"
-                  style={{
-                    backgroundColor: 'var(--bg-page)',
-                    borderColor: 'var(--border-color)',
-                    color: 'var(--text-primary)',
-                  }}
-                >
-                  <option value="all">All selected ({poolForSetup.length} questions)</option>
-                  <option value="10">Quick 10 questions</option>
-                  <option value="25">Practice 25 questions</option>
-                  <option value="50">Full 50 scored questions</option>
-                  <option value="65">Exam simulation (65 questions)</option>
-                </select>
-              )}
-            </div>
-
-            <div className="flex items-end">
-              <button
-                type="button"
-                onClick={() => setRandomize((v) => !v)}
-                className="w-full h-10 px-3.5 rounded border inline-flex items-center justify-between text-sm font-medium cursor-pointer transition-colors"
-                style={
-                  randomize
-                    ? { backgroundColor: 'var(--bg-table-head)', borderColor: 'var(--bg-table-head)', color: 'var(--text-table-head)' }
-                    : {
-                        backgroundColor: 'var(--bg-page)',
-                        borderColor: 'var(--border-color)',
-                        color: 'var(--text-primary)',
-                      }
-                }
-              >
-                <span className="inline-flex items-center gap-2">
-                  <Shuffle className="w-4 h-4" />
-                  Randomize Order
-                </span>
-                <span
-                  className="text-xs font-mono font-bold px-1.5 py-0.5 rounded"
-                  style={{
-                    backgroundColor: randomize ? 'var(--accent)' : 'var(--badge-bg)',
-                    color: randomize ? 'var(--accent-fg)' : 'var(--text-secondary)',
-                  }}
-                >
-                  {randomize ? 'ON' : 'OFF'}
-                </span>
-              </button>
+              {/* Panel Body */}
+              <div className="p-4">
+                {lengthMode === 'time' ? (
+                  <>
+                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                      {TIME_PRESETS_MIN.map((mins) => {
+                        const active = timeMinutes === mins;
+                        const qsForMins = Math.min(poolForSetup.length, questionsForMinutes(mins));
+                        return (
+                          <button
+                            key={mins}
+                            type="button"
+                            onClick={() => setTimeMinutes(mins)}
+                            className="py-2.5 px-2 rounded-lg border text-center cursor-pointer transition-colors hover:border-[var(--accent)]"
+                            style={
+                              active
+                                ? {
+                                    backgroundColor: 'var(--accent)',
+                                    borderColor: 'var(--accent)',
+                                    color: 'var(--accent-fg)',
+                                  }
+                                : {
+                                    backgroundColor: 'var(--bg-surface)',
+                                    borderColor: 'var(--border-color)',
+                                    color: 'var(--ink-strong)',
+                                  }
+                            }
+                          >
+                            <div className="text-sm font-bold leading-tight">{mins} min</div>
+                            <div
+                              className="text-[11px] font-mono mt-0.5"
+                              style={{
+                                color: active ? 'rgba(17, 17, 19, 0.78)' : 'var(--text-muted)',
+                              }}
+                            >
+                              {qsForMins} Qs
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p
+                      className="text-[11px] mt-3 flex items-center gap-1.5"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
+                      <Clock className="w-3 h-3 shrink-0" />
+                      Matches the real AWS CLF-C02 ratio (65 Qs / 90 min ≈ 83 sec per Q) with a
+                      live countdown timer.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                      {questionPresets.map((preset) => {
+                        const active = limit === preset.value;
+                        return (
+                          <button
+                            key={preset.value}
+                            type="button"
+                            onClick={() => setLimit(preset.value)}
+                            className="py-2.5 px-2 rounded-lg border text-center cursor-pointer transition-colors hover:border-[var(--accent)]"
+                            style={
+                              active
+                                ? {
+                                    backgroundColor: 'var(--accent)',
+                                    borderColor: 'var(--accent)',
+                                    color: 'var(--accent-fg)',
+                                  }
+                                : {
+                                    backgroundColor: 'var(--bg-surface)',
+                                    borderColor: 'var(--border-color)',
+                                    color: 'var(--ink-strong)',
+                                  }
+                            }
+                          >
+                            <div className="text-sm font-bold leading-tight">{preset.label}</div>
+                            <div
+                              className="text-[11px] font-mono mt-0.5"
+                              style={{
+                                color: active ? 'rgba(17, 17, 19, 0.78)' : 'var(--text-muted)',
+                              }}
+                            >
+                              {preset.sub}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p className="text-[11px] mt-3" style={{ color: 'var(--text-muted)' }}>
+                      Untimed session — no countdown timer, work through questions at your own
+                      pace.
+                    </p>
+                  </>
+                )}
+              </div>
             </div>
           </div>
 
-          {/* Info note about corrections */}
+          {/* Launch Footer with compact Randomize checkbox */}
           <div
-            className="rounded-r border-l-4 px-3.5 py-2.5 text-xs flex items-start gap-2"
-            style={{
-              backgroundColor: 'var(--callout-note-bg)',
-              borderLeftColor: 'var(--callout-note-border)',
-            }}
+            className="px-5 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            style={{ backgroundColor: 'var(--bg-surface-alt)' }}
           >
-            <Info className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>
-              Corrected answer-key notes automatically surface for{' '}
-              <strong className="font-mono">Q29, Q126, Q170, Q202,</strong> and{' '}
-              <strong className="font-mono">Q249</strong>. Keyboard shortcuts: <code className="font-mono">A–E</code>{' '}
-              to pick, <code className="font-mono">Enter</code> to check/next, <code className="font-mono">B</code>{' '}
-              to bookmark.
-            </span>
-          </div>
+            <div className="space-y-1.5">
+              <label className="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-semibold">
+                <input
+                  type="checkbox"
+                  checked={randomize}
+                  onChange={(e) => setRandomize(e.target.checked)}
+                  className="w-4 h-4 rounded cursor-pointer accent-[#FF9900]"
+                />
+                <span style={{ color: 'var(--ink-strong)' }}>Randomize question order</span>
+              </label>
+              <div className="text-xs font-mono" style={{ color: 'var(--text-secondary)' }}>
+                {poolForSetup.length === 0
+                  ? 'No questions in this selection'
+                  : lengthMode === 'time' && activeTimeLimitSeconds
+                    ? `Ready: ${targetCount} Qs · ${Math.round(activeTimeLimitSeconds / 60)} min countdown`
+                    : `Ready: ${targetCount} Qs · Untimed (from ${poolForSetup.length}-Q pool)`}
+              </div>
+            </div>
 
-          {/* Launch button */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
-            <span className="text-xs font-mono" style={{ color: 'var(--text-muted)' }}>
-              {poolForSetup.length === 0
-                ? 'No questions in this selection'
-                : lengthMode === 'time' && activeTimeLimitSeconds
-                  ? `Ready: ${targetCount} Qs · ${Math.round(activeTimeLimitSeconds / 60)} min (AWS pace: 65 Qs / 90 min)`
-                  : `Ready: ${targetCount} question(s) from ${poolForSetup.length}-Q pool`}
-            </span>
             <button
               type="button"
               disabled={poolForSetup.length === 0}
               onClick={() => startQuiz()}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded font-bold text-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg font-bold text-sm cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity hover:opacity-95"
               style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
             >
               <Play className="w-4 h-4 fill-current" />
@@ -659,6 +825,19 @@ export function QuizView({
             </button>
           </div>
         </div>
+
+        {/* Subtle one-line footer hint */}
+        <p
+          className="mt-3 text-[11px] flex items-center gap-1.5 px-1"
+          style={{ color: 'var(--text-muted)' }}
+        >
+          <Info className="w-3.5 h-3.5 shrink-0" />
+          <span>
+            Shortcuts: <code className="font-mono">A–E</code> pick ·{' '}
+            <code className="font-mono">Enter</code> next · <code className="font-mono">B</code>{' '}
+            bookmark. PDF corrections auto-applied for Q29, Q126, Q170, Q202 &amp; Q249.
+          </span>
+        </p>
       </div>
     );
   }
