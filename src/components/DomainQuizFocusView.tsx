@@ -575,12 +575,12 @@ export function DomainQuizFocusView({
               {isChecked && (
                 <div className="mt-5 space-y-3">
                   <div
-                    className="rounded-r-md border-l-4 px-4 py-3.5 text-sm"
+                    className="rounded-xl border px-4 py-3.5 text-sm"
                     style={{
                       backgroundColor: isCorrectNow ? 'var(--success-bg)' : 'var(--error-bg)',
-                      borderLeftColor: isCorrectNow
+                      borderColor: `color-mix(in srgb, ${isCorrectNow
                         ? 'var(--success-border)'
-                        : 'var(--error-border)',
+                        : 'var(--error-border)'} 45%, transparent)`,
                     }}
                   >
                     <div
@@ -603,10 +603,10 @@ export function DomainQuizFocusView({
 
                   {/* Explanation box */}
                   <div
-                    className="rounded-r-md border-l-4 px-4 py-3.5 text-sm leading-relaxed"
+                    className="rounded-xl border px-4 py-3.5 text-sm leading-relaxed"
                     style={{
                       backgroundColor: 'var(--callout-note-bg)',
-                      borderLeftColor: 'var(--callout-note-border)',
+                      borderColor: 'color-mix(in srgb, var(--callout-note-border) 45%, transparent)',
                     }}
                   >
                     <div
@@ -629,10 +629,10 @@ export function DomainQuizFocusView({
                   {/* Corrected PDF Key warning badge */}
                   {currentQ.correction && (
                     <div
-                      className="rounded-r-md border-l-4 px-4 py-3 text-xs leading-relaxed"
+                      className="rounded-xl border px-4 py-3 text-xs leading-relaxed"
                       style={{
                         backgroundColor: 'var(--callout-trap-bg)',
-                        borderLeftColor: 'var(--callout-trap-border)',
+                        borderColor: 'color-mix(in srgb, var(--callout-trap-border) 45%, transparent)',
                       }}
                     >
                       <div

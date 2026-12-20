@@ -340,10 +340,10 @@ export function DbmsMarkdownContent({ markdown, className = '' }: DbmsMarkdownCo
       },
       blockquote: ({ children }) => (
         <blockquote
-          className="my-4 rounded-r-md border-l-4 px-4 py-3 text-[0.92em]"
+          className="my-4 rounded-xl border px-4 py-3 text-[0.92em]"
           style={{
             backgroundColor: 'var(--callout-note-bg)',
-            borderLeftColor: 'var(--subject)',
+            borderColor: 'color-mix(in srgb, var(--subject) 45%, transparent)',
           }}
         >
           {children}
@@ -374,13 +374,19 @@ export function DbmsMarkdownContent({ markdown, className = '' }: DbmsMarkdownCo
         return (
           <aside
             key={idx}
-            className="dbms-callout my-5 rounded-2xl px-4 sm:px-5 py-3.5"
-            style={{ backgroundColor: `var(--tint-${meta.tint})`, borderLeft: `4px solid var(--dot-${meta.tint})` }}
+            className="dbms-callout my-5 rounded-2xl border px-4 sm:px-5 pt-3 pb-3.5"
+            style={{
+              backgroundColor: `var(--tint-${meta.tint})`,
+              borderColor: `color-mix(in srgb, var(--dot-${meta.tint}) 30%, transparent)`,
+            }}
           >
-            <div className="flex items-center gap-2 mb-1.5" style={{ color: `var(--dot-${meta.tint})` }}>
-              <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span className="text-[0.72em] font-bold uppercase tracking-wider">{meta.label}</span>
-            </div>
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full pl-2 pr-2.5 py-0.5 mb-2 text-[0.7em] font-bold uppercase tracking-wider"
+              style={{ backgroundColor: `var(--dot-${meta.tint})`, color: 'var(--bg-surface)' }}
+            >
+              <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              {meta.label}
+            </span>
             {seg.title && (
               <div className="font-semibold mb-1.5" style={{ color: 'var(--ink-strong)' }}>
                 <InlineMd text={seg.title} />

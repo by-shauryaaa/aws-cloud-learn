@@ -455,10 +455,10 @@ export function CheatSheetView({
       {tab === 'corrections' && (
         <div className="space-y-4">
           <div
-            className="rounded-r-md border-l-4 px-4 py-3 text-sm"
+            className="rounded-xl border px-4 py-3 text-sm"
             style={{
               backgroundColor: 'var(--callout-trap-bg)',
-              borderLeftColor: 'var(--callout-trap-border)',
+              borderColor: 'color-mix(in srgb, var(--callout-trap-border) 45%, transparent)',
             }}
           >
             <strong>Trust Official AWS Documentation:</strong> The source PDF answer key contains

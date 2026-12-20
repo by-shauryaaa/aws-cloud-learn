@@ -64,10 +64,10 @@ export function StudyMarkdownContent({
         const isTrap = /\btrap\b|wrong|warning|caution/i.test(text);
         return (
           <div
-            className="my-5 rounded-r-xl border-l-4 px-4 py-3.5 text-[0.93em] leading-relaxed"
+            className="my-5 rounded-xl border px-4 py-3.5 text-[0.93em] leading-relaxed"
             style={{
               backgroundColor: isTrap ? 'var(--callout-trap-bg)' : 'var(--callout-note-bg)',
-              borderLeftColor: isTrap ? 'var(--callout-trap-border)' : 'var(--callout-note-border)',
+              borderColor: `color-mix(in srgb, ${isTrap ? 'var(--callout-trap-border)' : 'var(--callout-note-border)'} 45%, transparent)`,
             }}
           >
             <div className="flex items-start gap-2.5">

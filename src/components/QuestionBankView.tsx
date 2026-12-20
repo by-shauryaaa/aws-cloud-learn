@@ -392,10 +392,10 @@ export function QuestionBankView({
                 {/* Correction / Note box */}
                 {isRevealed && q.correction && (
                   <div
-                    className="mt-3 rounded-r border-l-4 px-3.5 py-2.5 text-xs leading-relaxed"
+                    className="mt-3 rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed"
                     style={{
                       backgroundColor: 'var(--callout-trap-bg)',
-                      borderLeftColor: 'var(--callout-trap-border)',
+                      borderColor: 'color-mix(in srgb, var(--callout-trap-border) 45%, transparent)',
                     }}
                   >
                     <div className="font-bold mb-0.5" style={{ color: 'var(--callout-trap-title)' }}>
@@ -407,10 +407,10 @@ export function QuestionBankView({
 
                 {isRevealed && QUESTION_EXPLANATIONS[q.id] && (
                   <div
-                    className="mt-3 rounded-r border-l-4 px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line"
+                    className="mt-3 rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line"
                     style={{
                       backgroundColor: 'var(--callout-note-bg)',
-                      borderLeftColor: 'var(--callout-note-border)',
+                      borderColor: 'color-mix(in srgb, var(--callout-note-border) 45%, transparent)',
                     }}
                   >
                     <strong style={{ color: 'var(--callout-note-title)' }}>Explanation:</strong>{' '}
@@ -420,10 +420,10 @@ export function QuestionBankView({
 
                 {isRevealed && q.pdfNote && (
                   <div
-                    className="mt-3 rounded-r border-l-4 px-3.5 py-2.5 text-xs flex items-start gap-2"
+                    className="mt-3 rounded-xl border px-3.5 py-2.5 text-xs flex items-start gap-2"
                     style={{
                       backgroundColor: 'var(--callout-note-bg)',
-                      borderLeftColor: 'var(--callout-note-border)',
+                      borderColor: 'color-mix(in srgb, var(--callout-note-border) 45%, transparent)',
                     }}
                   >
                     <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />

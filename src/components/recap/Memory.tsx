@@ -41,9 +41,8 @@ export function MemoryCard({
         <h3 className="font-display text-[1.3rem] leading-snug font-medium mt-1" style={{ color: 'var(--ink-strong)' }}>
           {title}
         </h3>
-        <p className="mt-2 text-[0.98rem] leading-snug font-medium flex gap-2" style={{ color: 'var(--ink-strong)' }}>
-          <span className="w-1 rounded-full shrink-0" style={{ backgroundColor: `var(--dot-${tint})` }} aria-hidden="true" />
-          <span>{headline}</span>
+        <p className="mt-2 text-[0.98rem] leading-snug font-medium" style={{ color: 'var(--ink-strong)' }}>
+          {headline}
         </p>
       </header>
       <div className="px-4 sm:px-6 py-4 sm:py-5 text-[0.9rem] leading-relaxed space-y-3" style={{ color: 'var(--text-primary)' }}>

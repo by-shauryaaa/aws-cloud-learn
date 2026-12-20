@@ -99,10 +99,10 @@ export function ServicesCheatSheet({
     <div className="space-y-5">
       {/* Study instructions note */}
       <div
-        className="rounded-r-md border-l-4 px-4 py-3 text-xs sm:text-sm"
+        className="rounded-xl border px-4 py-3 text-xs sm:text-sm"
         style={{
           backgroundColor: 'var(--callout-note-bg)',
-          borderLeftColor: 'var(--callout-note-border)',
+          borderColor: 'color-mix(in srgb, var(--callout-note-border) 45%, transparent)',
           color: 'var(--text-primary)',
         }}
       >
