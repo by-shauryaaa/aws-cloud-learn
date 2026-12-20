@@ -94,7 +94,7 @@ export function QuestionBankView({
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className="font-display text-[2rem] sm:text-[2.4rem] leading-tight font-medium tracking-tight">
             {typeFilter === 'bookmarked'
               ? 'Bookmarked Questions'
               : 'Full Searchable Question Bank (450 Qs)'}
@@ -270,7 +270,7 @@ export function QuestionBankView({
             return (
               <div
                 key={q.id}
-                className="rounded-lg border p-4 sm:p-5"
+                className="rounded-xl border p-4 sm:p-5"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: q.correction ? 'var(--callout-trap-border)' : 'var(--border-color)',
@@ -285,12 +285,12 @@ export function QuestionBankView({
                     >
                       Q{q.id}
                     </span>
-                    <span className="text-[11px] font-mono" style={{ color: 'var(--text-muted)' }}>
+                    <span className="text-xs font-mono" style={{ color: 'var(--text-muted)' }}>
                       {q.part} · {q.sourcePdf}
                     </span>
                     {q.multiSelect && (
                       <span
-                        className="text-[11px] font-semibold px-2 py-0.5 rounded"
+                        className="text-xs font-semibold px-2 py-0.5 rounded"
                         style={{
                           backgroundColor: 'var(--callout-note-bg)',
                           color: 'var(--callout-note-title)',
@@ -301,7 +301,7 @@ export function QuestionBankView({
                     )}
                     {q.correction && (
                       <span
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded"
+                        className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded"
                         style={{
                           backgroundColor: 'var(--callout-trap-bg)',
                           color: 'var(--callout-trap-title)',

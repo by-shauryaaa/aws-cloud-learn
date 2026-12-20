@@ -100,7 +100,7 @@ export function StudyScheduleView({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1
-            className="text-2xl font-bold tracking-tight flex items-center gap-2.5"
+            className="font-display text-[2rem] sm:text-[2.4rem] leading-tight font-medium tracking-tight flex items-center gap-2.5"
             style={{ color: 'var(--ink-strong)' }}
           >
             <Clock className="w-6 h-6" style={{ color: 'var(--accent)' }} />
@@ -191,10 +191,10 @@ export function StudyScheduleView({
       {/* Summary metrics */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div
-          className="rounded-lg border px-4 py-3"
+          className="rounded-xl border px-4 py-3"
           style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-color)' }}
         >
-          <div className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
+          <div className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
             Time Spent
           </div>
           <div
@@ -206,10 +206,10 @@ export function StudyScheduleView({
         </div>
 
         <div
-          className="rounded-lg border px-4 py-3"
+          className="rounded-xl border px-4 py-3"
           style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-color)' }}
         >
-          <div className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
+          <div className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
             Total Plan
           </div>
           <div
@@ -221,10 +221,10 @@ export function StudyScheduleView({
         </div>
 
         <div
-          className="rounded-lg border px-4 py-3"
+          className="rounded-xl border px-4 py-3"
           style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-color)' }}
         >
-          <div className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
+          <div className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
             Target Left
           </div>
           <div
@@ -238,10 +238,10 @@ export function StudyScheduleView({
         </div>
 
         <div
-          className="rounded-lg border px-4 py-3"
+          className="rounded-xl border px-4 py-3"
           style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-color)' }}
         >
-          <div className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
+          <div className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
             Blocks Done
           </div>
           <div
@@ -255,7 +255,7 @@ export function StudyScheduleView({
 
       {/* Overall timeline progress bar */}
       <div
-        className="rounded-lg border px-4 py-3.5"
+        className="rounded-xl border px-4 py-3.5"
         style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-color)' }}
       >
         <div className="flex items-center justify-between text-xs mb-2">
@@ -263,7 +263,7 @@ export function StudyScheduleView({
             Session Pacing ({overallPct}% of {Math.floor(TOTAL_SCHEDULE_MINUTES / 60)}h{' '}
             {TOTAL_SCHEDULE_MINUTES % 60}m target)
           </span>
-          <span className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
+          <span className="font-mono text-xs" style={{ color: 'var(--text-muted)' }}>
             {trackerPaused ? 'Tracker paused' : breakActive ? 'Break timer running' : 'Auto-tracking active'}
           </span>
         </div>
@@ -284,7 +284,7 @@ export function StudyScheduleView({
 
       {/* Exact 10-block table */}
       <div
-        className="rounded-lg border overflow-x-auto"
+        className="rounded-xl border overflow-x-auto"
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-color)',
@@ -298,19 +298,19 @@ export function StudyScheduleView({
             }}
           >
             <tr>
-              <th className="text-left px-4 py-2.5 text-[11px] uppercase tracking-wider font-semibold">
+              <th className="text-left px-4 py-2.5 text-xs uppercase tracking-wider font-semibold">
                 Block
               </th>
-              <th className="text-left px-3.5 py-2.5 text-[11px] uppercase tracking-wider font-semibold whitespace-nowrap">
+              <th className="text-left px-3.5 py-2.5 text-xs uppercase tracking-wider font-semibold whitespace-nowrap">
                 Duration
               </th>
-              <th className="text-left px-3.5 py-2.5 text-[11px] uppercase tracking-wider font-semibold whitespace-nowrap">
+              <th className="text-left px-3.5 py-2.5 text-xs uppercase tracking-wider font-semibold whitespace-nowrap">
                 Time Spent
               </th>
-              <th className="text-left px-3.5 py-2.5 text-[11px] uppercase tracking-wider font-semibold min-w-[140px]">
+              <th className="text-left px-3.5 py-2.5 text-xs uppercase tracking-wider font-semibold min-w-[140px]">
                 Pace
               </th>
-              <th className="text-right px-4 py-2.5 text-[11px] uppercase tracking-wider font-semibold whitespace-nowrap">
+              <th className="text-right px-4 py-2.5 text-xs uppercase tracking-wider font-semibold whitespace-nowrap">
                 Action
               </th>
             </tr>
@@ -361,7 +361,7 @@ export function StudyScheduleView({
                           </span>
                           {isLive && (
                             <span
-                              className="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded uppercase"
+                              className="inline-flex items-center gap-1 text-[11px] font-mono font-bold px-1.5 py-0.5 rounded uppercase"
                               style={{
                                 backgroundColor: 'var(--accent-soft)',
                                 color: 'var(--accent-text)',
@@ -381,13 +381,13 @@ export function StudyScheduleView({
                         >
                           {block.subtitle && <span>({block.subtitle})</span>}
                           {taskIds && (
-                            <span className="not-italic font-mono text-[11px]">
+                            <span className="not-italic font-mono text-xs">
                               {tasksDone}/{taskIds.length} sections done
                             </span>
                           )}
                           {bestScore && (
                             <span
-                              className="not-italic font-mono text-[11px] font-semibold"
+                              className="not-italic font-mono text-xs font-semibold"
                               style={{ color: 'var(--aws-green)' }}
                             >
                               Best {bestScore.correct}/{bestScore.total}
@@ -434,7 +434,7 @@ export function StudyScheduleView({
                       )}
                     </div>
                     {isOver && (
-                      <div className="text-[10px] font-medium" style={{ color: 'var(--aws-red)' }}>
+                      <div className="text-[11px] font-medium" style={{ color: 'var(--aws-red)' }}>
                         +{formatDuration(spent - block.targetSeconds)} over
                       </div>
                     )}
@@ -460,7 +460,7 @@ export function StudyScheduleView({
                         />
                       </div>
                       <span
-                        className="font-mono text-[11px] w-9 text-right"
+                        className="font-mono text-xs w-9 text-right"
                         style={{ color: 'var(--text-muted)' }}
                       >
                         {pct}%

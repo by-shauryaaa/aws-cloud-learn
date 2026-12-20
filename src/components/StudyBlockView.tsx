@@ -1,19 +1,11 @@
 import { useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
-  Circle,
-  ClipboardCheck,
-  List,
-  BookOpen,
-  GitCompare,
-  FileSearch,
-  Maximize2,
-} from 'lucide-react';
+import { BookOpen, CheckCircle2, Circle, ClipboardCheck, FileSearch, GitCompare, List, Maximize2 } from 'lucide-react';
 import type { StudyBlock } from '../types';
 import { DOMAIN_QUIZ_BY_END_BLOCK } from '../data/domainQuizzes';
+import { DOMAIN_TINTS } from '../lib/palette';
 import { StudyMarkdownContent } from './StudyMarkdownContent';
+import { NavCard } from './DbmsUnitView';
+import { Dot, PageHeader } from './ui/Shell';
 import type { ActiveRoute } from './Sidebar';
 
 interface StudyBlockViewProps {
@@ -21,7 +13,6 @@ interface StudyBlockViewProps {
   prevBlock: StudyBlock | null;
   nextBlock: StudyBlock | null;
   isCompleted: boolean;
-  darkMode: boolean;
   completedCount: number;
   totalTrackable: number;
   domainBestScores: Record<string, { correct: number; total: number }>;
@@ -31,12 +22,19 @@ interface StudyBlockViewProps {
   onNavigate: (route: ActiveRoute) => void;
 }
 
+/** Use the block's leading "## Heading" as the page title (rendering only — content untouched). */
+// eslint-disable-next-line react-refresh/only-export-components
+export function splitLeadingHeading(md: string): { heading: string | null; body: string } {
+  const m = md.match(/^##\s+(.+)\n/);
+  if (!m) return { heading: null, body: md };
+  return { heading: m[1].trim(), body: md.slice(m[0].length) };
+}
+
 export function StudyBlockView({
   block,
   prevBlock,
   nextBlock,
   isCompleted,
-  darkMode,
   completedCount,
   totalTrackable,
   domainBestScores,
@@ -46,432 +44,216 @@ export function StudyBlockView({
   onNavigate,
 }: StudyBlockViewProps) {
   const [tocOpenMobile, setTocOpenMobile] = useState(false);
-  const showToc = block.headings.length > 1;
+  const split = splitLeadingHeading(block.markdown);
+  // Only task pages lead with their own title heading; overview / final boss keep theirs in the body
+  const heading = split.heading && /^Task\s/.test(split.heading) ? split.heading : null;
+  const body = heading ? split.body : block.markdown;
+  const pageTitle =
+    block.id === 'overview'
+      ? 'AWS Certified Cloud Practitioner'
+      : (heading ?? block.title).replace(/^Task\s+\d+\.\d+:\s*/, '');
+  const tocHeadings = heading ? block.headings.slice(1) : block.headings;
+  const showToc = tocHeadings.length > 1;
   const endDomainQuiz = DOMAIN_QUIZ_BY_END_BLOCK[block.id];
   const domainBest = endDomainQuiz ? domainBestScores[endDomainQuiz.domainId] : undefined;
+  const tint = DOMAIN_TINTS[block.domainId] ?? 'orange';
+  const markdown = body;
+
+  const tocLinks = (onPick?: () => void) => (
+    <ul className="space-y-0.5 text-[0.85rem]">
+      {tocHeadings.map((h) => (
+        <li key={h.id} style={{ paddingLeft: `${(h.level - 2) * 12}px` }}>
+          <a
+            href={`#${h.id}`}
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById(h.id)?.scrollIntoView({ behavior: 'smooth' });
+              onPick?.();
+            }}
+            className="block py-1 leading-snug hover:underline"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            {h.text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+
+  const completeButton = block.isTrackable && (
+    <button
+      type="button"
+      onClick={() => onToggleComplete(block.id)}
+      className="ui-btn rounded-full"
+      style={isCompleted ? { backgroundColor: 'var(--ok-bg)', borderColor: 'var(--ok)', color: 'var(--ok)' } : undefined}
+      aria-pressed={isCompleted}
+    >
+      {isCompleted ? <CheckCircle2 className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
+      {isCompleted ? 'Completed' : 'Mark complete'}
+    </button>
+  );
 
   return (
-    <div className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-      <div className="flex items-start gap-8">
-        {/* Main centered reading canvas (max-width 900px) */}
-        <article className="min-w-0 flex-1 max-w-[900px]">
-          {/* Block header metadata */}
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span
-                className="font-mono text-[11px] font-bold px-2 py-0.5 rounded uppercase tracking-wide"
-                style={{
-                  backgroundColor: 'var(--bg-table-head)',
-                  color: 'var(--text-table-head)',
-                }}
-              >
-                {block.code}
-              </span>
-              <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
-                {block.domainTitle}
-                {block.domainWeight ? ` · ${block.domainWeight} of exam` : ''}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={onEnterFocus}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md border cursor-pointer transition-colors hover:border-[var(--accent)]"
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-color)',
-                  color: 'var(--text-primary)',
-                }}
-                title="Open distraction-free Focus Mode (F)"
-              >
-                <Maximize2 className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
-                Focus Mode
-              </button>
-
-              {block.isTrackable && (
-                <button
-                  type="button"
-                  onClick={() => onToggleComplete(block.id)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md border cursor-pointer transition-colors"
-                  style={{
-                    backgroundColor: isCompleted ? 'var(--success-bg)' : 'var(--bg-surface)',
-                    borderColor: isCompleted ? 'var(--success-border)' : 'var(--border-color)',
-                    color: isCompleted ? 'var(--aws-green)' : 'var(--text-secondary)',
-                  }}
-                >
-                  {isCompleted ? (
-                    <>
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      Completed
-                    </>
-                  ) : (
-                    <>
-                      <Circle className="w-3.5 h-3.5" />
-                      Mark complete
-                    </>
-                  )}
+    <div className="w-full max-w-[1180px] mx-auto px-4 sm:px-8 lg:px-10 py-8 sm:py-10">
+      <div className="flex items-start gap-10">
+        <article className="min-w-0 flex-1 max-w-[860px]">
+          <PageHeader
+            eyebrow={
+              <>
+                <Dot tint={tint} />
+                <span>
+                  {block.domainTitle}
+                  {block.domainWeight ? ` · ${block.domainWeight} of exam` : ''}
+                </span>
+                {block.code !== 'Guide' && block.code !== 'Overview' && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono">{block.code}</span>
+                  </>
+                )}
+              </>
+            }
+            title={pageTitle}
+            description={
+              block.id === 'overview'
+                ? 'The 2026 official exam guide, 450 practice questions with answer-key corrections, and a timed study plan. Read the task statements in order, mark each one complete, then quiz yourself at the end of every domain.'
+                : undefined
+            }
+            actions={
+              <>
+                <button type="button" onClick={onEnterFocus} className="ui-btn rounded-full" title="Focus mode (F)">
+                  <Maximize2 className="w-3.5 h-3.5" />
+                  Focus mode
                 </button>
-              )}
-            </div>
-          </div>
+                {completeButton}
+              </>
+            }
+          />
 
-          {/* Mobile/Tablet inline collapsible TOC */}
+          {block.id === 'overview' && (
+            <div className="mb-8">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {[
+                  { label: 'Study progress', value: `${completedCount} / ${totalTrackable}`, tint: 'green' },
+                  { label: 'Practice bank', value: '450 Qs', tint: 'blue' },
+                  { label: 'Pass score', value: '700 / 1000', tint: 'violet' },
+                  { label: 'Key corrections', value: '5 flagged', tint: 'yellow' },
+                ].map((s) => (
+                  <div key={s.label} className={`rounded-2xl px-4 py-3 tint-${s.tint}`}>
+                    <div className="text-[0.8rem]" style={{ color: 'var(--text-secondary)' }}>
+                      {s.label}
+                    </div>
+                    <div className="font-display text-[1.45rem] font-medium mt-0.5" style={{ color: 'var(--ink-strong)' }}>
+                      {s.value}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-2 mt-4">
+                <button type="button" className="ui-btn ui-btn-primary rounded-full" onClick={() => onNavigate({ view: 'block', blockId: 'task-1-1' })}>
+                  <BookOpen className="w-4 h-4" /> Start Task 1.1
+                </button>
+                <button type="button" className="ui-btn rounded-full" onClick={() => onNavigate({ view: 'quiz' })}>
+                  <ClipboardCheck className="w-4 h-4" /> Practice quiz
+                </button>
+                <button type="button" className="ui-btn rounded-full" onClick={() => onNavigate({ view: 'bank', filter: 'all' })}>
+                  <FileSearch className="w-4 h-4" /> Browse 450 questions
+                </button>
+                <button type="button" className="ui-btn rounded-full" onClick={() => onNavigate({ view: 'cheatsheet', tab: 'services' })}>
+                  <GitCompare className="w-4 h-4" /> Services cheat sheet
+                </button>
+              </div>
+            </div>
+          )}
+
           {showToc && (
-            <div
-              className="xl:hidden mb-5 rounded-lg border overflow-hidden"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-color)',
-              }}
-            >
+            <div className="xl:hidden mb-5 ui-card overflow-hidden">
               <button
                 type="button"
                 onClick={() => setTocOpenMobile((v) => !v)}
-                className="w-full flex items-center justify-between px-3.5 py-2 text-xs font-semibold cursor-pointer"
+                className="w-full flex items-center justify-between px-4 py-2.5 text-sm font-medium"
                 style={{ color: 'var(--text-secondary)' }}
+                aria-expanded={tocOpenMobile}
               >
-                <span className="inline-flex items-center gap-1.5">
-                  <List className="w-3.5 h-3.5" />
-                  On this page ({block.headings.length})
+                <span className="inline-flex items-center gap-2">
+                  <List className="w-4 h-4" />
+                  On this page ({tocHeadings.length})
                 </span>
                 <span>{tocOpenMobile ? 'Hide' : 'Show'}</span>
               </button>
               {tocOpenMobile && (
-                <ul
-                  className="px-3.5 pb-3 pt-1 space-y-1 text-xs border-t"
-                  style={{ borderColor: 'var(--border-subtle)' }}
-                >
-                  {block.headings.map((h) => (
-                    <li key={h.id} style={{ paddingLeft: `${(h.level - 2) * 12}px` }}>
-                      <a
-                        href={`#${h.id}`}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          document.getElementById(h.id)?.scrollIntoView({ behavior: 'smooth' });
-                          setTocOpenMobile(false);
-                        }}
-                        className="hover:underline block py-0.5"
-                        style={{ color: 'var(--text-secondary)' }}
-                      >
-                        {h.text}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+                <div className="px-4 pb-3 pt-1 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
+                  {tocLinks(() => setTocOpenMobile(false))}
+                </div>
               )}
             </div>
           )}
 
-          {/* Reading card surface */}
-          <div
-            className="rounded-lg border p-5 sm:p-8"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-color)',
-            }}
-          >
-            {block.id === 'overview' && (
-              <div className="mb-6 pb-6 border-b" style={{ borderColor: 'var(--border-color)' }}>
-                <h1
-                  className="text-2xl sm:text-3xl font-bold tracking-tight"
-                  style={{ color: 'var(--ink-strong)' }}
-                >
-                  AWS Certified Cloud Practitioner (CLF-C02)
-                </h1>
-                <p className="text-sm mt-2" style={{ color: 'var(--text-secondary)' }}>
-                  Serious, distraction-free study console combining the verified 2026 official exam
-                  guide, interactive diagrams, 450 verbatim practice questions, and answer-key
-                  corrections.
-                </p>
+          <div className="ui-card p-5 sm:p-8">
+            <StudyMarkdownContent markdown={markdown} />
 
-                {/* Quick metrics strip */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
-                  {[
-                    { label: 'Study Progress', value: `${completedCount} / ${totalTrackable}` },
-                    { label: 'Practice Bank', value: '450 Qs' },
-                    { label: 'Pass Score', value: '700 / 1000' },
-                    { label: 'PDF Corrections', value: '5 Flagged' },
-                  ].map((stat) => (
-                    <div
-                      key={stat.label}
-                      className="rounded-md border px-3 py-2.5"
-                      style={{
-                        backgroundColor: 'var(--bg-page)',
-                        borderColor: 'var(--border-color)',
-                      }}
-                    >
-                      <div className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
-                        {stat.label}
-                      </div>
-                      <div
-                        className="text-base font-bold font-mono mt-0.5"
-                        style={{ color: 'var(--ink-strong)' }}
-                      >
-                        {stat.value}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Quick action links */}
-                <div className="grid sm:grid-cols-4 gap-2.5 mt-4">
-                  <button
-                    type="button"
-                    onClick={() => onNavigate({ view: 'block', blockId: 'task-1-1' })}
-                    className="flex items-center gap-2 px-3 py-2.5 rounded-md text-xs font-semibold cursor-pointer transition-colors"
-                    style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
-                  >
-                    <BookOpen className="w-4 h-4 shrink-0" />
-                    <span>Start Task 1.1</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate({ view: 'quiz' })}
-                    className="flex items-center gap-2 px-3 py-2.5 rounded-md border text-xs font-semibold cursor-pointer hover:border-[var(--accent)] transition-colors"
-                    style={{
-                      backgroundColor: 'var(--bg-page)',
-                      borderColor: 'var(--border-color)',
-                      color: 'var(--ink-strong)',
-                    }}
-                  >
-                    <ClipboardCheck className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} />
-                    <span>Launch Quiz</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate({ view: 'bank', filter: 'all' })}
-                    className="flex items-center gap-2 px-3 py-2.5 rounded-md border text-xs font-semibold cursor-pointer hover:border-[var(--accent)] transition-colors"
-                    style={{
-                      backgroundColor: 'var(--bg-page)',
-                      borderColor: 'var(--border-color)',
-                      color: 'var(--ink-strong)',
-                    }}
-                  >
-                    <FileSearch className="w-4 h-4 shrink-0" />
-                    <span>Browse 450 Qs</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate({ view: 'cheatsheet', tab: 'services' })}
-                    className="flex items-center gap-2 px-3 py-2.5 rounded-md border text-xs font-semibold cursor-pointer hover:border-[var(--accent)] transition-colors"
-                    style={{
-                      backgroundColor: 'var(--bg-page)',
-                      borderColor: 'var(--border-color)',
-                      color: 'var(--ink-strong)',
-                    }}
-                  >
-                    <GitCompare className="w-4 h-4 shrink-0" />
-                    <span>Services Sheet</span>
-                  </button>
-                </div>
-              </div>
-            )}
-
-            <StudyMarkdownContent markdown={block.markdown} darkMode={darkMode} />
-
-            {/* Final Boss quick link to interactive drill */}
             {block.id === 'final-boss' && (
-              <div
-                className="mt-6 p-4 rounded-lg border flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                style={{
-                  backgroundColor: 'var(--callout-trap-bg)',
-                  borderColor: 'var(--callout-trap-border)',
-                }}
-              >
+              <div className="mt-6 p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 tint-pink">
                 <div>
-                  <div className="text-sm font-bold" style={{ color: 'var(--ink-strong)' }}>
+                  <div className="font-display text-lg font-medium" style={{ color: 'var(--ink-strong)' }}>
                     Ready to self-test?
                   </div>
-                  <div className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
-                    Use the interactive Confusing Pairs table with &ldquo;Hide Right Column&rdquo;
-                    and Flashcard Quick-Drill.
+                  <div className="text-sm mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+                    Use the confusing-pairs table with “Hide right column” and the flashcard drill.
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ view: 'cheatsheet', tab: 'pairs' })}
-                  className="px-3.5 py-2 rounded-md text-xs font-bold shrink-0 cursor-pointer"
-                  style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
-                >
-                  Open Quick-Drill →
+                <button type="button" onClick={() => onNavigate({ view: 'cheatsheet', tab: 'pairs' })} className="ui-btn ui-btn-primary rounded-full shrink-0">
+                  Open the drill →
                 </button>
               </div>
             )}
           </div>
 
-          {/* Bottom Mark Complete + End-of-Domain Quiz CTA + Prev/Next Bar */}
           <div className="mt-6 space-y-4">
             {endDomainQuiz && (
-              <div
-                className="rounded-lg border p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--accent)',
-                }}
-              >
+              <div className={`rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 tint-${tint}`}>
                 <div>
-                  <div
-                    className="text-[11px] font-mono font-bold uppercase tracking-wider"
-                    style={{ color: 'var(--accent-text)' }}
-                  >
+                  <div className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>
                     End of Domain {endDomainQuiz.domainNumber} · {endDomainQuiz.weight} of exam
                     {domainBest ? ` · Best: ${domainBest.correct}/${domainBest.total}` : ''}
                   </div>
-                  <div className="text-base font-bold mt-0.5" style={{ color: 'var(--ink-strong)' }}>
-                    {endDomainQuiz.sampleSize} random questions from a {endDomainQuiz.questionIds.length}-Q pool
+                  <div className="font-display text-[1.3rem] font-medium mt-0.5" style={{ color: 'var(--ink-strong)' }}>
+                    {endDomainQuiz.sampleSize} random questions from a {endDomainQuiz.questionIds.length}-question pool
                   </div>
-                  <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>
-                    Launches in Focus Mode ({endDomainQuiz.targetMinutes} min pace) with shuffled
-                    options, instant grading, and explanations.
+                  <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
+                    Opens in focus mode at a {endDomainQuiz.targetMinutes}-minute pace, with shuffled options, instant grading and explanations.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onStartDomainQuiz(endDomainQuiz.domainId)}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md text-xs font-bold shrink-0 cursor-pointer transition-colors"
-                  style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
-                >
+                <button type="button" onClick={() => onStartDomainQuiz(endDomainQuiz.domainId)} className="ui-btn ui-btn-primary rounded-full shrink-0">
                   <ClipboardCheck className="w-4 h-4" />
-                  Start Domain {endDomainQuiz.domainNumber} Quiz Session
+                  Start Domain {endDomainQuiz.domainNumber} quiz
                 </button>
               </div>
             )}
 
-            {block.isTrackable && (
-              <div className="flex justify-center">
-                <button
-                  type="button"
-                  onClick={() => onToggleComplete(block.id)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm cursor-pointer transition-colors border"
-                  style={
-                    isCompleted
-                      ? {
-                          backgroundColor: 'var(--success-bg)',
-                          borderColor: 'var(--success-border)',
-                          color: 'var(--aws-green)',
-                        }
-                      : {
-                          backgroundColor: 'var(--accent)',
-                          borderColor: 'var(--accent)',
-                          color: 'var(--accent-fg)',
-                        }
-                  }
-                >
-                  {isCompleted ? (
-                    <>
-                      <CheckCircle2 className="w-4 h-4" />
-                      Block Completed — Click to Unmark
-                    </>
-                  ) : (
-                    <>
-                      <Circle className="w-4 h-4" />
-                      Mark Block Complete
-                    </>
-                  )}
-                </button>
-              </div>
-            )}
+            {block.isTrackable && <div className="flex justify-center">{completeButton}</div>}
 
             <div className="grid sm:grid-cols-2 gap-3">
               {prevBlock ? (
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ view: 'block', blockId: prevBlock.id })}
-                  className="flex items-center gap-3 p-3.5 rounded-lg border text-left cursor-pointer hover:border-[var(--accent)] transition-colors"
-                  style={{
-                    backgroundColor: 'var(--bg-surface)',
-                    borderColor: 'var(--border-color)',
-                  }}
-                >
-                  <ArrowLeft className="w-4 h-4 shrink-0" style={{ color: 'var(--text-muted)' }} />
-                  <div className="min-w-0">
-                    <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                      Previous
-                    </div>
-                    <div className="text-sm font-semibold truncate" style={{ color: 'var(--ink-strong)' }}>
-                      {prevBlock.code} · {prevBlock.shortTitle}
-                    </div>
-                  </div>
-                </button>
+                <NavCard dir="prev" label="Previous" title={`${prevBlock.code} · ${prevBlock.shortTitle}`} onClick={() => onNavigate({ view: 'block', blockId: prevBlock.id })} />
               ) : (
                 <div />
               )}
-
               {nextBlock ? (
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ view: 'block', blockId: nextBlock.id })}
-                  className="flex items-center justify-end gap-3 p-3.5 rounded-lg border text-right cursor-pointer hover:border-[var(--accent)] transition-colors"
-                  style={{
-                    backgroundColor: 'var(--bg-surface)',
-                    borderColor: 'var(--border-color)',
-                  }}
-                >
-                  <div className="min-w-0">
-                    <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                      Next
-                    </div>
-                    <div className="text-sm font-semibold truncate" style={{ color: 'var(--ink-strong)' }}>
-                      {nextBlock.code} · {nextBlock.shortTitle}
-                    </div>
-                  </div>
-                  <ArrowRight className="w-4 h-4 shrink-0" style={{ color: 'var(--text-muted)' }} />
-                </button>
+                <NavCard dir="next" label="Next" title={`${nextBlock.code} · ${nextBlock.shortTitle}`} onClick={() => onNavigate({ view: 'block', blockId: nextBlock.id })} />
               ) : (
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ view: 'quiz' })}
-                  className="flex items-center justify-end gap-3 p-3.5 rounded-lg border text-right cursor-pointer hover:border-[var(--accent)] transition-colors"
-                  style={{
-                    backgroundColor: 'var(--bg-surface)',
-                    borderColor: 'var(--border-color)',
-                  }}
-                >
-                  <div className="min-w-0">
-                    <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                      Up Next
-                    </div>
-                    <div className="text-sm font-semibold" style={{ color: 'var(--ink-strong)' }}>
-                      Start Interactive Quiz Mode
-                    </div>
-                  </div>
-                  <ArrowRight className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} />
-                </button>
+                <NavCard dir="next" label="Up next" title="Practice quiz" onClick={() => onNavigate({ view: 'quiz' })} />
               )}
             </div>
           </div>
         </article>
 
-        {/* Sticky right-rail Table of Contents (xl+) */}
         {showToc && (
-          <aside className="hidden xl:block w-56 shrink-0 sticky top-20 self-start">
-            <div
-              className="text-[11px] font-bold uppercase tracking-wider mb-2.5 px-2"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              On this page
+          <aside className="hidden xl:block w-56 shrink-0 sticky top-24 self-start pt-28" aria-label="On this page">
+            <div className="ui-eyebrow mb-2">On this page</div>
+            <div className="border-l pl-3" style={{ borderColor: 'var(--border-color)' }}>
+              {tocLinks()}
             </div>
-            <ul
-              className="space-y-1 border-l pl-2 text-xs"
-              style={{ borderColor: 'var(--border-color)' }}
-            >
-              {block.headings.map((h) => (
-                <li key={h.id} style={{ paddingLeft: `${(h.level - 2) * 10}px` }}>
-                  <a
-                    href={`#${h.id}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      document.getElementById(h.id)?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    className="block py-1 hover:text-[var(--accent)] transition-colors leading-snug"
-                    style={{ color: 'var(--text-secondary)' }}
-                  >
-                    {h.text}
-                  </a>
-                </li>
-              ))}
-            </ul>
           </aside>
         )}
       </div>

@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, BookOpen, FileQuestion, Layers, Search, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { AlertTriangle, BookOpen, FileQuestion, Layers } from 'lucide-react';
 import type { PracticeQuestion, ServiceCategory, StudyBlock } from '../types';
 import type { ActiveRoute } from './Sidebar';
+import { Dialog } from './ui/Dialog';
+import { Highlight, ResultButton, ResultGroup, SearchFooter, SearchInput, SearchTabs, getSnippet } from './ui/SearchParts';
 
 interface GlobalSearchModalProps {
   open: boolean;
@@ -12,72 +14,23 @@ interface GlobalSearchModalProps {
   onNavigate: (route: ActiveRoute) => void;
 }
 
-function getSnippet(text: string, query: string, maxLen = 130): string {
-  const lower = text.toLowerCase();
-  const qLower = query.toLowerCase();
-  const idx = lower.indexOf(qLower);
-  if (idx === -1) return text.slice(0, maxLen) + (text.length > maxLen ? '...' : '');
-  const start = Math.max(0, idx - 40);
-  const end = Math.min(text.length, idx + query.length + 75);
-  return (start > 0 ? '…' : '') + text.slice(start, end) + (end < text.length ? '…' : '');
-}
+type Tab = 'all' | 'guide' | 'questions' | 'services';
 
-function Highlight({ text, query }: { text: string; query: string }) {
-  if (!query.trim()) return <>{text}</>;
-  const escaped = query.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const parts = text.split(new RegExp(`(${escaped})`, 'gi'));
-  return (
-    <>
-      {parts.map((part, i) =>
-        part.toLowerCase() === query.trim().toLowerCase() ? (
-          <mark
-            key={i}
-            className="rounded px-0.5 font-semibold"
-            style={{ backgroundColor: 'rgba(42, 111, 104, 0.22)', color: 'inherit' }}
-          >
-            {part}
-          </mark>
-        ) : (
-          <span key={i}>{part}</span>
-        )
-      )}
-    </>
-  );
-}
-
-export function GlobalSearchModal({
-  open,
-  blocks,
-  questions,
-  serviceCategories,
-  onClose,
-  onNavigate,
-}: GlobalSearchModalProps) {
+export function GlobalSearchModal({ open, blocks, questions, serviceCategories, onClose, onNavigate }: GlobalSearchModalProps) {
   const [query, setQuery] = useState('');
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [tab, setTab] = useState<Tab>('all');
 
   useEffect(() => {
-    if (open) {
-      setTimeout(() => inputRef.current?.focus(), 10);
-    } else {
+    if (!open) {
       setQuery('');
+      setTab('all');
     }
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
-
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return { serviceHits: [], blockHits: [], questionHits: [], totalQuestions: 0 };
+    if (!q) return { serviceHits: [], blockHits: [], questionHits: [] as PracticeQuestion[] };
 
-    // Support direct Q# search like "q29" or "29"
     const qNumMatch = q.match(/^q?#?(\d{1,3})$/);
     const exactQNum = qNumMatch ? parseInt(qNumMatch[1], 10) : null;
 
@@ -91,284 +44,161 @@ export function GlobalSearchModal({
           cleanClues: s.clueWords.replace(/[*_`]/g, ''),
         }))
       )
-      .filter(
-        (s) =>
-          s.cleanName.toLowerCase().includes(q) ||
-          s.cleanPurpose.toLowerCase().includes(q) ||
-          s.cleanClues.toLowerCase().includes(q)
-      )
-      .slice(0, 8);
+      .map((s) => ({
+        s,
+        // Name matches rank above matches that only appear in the description
+        rank: s.cleanName.toLowerCase().includes(q) ? 0 : s.cleanClues.toLowerCase().includes(q) ? 1 : s.cleanPurpose.toLowerCase().includes(q) ? 2 : 3,
+      }))
+      .filter((x) => x.rank < 3)
+      .sort((a, b) => a.rank - b.rank)
+      .map((x) => x.s);
 
     const blockHits = blocks
-      .filter(
-        (b) =>
-          b.title.toLowerCase().includes(q) ||
-          b.code.toLowerCase().includes(q) ||
-          b.plainText.toLowerCase().includes(q)
-      )
-      .slice(0, 8);
+      .map((b) => ({ b, rank: b.title.toLowerCase().includes(q) || b.code.toLowerCase().includes(q) ? 0 : b.plainText.toLowerCase().includes(q) ? 1 : 2 }))
+      .filter((x) => x.rank < 2)
+      .sort((a, b) => a.rank - b.rank)
+      .map((x) => x.b);
 
-    const matchedQuestions = questions.filter((item) => {
-      if (exactQNum !== null && item.id === exactQNum) return true;
-      if (`q${item.id}` === q) return true;
-      if (item.prompt.toLowerCase().includes(q)) return true;
-      if (item.options.some((o) => o.text.toLowerCase().includes(q))) return true;
-      if (item.correction?.explanation.toLowerCase().includes(q)) return true;
-      return false;
-    });
+    const questionHits = questions
+      .map((item) => {
+        if (exactQNum !== null && item.id === exactQNum) return { item, rank: 0 };
+        if (item.prompt.toLowerCase().includes(q)) return { item, rank: 1 };
+        if (item.options.some((o) => o.text.toLowerCase().includes(q))) return { item, rank: 2 };
+        if (item.correction?.explanation.toLowerCase().includes(q)) return { item, rank: 3 };
+        return null;
+      })
+      .filter(Boolean)
+      .sort((a, b) => a!.rank - b!.rank)
+      .map((x) => x!.item);
 
-    return {
-      serviceHits,
-      blockHits,
-      questionHits: matchedQuestions.slice(0, 15),
-      totalQuestions: matchedQuestions.length,
-    };
+    return { serviceHits, blockHits, questionHits };
   }, [query, blocks, questions, serviceCategories]);
 
-  if (!open) return null;
-
   const trimmed = query.trim();
+  const limit = (n: number) => (tab === 'all' ? n : 60);
+  const go = (r: ActiveRoute) => {
+    onNavigate(r);
+    onClose();
+  };
+  const total = results.blockHits.length + results.questionHits.length + results.serviceHits.length;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-[8vh] px-4">
-      <div className="fixed inset-0 bg-black/55" onClick={onClose} aria-hidden="true" />
-      <div
-        className="relative z-10 w-full max-w-2xl rounded-md border shadow-2xl overflow-hidden flex flex-col max-h-[78vh]"
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-color)',
-        }}
-      >
-        {/* Search Input */}
-        <div
-          className="flex items-center gap-3 px-4 py-3 border-b"
-          style={{ borderColor: 'var(--border-color)' }}
-        >
-          <Search className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} />
-          <input
-            ref={inputRef}
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search services (GuardDuty, S3, KMS), concepts, or Q# (e.g. Q29, Q170)..."
-            className="flex-1 bg-transparent outline-none text-sm"
-            style={{ color: 'var(--text-primary)' }}
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery('')}
-              className="text-xs px-1.5 py-0.5 rounded hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              Clear
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1 rounded hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
-            style={{ color: 'var(--text-muted)' }}
-            aria-label="Close search"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+    <Dialog open={open} label="Search AWS notes, questions and services" onClose={onClose}>
+      <SearchInput
+        open={open}
+        value={query}
+        onChange={setQuery}
+        placeholder="Search services, concepts, or a question number like Q29"
+        onClose={onClose}
+      />
+      {trimmed && (
+        <SearchTabs
+          active={tab}
+          onChange={(id) => setTab(id as Tab)}
+          tabs={[
+            { id: 'all', label: 'All', count: total },
+            { id: 'guide', label: 'Study guide', count: results.blockHits.length },
+            { id: 'questions', label: 'Questions', count: results.questionHits.length },
+            { id: 'services', label: 'Services', count: results.serviceHits.length },
+          ]}
+        />
+      )}
 
-        {/* Results */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-4">
-          {!trimmed ? (
-            <div className="py-8 text-center">
-              <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
-                Instant search across all 21 study sections and 450 practice questions
-              </p>
-              <div className="mt-4 flex flex-wrap justify-center gap-2">
-                {['GuardDuty', 'Shared Responsibility', 'Snowball', 'Q29', 'Q170', 'Reserved Instances'].map(
-                  (suggestion) => (
-                    <button
-                      key={suggestion}
-                      type="button"
-                      onClick={() => setQuery(suggestion)}
-                      className="text-xs font-mono px-2.5 py-1 rounded border cursor-pointer hover:border-[var(--accent)]"
-                      style={{
-                        backgroundColor: 'var(--bg-page)',
-                        borderColor: 'var(--border-color)',
-                        color: 'var(--text-secondary)',
-                      }}
-                    >
-                      {suggestion}
-                    </button>
-                  )
+      <div className="flex-1 overflow-y-auto p-3 space-y-5" aria-live="polite">
+        {!trimmed ? (
+          <div className="py-8 text-center">
+            <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+              Search all 21 study sections, 450 practice questions and the services cheat sheet.
+            </p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              {['GuardDuty', 'Shared Responsibility', 'Snowball', 'Q29', 'Q170', 'Reserved Instances'].map((s) => (
+                <button key={s} type="button" onClick={() => setQuery(s)} className="ui-chip">
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : total === 0 ? (
+          <div className="py-10 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
+            No matches for “{trimmed}”.
+          </div>
+        ) : (
+          <>
+            {(tab === 'all' || tab === 'guide') && results.blockHits.length > 0 && (
+              <ResultGroup icon={<BookOpen className="w-3.5 h-3.5" />} title={`Study guide · ${results.blockHits.length}`}>
+                {results.blockHits.slice(0, limit(5)).map((b) => (
+                  <ResultButton key={b.id} label={`Open ${b.code} ${b.title}`} onClick={() => go({ view: 'block', blockId: b.id })}>
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <span className="ui-tile-tag font-mono text-xs" style={{ background: 'var(--badge-bg)' }}>{b.code}</span>
+                      <span className="text-sm font-semibold" style={{ color: 'var(--ink-strong)' }}>
+                        <Highlight text={b.title} query={trimmed} />
+                      </span>
+                    </div>
+                    <p className="text-[0.82rem] line-clamp-2" style={{ color: 'var(--text-secondary)' }}>
+                      <Highlight text={getSnippet(b.plainText, trimmed)} query={trimmed} />
+                    </p>
+                  </ResultButton>
+                ))}
+              </ResultGroup>
+            )}
+
+            {(tab === 'all' || tab === 'questions') && results.questionHits.length > 0 && (
+              <ResultGroup
+                icon={<FileQuestion className="w-3.5 h-3.5" />}
+                title={`Practice questions · ${results.questionHits.length}${tab === 'all' && results.questionHits.length > 6 ? ' (showing 6)' : ''}`}
+              >
+                {results.questionHits.slice(0, limit(6)).map((item) => (
+                  <ResultButton key={item.id} label={`Open question ${item.id}`} onClick={() => go({ view: 'bank', focusQuestionId: item.id, filter: 'all' })}>
+                    <div className="flex items-center gap-2 mb-0.5 flex-wrap">
+                      <span className="ui-tile-tag font-mono text-xs" style={{ background: 'var(--badge-bg)' }}>Q{item.id}</span>
+                      {item.multiSelect && (
+                        <span className="text-xs" style={{ color: 'var(--text-muted)' }}>Choose {item.selectCount}</span>
+                      )}
+                      {item.correction && (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium" style={{ color: 'var(--warn)' }}>
+                          <AlertTriangle className="w-3 h-3" /> Corrected key
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[0.85rem] line-clamp-2" style={{ color: 'var(--text-primary)' }}>
+                      <Highlight text={item.prompt} query={trimmed} />
+                    </p>
+                  </ResultButton>
+                ))}
+                {tab === 'all' && results.questionHits.length > 6 && (
+                  <button type="button" className="ui-btn ui-btn-ghost ui-btn-sm ml-1" onClick={() => setTab('questions')}>
+                    Show all {results.questionHits.length} questions
+                  </button>
                 )}
-              </div>
-            </div>
-          ) : results.serviceHits.length === 0 && results.blockHits.length === 0 && results.questionHits.length === 0 ? (
-            <div className="py-10 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
-              No matches found for &ldquo;{trimmed}&rdquo;.
-            </div>
-          ) : (
-            <>
-              {results.serviceHits.length > 0 && (
-                <div>
-                  <div
-                    className="px-2 mb-1.5 text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5"
-                    style={{ color: 'var(--text-muted)' }}
-                  >
-                    <Layers className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
-                    Services Cheat Sheet ({results.serviceHits.length})
-                  </div>
-                  <div className="space-y-1">
-                    {results.serviceHits.map((s) => (
-                      <button
-                        key={s.id}
-                        type="button"
-                        onClick={() => {
-                          onNavigate({
-                            view: 'cheatsheet',
-                            tab: 'services',
-                            serviceQuery: trimmed,
-                          });
-                          onClose();
-                        }}
-                        className="w-full text-left px-3 py-2 rounded border border-transparent hover:border-[var(--accent)] cursor-pointer transition-colors"
-                        style={{ backgroundColor: 'var(--bg-page)' }}
-                      >
-                        <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                          <span className="text-sm font-semibold" style={{ color: 'var(--ink-strong)' }}>
-                            <Highlight text={s.cleanName} query={trimmed} />
-                          </span>
-                          <span
-                            className="font-mono text-[10px] px-1.5 py-0.5 rounded"
-                            style={{ backgroundColor: 'var(--badge-bg)', color: 'var(--text-secondary)' }}
-                          >
-                            {s.catTitle}
-                          </span>
-                        </div>
-                        <p className="text-xs line-clamp-1" style={{ color: 'var(--text-secondary)' }}>
-                          <Highlight text={s.cleanPurpose} query={trimmed} />
-                        </p>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+              </ResultGroup>
+            )}
 
-              {results.blockHits.length > 0 && (
-                <div>
-                  <div
-                    className="px-2 mb-1.5 text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5"
-                    style={{ color: 'var(--text-muted)' }}
-                  >
-                    <BookOpen className="w-3.5 h-3.5" />
-                    Study Guide ({results.blockHits.length})
-                  </div>
-                  <div className="space-y-1">
-                    {results.blockHits.map((b) => (
-                      <button
-                        key={b.id}
-                        type="button"
-                        onClick={() => {
-                          onNavigate({ view: 'block', blockId: b.id });
-                          onClose();
-                        }}
-                        className="w-full text-left px-3 py-2.5 rounded border border-transparent hover:border-[var(--accent)] cursor-pointer transition-colors"
-                        style={{ backgroundColor: 'var(--bg-page)' }}
-                      >
-                        <div className="flex items-center gap-2 mb-0.5">
-                          <span
-                            className="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded"
-                            style={{ backgroundColor: 'var(--bg-table-head)', color: 'var(--text-table-head)' }}
-                          >
-                            {b.code}
-                          </span>
-                          <span className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-                            <Highlight text={b.title} query={trimmed} />
-                          </span>
-                        </div>
-                        <p className="text-xs line-clamp-2" style={{ color: 'var(--text-secondary)' }}>
-                          <Highlight text={getSnippet(b.plainText, trimmed)} query={trimmed} />
-                        </p>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {results.questionHits.length > 0 && (
-                <div>
-                  <div
-                    className="px-2 mb-1.5 text-[11px] font-bold uppercase tracking-wider flex items-center justify-between"
-                    style={{ color: 'var(--text-muted)' }}
-                  >
-                    <span className="flex items-center gap-1.5">
-                      <FileQuestion className="w-3.5 h-3.5" />
-                      Practice Questions (showing {results.questionHits.length} of {results.totalQuestions})
-                    </span>
-                  </div>
-                  <div className="space-y-1">
-                    {results.questionHits.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => {
-                          onNavigate({ view: 'bank', focusQuestionId: item.id, filter: 'all' });
-                          onClose();
-                        }}
-                        className="w-full text-left px-3 py-2.5 rounded border border-transparent hover:border-[var(--accent)] cursor-pointer transition-colors"
-                        style={{ backgroundColor: 'var(--bg-page)' }}
-                      >
-                        <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                          <span
-                            className="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded"
-                            style={{ backgroundColor: 'var(--badge-bg)', color: 'var(--badge-text)' }}
-                          >
-                            Q{item.id}
-                          </span>
-                          <span className="text-[11px] font-mono" style={{ color: 'var(--text-muted)' }}>
-                            Range {item.part}
-                          </span>
-                          {item.multiSelect && (
-                            <span
-                              className="text-[10px] font-semibold px-1.5 py-0.5 rounded"
-                              style={{ backgroundColor: 'var(--callout-note-bg)', color: 'var(--callout-note-title)' }}
-                            >
-                              Choose {item.selectCount}
-                            </span>
-                          )}
-                          {item.correction && (
-                            <span
-                              className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded"
-                              style={{ backgroundColor: 'var(--callout-trap-bg)', color: 'var(--callout-trap-title)' }}
-                            >
-                              <AlertTriangle className="w-3 h-3" />
-                              Corrected Key
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-xs line-clamp-2" style={{ color: 'var(--text-primary)' }}>
-                          <Highlight text={item.prompt} query={trimmed} />
-                        </p>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </>
-          )}
-        </div>
-
-        <div
-          className="px-4 py-2 border-t text-[11px] flex items-center justify-between"
-          style={{
-            backgroundColor: 'var(--bg-surface-alt)',
-            borderColor: 'var(--border-color)',
-            color: 'var(--text-muted)',
-          }}
-        >
-          <span>Press Esc to close</span>
-          <span className="font-mono">Ctrl+K or /</span>
-        </div>
+            {(tab === 'all' || tab === 'services') && results.serviceHits.length > 0 && (
+              <ResultGroup icon={<Layers className="w-3.5 h-3.5" />} title={`Services cheat sheet · ${results.serviceHits.length}`}>
+                {results.serviceHits.slice(0, limit(4)).map((s) => (
+                  <ResultButton key={s.id} label={`Open ${s.cleanName} in the services cheat sheet`} onClick={() => go({ view: 'cheatsheet', tab: 'services', serviceQuery: trimmed })}>
+                    <div className="flex items-center gap-2 mb-0.5 flex-wrap">
+                      <span className="text-sm font-semibold" style={{ color: 'var(--ink-strong)' }}>
+                        <Highlight text={s.cleanName} query={trimmed} />
+                      </span>
+                      <span className="text-xs" style={{ color: 'var(--text-muted)' }}>{s.catTitle}</span>
+                    </div>
+                    <p className="text-[0.82rem] line-clamp-1" style={{ color: 'var(--text-secondary)' }}>
+                      <Highlight text={s.cleanPurpose} query={trimmed} />
+                    </p>
+                  </ResultButton>
+                ))}
+                {tab === 'all' && results.serviceHits.length > 4 && (
+                  <button type="button" className="ui-btn ui-btn-ghost ui-btn-sm ml-1" onClick={() => setTab('services')}>
+                    Show all {results.serviceHits.length} services
+                  </button>
+                )}
+              </ResultGroup>
+            )}
+          </>
+        )}
       </div>
-    </div>
+      <SearchFooter />
+    </Dialog>
   );
 }

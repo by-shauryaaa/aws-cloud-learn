@@ -1,19 +1,31 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-tone="paper" data-font="serif" data-subject="hub">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Endsem Prep Portal — AWS CLF-C02 &amp; DBMS (IT301L)</title>
+    <title>Endsem Prep — AWS CLF-C02 &amp; DBMS (IT301L)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap"
       rel="stylesheet"
     />
     <script>
+      // Apply saved reader settings before first paint (avoids a flash of the wrong tone)
       try {
-        var t = JSON.parse(localStorage.getItem('clf-c02-theme') || '"light"');
-        if (t === 'dark') document.documentElement.classList.add('dark');
+        var d = document.documentElement;
+        var s = JSON.parse(localStorage.getItem('reader-settings') || 'null');
+        if (!s) {
+          var legacy = JSON.parse(localStorage.getItem('clf-c02-theme') || '"light"');
+          s = { tone: legacy === 'dark' ? 'dark' : 'paper', font: 'serif', size: 3 };
+        }
+        var scales = [0.86, 0.93, 1, 1.08, 1.16, 1.26, 1.38];
+        d.setAttribute('data-tone', s.tone || 'paper');
+        d.setAttribute('data-font', s.font || 'serif');
+        d.style.setProperty('--reading-scale', String(scales[(s.size == null ? 3 : s.size) - 1] || 1));
+        if (s.tone === 'dark' || s.tone === 'black') d.classList.add('dark');
+        var h = location.hash.replace('#', '');
+        d.setAttribute('data-subject', h.indexOf('dbms') === 0 ? 'dbms' : !h || h === 'hub' ? 'hub' : 'aws');
       } catch (e) {}
     </script>
   </head>

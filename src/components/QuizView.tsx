@@ -382,7 +382,7 @@ export function QuizView({
       <div className="w-full max-w-[820px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <div className="mb-6">
           <h1
-            className="text-2xl font-bold tracking-tight flex items-center gap-2.5"
+            className="font-display text-[2rem] sm:text-[2.4rem] leading-tight font-medium tracking-tight flex items-center gap-2.5"
             style={{ color: 'var(--ink-strong)' }}
           >
             <ClipboardCheck className="w-6 h-6" style={{ color: 'var(--accent)' }} />
@@ -405,7 +405,7 @@ export function QuizView({
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
               <div className="flex items-center gap-2">
                 <span
-                  className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded"
+                  className="font-mono text-xs font-bold px-1.5 py-0.5 rounded"
                   style={{ backgroundColor: 'var(--badge-bg)', color: 'var(--text-secondary)' }}
                 >
                   1
@@ -435,7 +435,7 @@ export function QuizView({
                 <button
                   type="button"
                   onClick={selectAllDomains}
-                  className="px-2.5 py-1 rounded-md border text-[11px] font-semibold cursor-pointer transition-colors hover:border-[var(--accent)]"
+                  className="px-2.5 py-1 rounded-md border text-xs font-semibold cursor-pointer transition-colors hover:border-[var(--accent)]"
                   style={
                     allSelected
                       ? {
@@ -463,7 +463,7 @@ export function QuizView({
                     key={d.domainId}
                     type="button"
                     onClick={() => toggleDomain(d.domainId)}
-                    className="flex items-start gap-2.5 p-3 rounded-lg border text-left cursor-pointer transition-colors hover:border-[var(--accent)]"
+                    className="flex items-start gap-2.5 p-3 rounded-xl border text-left cursor-pointer transition-colors hover:border-[var(--accent)]"
                     style={{
                       backgroundColor: active ? 'var(--bg-surface-alt)' : 'var(--bg-page)',
                       borderColor: active ? 'var(--accent)' : 'var(--border-color)',
@@ -494,13 +494,13 @@ export function QuizView({
                         Domain {d.domainNumber}
                       </div>
                       <div
-                        className="text-[11px] truncate"
+                        className="text-xs truncate"
                         style={{ color: 'var(--text-secondary)' }}
                       >
                         {shortDomainNames[d.domainNumber]}
                       </div>
                       <div
-                        className="text-[11px] font-mono mt-1"
+                        className="text-xs font-mono mt-1"
                         style={{ color: 'var(--text-muted)' }}
                       >
                         {d.questionIds.length} Qs · {d.weight}
@@ -516,7 +516,7 @@ export function QuizView({
           <div className="p-5 sm:p-6 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
             <div className="flex items-center gap-2 mb-3.5">
               <span
-                className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded"
+                className="font-mono text-xs font-bold px-1.5 py-0.5 rounded"
                 style={{ backgroundColor: 'var(--badge-bg)', color: 'var(--text-secondary)' }}
               >
                 2
@@ -550,7 +550,7 @@ export function QuizView({
                     key={m.id}
                     type="button"
                     onClick={() => setMode(m.id)}
-                    className="flex items-start gap-3 p-3.5 rounded-lg border text-left cursor-pointer transition-colors hover:border-[var(--accent)]"
+                    className="flex items-start gap-3 p-3.5 rounded-xl border text-left cursor-pointer transition-colors hover:border-[var(--accent)]"
                     style={{
                       backgroundColor: active ? 'var(--bg-surface-alt)' : 'var(--bg-page)',
                       borderColor: active ? 'var(--accent)' : 'var(--border-color)',
@@ -575,7 +575,7 @@ export function QuizView({
                           {m.title}
                         </span>
                         <span
-                          className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded"
+                          className="text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded"
                           style={{
                             backgroundColor: active ? 'var(--accent-soft)' : 'var(--badge-bg)',
                             color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
@@ -601,7 +601,7 @@ export function QuizView({
           <div className="p-5 sm:p-6 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
             <div className="flex items-center gap-2 mb-3.5">
               <span
-                className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded"
+                className="font-mono text-xs font-bold px-1.5 py-0.5 rounded"
                 style={{ backgroundColor: 'var(--badge-bg)', color: 'var(--text-secondary)' }}
               >
                 3
@@ -615,7 +615,7 @@ export function QuizView({
             </div>
 
             <div
-              className="rounded-lg border overflow-hidden"
+              className="rounded-xl border overflow-hidden"
               style={{
                 backgroundColor: 'var(--bg-page)',
                 borderColor: 'var(--border-color)',
@@ -650,7 +650,7 @@ export function QuizView({
                   />
                   By Time
                   <span
-                    className="hidden sm:inline font-mono text-[10px] font-normal"
+                    className="hidden sm:inline font-mono text-[11px] font-normal"
                     style={{ color: 'var(--text-muted)' }}
                   >
                     (AWS Pace)
@@ -683,7 +683,7 @@ export function QuizView({
                   />
                   By Questions
                   <span
-                    className="hidden sm:inline font-mono text-[10px] font-normal"
+                    className="hidden sm:inline font-mono text-[11px] font-normal"
                     style={{ color: 'var(--text-muted)' }}
                   >
                     (Untimed)
@@ -704,7 +704,7 @@ export function QuizView({
                             key={mins}
                             type="button"
                             onClick={() => setTimeMinutes(mins)}
-                            className="py-2.5 px-2 rounded-lg border text-center cursor-pointer transition-colors hover:border-[var(--accent)]"
+                            className="py-2.5 px-2 rounded-xl border text-center cursor-pointer transition-colors hover:border-[var(--accent)]"
                             style={
                               active
                                 ? {
@@ -721,7 +721,7 @@ export function QuizView({
                           >
                             <div className="text-sm font-bold leading-tight">{mins} min</div>
                             <div
-                              className="text-[11px] font-mono mt-0.5"
+                              className="text-xs font-mono mt-0.5"
                               style={{
                                 color: active ? 'rgba(17, 17, 19, 0.78)' : 'var(--text-muted)',
                               }}
@@ -733,7 +733,7 @@ export function QuizView({
                       })}
                     </div>
                     <p
-                      className="text-[11px] mt-3 flex items-center gap-1.5"
+                      className="text-xs mt-3 flex items-center gap-1.5"
                       style={{ color: 'var(--text-muted)' }}
                     >
                       <Clock className="w-3 h-3 shrink-0" />
@@ -751,7 +751,7 @@ export function QuizView({
                             key={preset.value}
                             type="button"
                             onClick={() => setLimit(preset.value)}
-                            className="py-2.5 px-2 rounded-lg border text-center cursor-pointer transition-colors hover:border-[var(--accent)]"
+                            className="py-2.5 px-2 rounded-xl border text-center cursor-pointer transition-colors hover:border-[var(--accent)]"
                             style={
                               active
                                 ? {
@@ -768,7 +768,7 @@ export function QuizView({
                           >
                             <div className="text-sm font-bold leading-tight">{preset.label}</div>
                             <div
-                              className="text-[11px] font-mono mt-0.5"
+                              className="text-xs font-mono mt-0.5"
                               style={{
                                 color: active ? 'rgba(17, 17, 19, 0.78)' : 'var(--text-muted)',
                               }}
@@ -779,7 +779,7 @@ export function QuizView({
                         );
                       })}
                     </div>
-                    <p className="text-[11px] mt-3" style={{ color: 'var(--text-muted)' }}>
+                    <p className="text-xs mt-3" style={{ color: 'var(--text-muted)' }}>
                       Untimed session — no countdown timer, work through questions at your own
                       pace.
                     </p>
@@ -828,7 +828,7 @@ export function QuizView({
 
         {/* Subtle one-line footer hint */}
         <p
-          className="mt-3 text-[11px] flex items-center gap-1.5 px-1"
+          className="mt-3 text-xs flex items-center gap-1.5 px-1"
           style={{ color: 'var(--text-muted)' }}
         >
           <Info className="w-3.5 h-3.5 shrink-0" />
@@ -884,7 +884,7 @@ export function QuizView({
                   </>
                 )}
               </span>
-              <h1 className="text-2xl font-bold mt-2">
+              <h1 className="font-display text-[2rem] sm:text-[2.4rem] leading-tight font-medium mt-2">
                 {session.rangeLabel} — Session Complete
               </h1>
               <p className="text-xs mt-1 font-mono" style={{ color: 'var(--text-secondary)' }}>
@@ -898,7 +898,7 @@ export function QuizView({
                 className="rounded border px-4 py-2.5"
                 style={{ backgroundColor: 'var(--bg-page)', borderColor: 'var(--border-color)' }}
               >
-                <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
                   Correct
                 </div>
                 <div className="text-xl font-bold font-mono">
@@ -909,7 +909,7 @@ export function QuizView({
                 className="rounded border px-4 py-2.5"
                 style={{ backgroundColor: 'var(--bg-page)', borderColor: 'var(--border-color)' }}
               >
-                <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
                   Est. Scaled
                 </div>
                 <div
@@ -1013,7 +1013,7 @@ export function QuizView({
                     </span>
                     {q.correction && (
                       <span
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded"
+                        className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded"
                         style={{
                           backgroundColor: 'var(--callout-trap-bg)',
                           color: 'var(--callout-trap-title)',
@@ -1064,12 +1064,12 @@ export function QuizView({
                         <span className="font-mono font-bold shrink-0">{opt.label}.</span>
                         <span className="flex-1">{opt.text}</span>
                         {right && (
-                          <span className="text-[10px] font-bold uppercase shrink-0" style={{ color: 'var(--aws-green)' }}>
+                          <span className="text-[11px] font-bold uppercase shrink-0" style={{ color: 'var(--aws-green)' }}>
                             Correct
                           </span>
                         )}
                         {picked && !right && (
-                          <span className="text-[10px] font-bold uppercase shrink-0" style={{ color: 'var(--aws-red)' }}>
+                          <span className="text-[11px] font-bold uppercase shrink-0" style={{ color: 'var(--aws-red)' }}>
                             Your Pick
                           </span>
                         )}
@@ -1145,7 +1145,7 @@ export function QuizView({
           </button>
           <span className="text-sm font-bold">{session.rangeLabel}</span>
           <span
-            className="text-[11px] font-mono px-2 py-0.5 rounded uppercase"
+            className="text-xs font-mono px-2 py-0.5 rounded uppercase"
             style={{ backgroundColor: 'var(--badge-bg)', color: 'var(--badge-text)' }}
           >
             {session.mode === 'study' ? 'Study Mode' : 'Exam Mode'}
@@ -1352,7 +1352,7 @@ export function QuizView({
                 }}
               >
                 <div
-                  className="text-[11px] font-bold uppercase tracking-wider mb-1"
+                  className="text-xs font-bold uppercase tracking-wider mb-1"
                   style={{ color: 'var(--callout-note-title)' }}
                 >
                   Explanation
@@ -1394,15 +1394,11 @@ export function QuizView({
 
           <div className="flex items-center gap-2">
             {session.mode === 'study' && !isCurrentChecked && (
-              <button
-                type="button"
-                disabled={currentSelection.length !== currentQ.selectCount}
-                onClick={checkCurrentAnswer}
-                className="px-5 py-2 rounded text-xs font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
-              >
-                Check Answer
-              </button>
+              <span className="text-xs" style={{ color: 'var(--text-muted)' }} aria-live="polite">
+                {currentQ.selectCount > 1
+                  ? `Pick ${currentQ.selectCount} answers (${currentSelection.length}/${currentQ.selectCount}) — graded instantly`
+                  : 'Pick an answer — graded instantly'}
+              </span>
             )}
 
             {(session.mode === 'exam' || isCurrentChecked) &&
@@ -1439,10 +1435,10 @@ export function QuizView({
         }}
       >
         <div className="flex items-center justify-between mb-2.5">
-          <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+          <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
             Question Navigator
           </span>
-          <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+          <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
             Click to jump
           </span>
         </div>
@@ -1482,7 +1478,7 @@ export function QuizView({
                 key={q.id}
                 type="button"
                 onClick={() => setSession((prev) => ({ ...prev, currentIndex: idx }))}
-                className="relative w-8 h-7 rounded text-[11px] font-mono font-semibold border cursor-pointer flex items-center justify-center"
+                className="relative w-8 h-7 rounded text-xs font-mono font-semibold border cursor-pointer flex items-center justify-center"
                 style={{
                   backgroundColor: bg,
                   color,

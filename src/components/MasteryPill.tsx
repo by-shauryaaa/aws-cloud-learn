@@ -21,7 +21,7 @@ const OPTIONS: Array<{
 export function MasteryPill({ status, onChange, compact = false }: MasteryPillProps) {
   return (
     <div
-      className="inline-flex items-center rounded-md border p-0.5 shrink-0"
+      className="inline-flex items-center rounded-full border p-0.5 shrink-0"
       style={{
         backgroundColor: 'var(--bg-page)',
         borderColor: 'var(--border-color)',
@@ -51,7 +51,7 @@ export function MasteryPill({ status, onChange, compact = false }: MasteryPillPr
             key={opt.value}
             type="button"
             onClick={() => onChange(opt.value)}
-            className={`inline-flex items-center gap-1 rounded-[4px] border text-[11px] font-semibold cursor-pointer transition-colors ${
+            className={`inline-flex items-center gap-1 rounded-[4px] border text-xs font-semibold cursor-pointer transition-colors ${
               compact ? 'px-1.5 py-0.5' : 'px-2 py-1'
             }`}
             style={
@@ -84,7 +84,7 @@ export function MasteryBadge({ status }: { status: MasteryStatus }) {
   if (status === 'got_it') {
     return (
       <span
-        className="inline-flex items-center gap-1 text-[10px] font-semibold font-mono px-1.5 py-0.5 rounded border"
+        className="inline-flex items-center gap-1 text-[11px] font-semibold font-mono px-1.5 py-0.5 rounded border"
         style={{
           backgroundColor: 'var(--success-bg)',
           borderColor: 'var(--success-border)',
@@ -99,7 +99,7 @@ export function MasteryBadge({ status }: { status: MasteryStatus }) {
   if (status === 'shaky') {
     return (
       <span
-        className="inline-flex items-center gap-1 text-[10px] font-semibold font-mono px-1.5 py-0.5 rounded border"
+        className="inline-flex items-center gap-1 text-[11px] font-semibold font-mono px-1.5 py-0.5 rounded border"
         style={{
           backgroundColor: 'var(--callout-trap-bg)',
           borderColor: 'var(--callout-trap-border)',

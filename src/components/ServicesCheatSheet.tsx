@@ -114,7 +114,7 @@ export function ServicesCheatSheet({
 
       {/* Controls bar */}
       <div
-        className="rounded-lg border p-4 space-y-3"
+        className="rounded-xl border p-4 space-y-3"
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-color)',
@@ -233,7 +233,7 @@ export function ServicesCheatSheet({
       {/* Category tables */}
       {filteredCategories.length === 0 ? (
         <div
-          className="rounded-lg border p-12 text-center text-sm"
+          className="rounded-xl border p-12 text-center text-sm"
           style={{
             backgroundColor: 'var(--bg-surface)',
             borderColor: 'var(--border-color)',
@@ -252,7 +252,7 @@ export function ServicesCheatSheet({
                   style={{ color: 'var(--ink-strong)' }}
                 >
                   <span
-                    className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded"
+                    className="font-mono text-xs font-bold px-1.5 py-0.5 rounded"
                     style={{
                       backgroundColor: 'var(--accent-soft)',
                       color: 'var(--accent-text)',
@@ -262,13 +262,13 @@ export function ServicesCheatSheet({
                   </span>
                   {cat.title}
                 </h2>
-                <span className="text-[11px] font-mono" style={{ color: 'var(--text-muted)' }}>
+                <span className="text-xs font-mono" style={{ color: 'var(--text-muted)' }}>
                   {cat.services.length} services
                 </span>
               </div>
 
               <div
-                className="rounded-lg border overflow-x-auto"
+                className="rounded-xl border overflow-x-auto"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-color)',
@@ -282,13 +282,13 @@ export function ServicesCheatSheet({
                     }}
                   >
                     <tr>
-                      <th className="text-left px-3.5 py-2.5 text-[11px] uppercase tracking-wider font-semibold w-[24%]">
+                      <th className="text-left px-3.5 py-2.5 text-xs uppercase tracking-wider font-semibold w-[24%]">
                         Service
                       </th>
-                      <th className="text-left px-3.5 py-2.5 text-[11px] uppercase tracking-wider font-semibold w-[40%]">
+                      <th className="text-left px-3.5 py-2.5 text-xs uppercase tracking-wider font-semibold w-[40%]">
                         One-Line Purpose
                       </th>
-                      <th className="text-left px-3.5 py-2.5 text-[11px] uppercase tracking-wider font-semibold">
+                      <th className="text-left px-3.5 py-2.5 text-xs uppercase tracking-wider font-semibold">
                         Exam Clue Words
                       </th>
                     </tr>

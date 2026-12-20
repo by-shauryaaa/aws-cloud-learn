@@ -70,7 +70,7 @@ export function DbmsPyqView({ pyq, progress, focusId, onSetStatus }: DbmsPyqView
             )}
             {group.hasOrChoice && (
               <span
-                className="font-mono text-[10px] font-bold uppercase px-2 py-0.5 rounded border"
+                className="font-mono text-[11px] font-bold uppercase px-2 py-0.5 rounded border"
                 style={{
                   backgroundColor: 'var(--badge-bg)',
                   borderColor: 'var(--border-color)',
@@ -125,7 +125,7 @@ export function DbmsPyqView({ pyq, progress, focusId, onSetStatus }: DbmsPyqView
                       </span>
                       {item.marks && (
                         <span
-                          className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded border"
+                          className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded border"
                           style={{
                             backgroundColor: 'var(--accent-soft)',
                             borderColor: 'var(--accent)',
@@ -137,7 +137,7 @@ export function DbmsPyqView({ pyq, progress, focusId, onSetStatus }: DbmsPyqView
                       )}
                       {item.co && (
                         <span
-                          className="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded border"
+                          className="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded border"
                           style={{
                             backgroundColor: 'var(--badge-bg)',
                             borderColor: 'var(--border-color)',
@@ -149,7 +149,7 @@ export function DbmsPyqView({ pyq, progress, focusId, onSetStatus }: DbmsPyqView
                       )}
                       {item.bl && (
                         <span
-                          className="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded border"
+                          className="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded border"
                           style={{
                             backgroundColor: 'var(--badge-bg)',
                             borderColor: 'var(--border-color)',
@@ -190,7 +190,7 @@ export function DbmsPyqView({ pyq, progress, focusId, onSetStatus }: DbmsPyqView
         }}
       >
         <div
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border font-mono text-[11px] font-bold uppercase tracking-wider mb-3"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border font-mono text-xs font-bold uppercase tracking-wider mb-3"
           style={{
             backgroundColor: 'var(--accent-soft)',
             borderColor: 'var(--accent)',
@@ -202,7 +202,7 @@ export function DbmsPyqView({ pyq, progress, focusId, onSetStatus }: DbmsPyqView
         </div>
 
         <h1
-          className="text-lg sm:text-xl font-bold tracking-tight"
+          className="font-display text-lg sm:text-xl font-medium tracking-tight"
           style={{ color: 'var(--ink-strong)' }}
         >
           {pyq.subtitle}
@@ -219,7 +219,7 @@ export function DbmsPyqView({ pyq, progress, focusId, onSetStatus }: DbmsPyqView
           style={{ borderColor: 'var(--border-subtle)' }}
         >
           <div>
-            <div className="text-[10px] uppercase" style={{ color: 'var(--text-muted)' }}>
+            <div className="text-[11px] uppercase" style={{ color: 'var(--text-muted)' }}>
               Programme
             </div>
             <div className="font-semibold mt-0.5" style={{ color: 'var(--ink-strong)' }}>
@@ -227,7 +227,7 @@ export function DbmsPyqView({ pyq, progress, focusId, onSetStatus }: DbmsPyqView
             </div>
           </div>
           <div>
-            <div className="text-[10px] uppercase" style={{ color: 'var(--text-muted)' }}>
+            <div className="text-[11px] uppercase" style={{ color: 'var(--text-muted)' }}>
               Semester
             </div>
             <div className="font-semibold mt-0.5" style={{ color: 'var(--ink-strong)' }}>
@@ -235,7 +235,7 @@ export function DbmsPyqView({ pyq, progress, focusId, onSetStatus }: DbmsPyqView
             </div>
           </div>
           <div>
-            <div className="text-[10px] uppercase" style={{ color: 'var(--text-muted)' }}>
+            <div className="text-[11px] uppercase" style={{ color: 'var(--text-muted)' }}>
               Max. Marks
             </div>
             <div className="font-semibold mt-0.5" style={{ color: 'var(--ink-strong)' }}>
@@ -243,7 +243,7 @@ export function DbmsPyqView({ pyq, progress, focusId, onSetStatus }: DbmsPyqView
             </div>
           </div>
           <div>
-            <div className="text-[10px] uppercase" style={{ color: 'var(--text-muted)' }}>
+            <div className="text-[11px] uppercase" style={{ color: 'var(--text-muted)' }}>
               Max. Time
             </div>
             <div className="font-semibold mt-0.5" style={{ color: 'var(--ink-strong)' }}>
@@ -251,7 +251,7 @@ export function DbmsPyqView({ pyq, progress, focusId, onSetStatus }: DbmsPyqView
             </div>
           </div>
           <div className="col-span-2 sm:col-span-1">
-            <div className="text-[10px] uppercase" style={{ color: 'var(--text-muted)' }}>
+            <div className="text-[11px] uppercase" style={{ color: 'var(--text-muted)' }}>
               Paper ID
             </div>
             <div className="font-semibold mt-0.5" style={{ color: 'var(--ink-strong)' }}>
@@ -266,7 +266,7 @@ export function DbmsPyqView({ pyq, progress, focusId, onSetStatus }: DbmsPyqView
           style={{ borderColor: 'var(--border-subtle)' }}
         >
           <div
-            className="text-[11px] font-bold uppercase tracking-wider mb-1.5"
+            className="text-xs font-bold uppercase tracking-wider mb-1.5"
             style={{ color: 'var(--text-muted)' }}
           >
             Instructions
@@ -320,7 +320,7 @@ export function DbmsPyqView({ pyq, progress, focusId, onSetStatus }: DbmsPyqView
       {/* Section 1 */}
       <div className="space-y-4">
         <div
-          className="px-4 py-2.5 rounded-lg border font-bold text-sm sm:text-base"
+          className="px-4 py-2.5 rounded-xl border font-bold text-sm sm:text-base"
           style={{
             backgroundColor: 'var(--bg-table-head)',
             borderColor: 'var(--bg-table-head)',
@@ -335,7 +335,7 @@ export function DbmsPyqView({ pyq, progress, focusId, onSetStatus }: DbmsPyqView
       {/* Section 2 (HOT) */}
       <div className="mt-8 space-y-4">
         <div
-          className="px-4 py-2.5 rounded-lg border font-bold text-sm sm:text-base"
+          className="px-4 py-2.5 rounded-xl border font-bold text-sm sm:text-base"
           style={{
             backgroundColor: 'var(--bg-table-head)',
             borderColor: 'var(--bg-table-head)',

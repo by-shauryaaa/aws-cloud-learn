@@ -71,7 +71,7 @@ export function DbmsShakyView({
       >
         <div className="flex items-center gap-2 mb-2">
           <span
-            className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border"
+            className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded border"
             style={{
               backgroundColor: 'var(--callout-trap-bg)',
               borderColor: 'var(--callout-trap-border)',
@@ -82,7 +82,7 @@ export function DbmsShakyView({
             Last-Minute Revision Queue
           </span>
         </div>
-        <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'var(--ink-strong)' }}>
+        <h1 className="font-display text-[2rem] sm:text-[2.4rem] leading-tight font-medium tracking-tight" style={{ color: 'var(--ink-strong)' }}>
           Shaky Items ({total})
         </h1>
         <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
@@ -118,14 +118,14 @@ export function DbmsShakyView({
                 {shakyTopics.map(({ unit, topic }) => (
                   <div
                     key={topic.id}
-                    className="rounded-lg border p-4 flex flex-wrap items-center justify-between gap-3"
+                    className="rounded-xl border p-4 flex flex-wrap items-center justify-between gap-3"
                     style={{
                       backgroundColor: 'var(--bg-surface)',
                       borderColor: 'var(--callout-trap-border)',
                     }}
                   >
                     <div className="min-w-0 flex-1">
-                      <span className="font-mono text-[11px] font-bold" style={{ color: 'var(--accent-text)' }}>
+                      <span className="font-mono text-xs font-bold" style={{ color: 'var(--accent-text)' }}>
                         Unit {unit.number} · Topic {topic.code}
                       </span>
                       <div className="font-semibold text-sm mt-0.5" style={{ color: 'var(--ink-strong)' }}>
@@ -164,7 +164,7 @@ export function DbmsShakyView({
                   return (
                     <article
                       key={q.id}
-                      className="rounded-lg border overflow-hidden"
+                      className="rounded-xl border overflow-hidden"
                       style={{
                         backgroundColor: 'var(--bg-surface)',
                         borderColor: 'var(--callout-trap-border)',
@@ -174,13 +174,13 @@ export function DbmsShakyView({
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                           <div className="flex items-center gap-2">
                             <span
-                              className="font-mono text-[11px] font-bold px-2 py-0.5 rounded"
+                              className="font-mono text-xs font-bold px-2 py-0.5 rounded"
                               style={{ backgroundColor: 'var(--bg-table-head)', color: 'var(--text-table-head)' }}
                             >
                               U{unit.number} · {q.section === 'A' ? 'SA' : 'LA'} {q.numberLabel}
                             </span>
                             {q.topicTag && (
-                              <span className="font-mono text-[10px] font-semibold" style={{ color: 'var(--accent-text)' }}>
+                              <span className="font-mono text-[11px] font-semibold" style={{ color: 'var(--accent-text)' }}>
                                 {q.topicTag}
                               </span>
                             )}
@@ -242,14 +242,14 @@ export function DbmsShakyView({
                 {shakyPyq.map(({ group, item }) => (
                   <div
                     key={item.id}
-                    className="rounded-lg border p-4 flex flex-wrap items-center justify-between gap-3"
+                    className="rounded-xl border p-4 flex flex-wrap items-center justify-between gap-3"
                     style={{
                       backgroundColor: 'var(--bg-surface)',
                       borderColor: 'var(--callout-trap-border)',
                     }}
                   >
                     <div className="min-w-0 flex-1">
-                      <span className="font-mono text-[11px] font-bold" style={{ color: 'var(--accent-text)' }}>
+                      <span className="font-mono text-xs font-bold" style={{ color: 'var(--accent-text)' }}>
                         {group.label.replace('.', '')}({item.part.replace(')', '')}) · {item.marks}
                       </span>
                       <p className="text-xs line-clamp-2 mt-0.5" style={{ color: 'var(--text-primary)' }}>

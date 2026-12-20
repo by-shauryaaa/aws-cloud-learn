@@ -9,7 +9,7 @@ interface DiagramWrapperProps {
 function DiagramCard({ title, caption, children }: DiagramWrapperProps) {
   return (
     <figure
-      className="my-5 rounded-lg border overflow-hidden not-prose"
+      className="my-5 rounded-xl border overflow-hidden not-prose"
       style={{
         backgroundColor: 'var(--bg-surface)',
         borderColor: 'var(--border-color)',
@@ -23,13 +23,13 @@ function DiagramCard({ title, caption, children }: DiagramWrapperProps) {
         }}
       >
         <span
-          className="text-[11px] font-bold uppercase tracking-wider font-mono"
+          className="text-xs font-bold uppercase tracking-wider font-mono"
           style={{ color: 'var(--text-secondary)' }}
         >
           {title}
         </span>
         <span
-          className="text-[10px] font-mono px-1.5 py-0.5 rounded border"
+          className="text-[11px] font-mono px-1.5 py-0.5 rounded border"
           style={{
             backgroundColor: 'var(--bg-surface)',
             borderColor: 'var(--border-subtle)',
@@ -42,7 +42,7 @@ function DiagramCard({ title, caption, children }: DiagramWrapperProps) {
       <div className="p-3 sm:p-5 overflow-x-auto flex justify-center">{children}</div>
       {caption && (
         <figcaption
-          className="px-4 py-2 border-t text-[11px] text-center"
+          className="px-4 py-2 border-t text-xs text-center"
           style={{
             borderColor: 'var(--border-subtle)',
             color: 'var(--text-muted)',

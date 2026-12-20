@@ -103,20 +103,20 @@ export function SqlCodeBlock({ code, label = 'SQL / PL/SQL' }: SqlCodeBlockProps
 
   return (
     <div
-      className="my-4 rounded-lg border overflow-hidden not-prose"
+      className="my-4 rounded-xl border overflow-hidden not-prose"
       style={{ borderColor: '#2E3039', backgroundColor: 'var(--bg-code)' }}
     >
       <div
         className="flex items-center justify-between px-3.5 py-1.5 border-b"
         style={{ backgroundColor: '#131317', borderColor: '#2A2C34' }}
       >
-        <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-zinc-400">
+        <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-zinc-400">
           {label}
         </span>
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded border border-zinc-700 text-zinc-300 hover:border-[var(--accent)] hover:text-white cursor-pointer transition-colors"
+          className="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded border border-zinc-700 text-zinc-300 hover:border-[var(--accent)] hover:text-white cursor-pointer transition-colors"
         >
           {copied ? (
             <>

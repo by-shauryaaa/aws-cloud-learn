@@ -1,9 +1,9 @@
 import { useEffect, useId, useState } from 'react';
 import mermaid from 'mermaid';
+import { useReader } from '../lib/reader';
 
 interface MermaidDiagramProps {
   chart: string;
-  darkMode: boolean;
 }
 
 function normalizeChart(raw: string): string {
@@ -21,8 +21,32 @@ function normalizeChart(raw: string): string {
     });
 }
 
-export function MermaidDiagram({ chart, darkMode }: MermaidDiagramProps) {
+/** Resolve the current tone's CSS variables to concrete colours for Mermaid. */
+function themeFromCss() {
+  const cs = getComputedStyle(document.documentElement);
+  const v = (name: string, fallback: string) => cs.getPropertyValue(name).trim() || fallback;
+  const surface = v('--bg-surface', '#FFFFFF');
+  const ink = v('--ink-strong', '#18181B');
+  return {
+    background: surface,
+    primaryColor: v('--bg-surface-alt', '#F4F4F6'),
+    primaryTextColor: ink,
+    primaryBorderColor: v('--text-muted', '#3F3F46'),
+    lineColor: v('--dot-orange', '#D97706'),
+    secondaryColor: v('--tint-orange', '#FFF7E8'),
+    tertiaryColor: v('--bg-table-stripe', '#F7F7F9'),
+    clusterBkg: v('--bg-surface-alt', '#F5F5F7'),
+    clusterBorder: v('--border-color', '#A1A1AA'),
+    edgeLabelBackground: surface,
+    textColor: ink,
+    nodeTextColor: ink,
+  };
+}
+
+export function MermaidDiagram({ chart }: MermaidDiagramProps) {
   const reactId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const { settings } = useReader();
+  const tone = settings.tone;
   const [svg, setSvg] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
   const [showSource, setShowSource] = useState(false);
@@ -37,42 +61,14 @@ export function MermaidDiagram({ chart, darkMode }: MermaidDiagramProps) {
           securityLevel: 'loose',
           theme: 'base',
           fontFamily: "'Inter', system-ui, sans-serif",
-          themeVariables: darkMode
-            ? {
-                background: '#151518',
-                primaryColor: '#26262E',
-                primaryTextColor: '#FAFAFA',
-                primaryBorderColor: '#6B6B7A',
-                lineColor: '#FF9900',
-                secondaryColor: '#291E0D',
-                tertiaryColor: '#1C1C21',
-                clusterBkg: '#1B1B20',
-                clusterBorder: '#4F4F5C',
-                edgeLabelBackground: '#151518',
-                textColor: '#FAFAFA',
-                nodeTextColor: '#FAFAFA',
-              }
-            : {
-                background: '#FFFFFF',
-                primaryColor: '#F4F4F6',
-                primaryTextColor: '#18181B',
-                primaryBorderColor: '#3F3F46',
-                lineColor: '#D97706',
-                secondaryColor: '#FFF7E8',
-                tertiaryColor: '#F7F7F9',
-                clusterBkg: '#F5F5F7',
-                clusterBorder: '#A1A1AA',
-                edgeLabelBackground: '#FFFFFF',
-                textColor: '#18181B',
-                nodeTextColor: '#18181B',
-              },
+          themeVariables: themeFromCss(),
           flowchart: {
             curve: 'basis',
             padding: 14,
           },
         });
 
-        const uniqueId = `mermaid-${reactId}-${darkMode ? 'dark' : 'light'}`;
+        const uniqueId = `mermaid-${reactId}-${tone}`;
         const normalized = normalizeChart(chart);
         const { svg: renderedSvg } = await mermaid.render(uniqueId, normalized);
         if (!cancelled) {
@@ -90,11 +86,11 @@ export function MermaidDiagram({ chart, darkMode }: MermaidDiagramProps) {
     return () => {
       cancelled = true;
     };
-  }, [chart, darkMode, reactId]);
+  }, [chart, tone, reactId]);
 
   return (
     <div
-      className="my-5 rounded-lg border overflow-hidden"
+      className="my-5 rounded-xl border overflow-hidden"
       style={{
         backgroundColor: 'var(--bg-surface)',
         borderColor: 'var(--border-color)',
@@ -111,7 +107,7 @@ export function MermaidDiagram({ chart, darkMode }: MermaidDiagramProps) {
         <span className="inline-flex items-center gap-2 uppercase tracking-wider font-semibold">
           <span
             className="inline-block w-2 h-2 rounded-full"
-            style={{ backgroundColor: 'var(--accent)' }}
+            style={{ backgroundColor: 'var(--dot-orange)' }}
           />
           Architecture Diagram
         </span>
@@ -120,6 +116,7 @@ export function MermaidDiagram({ chart, darkMode }: MermaidDiagramProps) {
           onClick={() => setShowSource((v) => !v)}
           className="hover:underline cursor-pointer"
           style={{ color: 'var(--text-secondary)' }}
+          aria-pressed={showSource}
         >
           {showSource ? 'View diagram' : 'View source'}
         </button>
@@ -134,7 +131,7 @@ export function MermaidDiagram({ chart, darkMode }: MermaidDiagramProps) {
           )}
           <pre
             className="p-3 rounded-md text-xs overflow-x-auto font-mono"
-            style={{ backgroundColor: 'var(--bg-code)', color: '#DCE4E1' }}
+            style={{ backgroundColor: 'var(--bg-code)', color: 'var(--code-fg)' }}
           >
             {chart.trim()}
           </pre>

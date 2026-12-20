@@ -87,7 +87,7 @@ export function DbmsMarkdownContent({ markdown, className = '' }: DbmsMarkdownCo
     () => ({
       table: ({ children }) => (
         <div
-          className="my-4 rounded-lg border overflow-x-auto"
+          className="my-4 rounded-xl border overflow-x-auto"
           style={{ borderColor: 'var(--border-color)' }}
         >
           <table className="w-full min-w-[440px] border-collapse text-[0.88em] text-left">
@@ -150,7 +150,7 @@ export function DbmsMarkdownContent({ markdown, className = '' }: DbmsMarkdownCo
               : 'Reference';
           return (
             <div
-              className="my-4 rounded-lg border overflow-hidden not-prose"
+              className="my-4 rounded-xl border overflow-hidden not-prose"
               style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface-alt)' }}
             >
               <div
@@ -158,7 +158,7 @@ export function DbmsMarkdownContent({ markdown, className = '' }: DbmsMarkdownCo
                 style={{ borderColor: 'var(--border-subtle)' }}
               >
                 <span
-                  className="text-[10px] font-mono font-semibold uppercase tracking-wider"
+                  className="text-[11px] font-mono font-semibold uppercase tracking-wider"
                   style={{ color: 'var(--text-muted)' }}
                 >
                   {label}
@@ -176,7 +176,7 @@ export function DbmsMarkdownContent({ markdown, className = '' }: DbmsMarkdownCo
         return (
           <pre
             className="my-4 p-3.5 rounded-lg overflow-x-auto text-xs font-mono leading-relaxed"
-            style={{ backgroundColor: 'var(--bg-code)', color: '#E6EDEB' }}
+            style={{ backgroundColor: 'var(--bg-code)', color: 'var(--code-fg)' }}
           >
             {children}
           </pre>
@@ -201,7 +201,7 @@ export function DbmsMarkdownContent({ markdown, className = '' }: DbmsMarkdownCo
           className="my-4 rounded-r-md border-l-4 px-4 py-3 text-[0.92em]"
           style={{
             backgroundColor: 'var(--callout-note-bg)',
-            borderLeftColor: 'var(--accent)',
+            borderLeftColor: 'var(--subject)',
           }}
         >
           {children}

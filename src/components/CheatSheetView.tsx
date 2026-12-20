@@ -101,7 +101,7 @@ export function CheatSheetView({
   return (
     <div className="w-full max-w-[960px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
       <div className="mb-5">
-        <h1 className="text-2xl font-bold tracking-tight">Exam Cheat Sheet &amp; Quick-Drill</h1>
+        <h1 className="font-display text-[2rem] sm:text-[2.4rem] leading-tight font-medium tracking-tight">Exam Cheat Sheet &amp; Quick-Drill</h1>
         <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
           High-yield comparisons, verified numbers, and raw PDF answer-key corrections.
         </p>
@@ -311,7 +311,7 @@ export function CheatSheetView({
                 }}
               >
                 <span
-                  className="text-[11px] font-mono uppercase tracking-wider mb-3 px-2 py-0.5 rounded"
+                  className="text-xs font-mono uppercase tracking-wider mb-3 px-2 py-0.5 rounded"
                   style={{
                     backgroundColor: flipped ? 'var(--callout-trap-bg)' : 'var(--badge-bg)',
                     color: flipped ? 'var(--callout-trap-title)' : 'var(--text-secondary)',

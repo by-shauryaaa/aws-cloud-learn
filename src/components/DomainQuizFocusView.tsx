@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ReaderSettingsMenu } from './ui/ReaderSettingsMenu';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -8,10 +9,8 @@ import {
   Clock,
   Lightbulb,
   Minimize2,
-  Moon,
   RotateCcw,
   Shuffle,
-  Sun,
   XCircle,
 } from 'lucide-react';
 import type { PracticeQuestion } from '../types';
@@ -26,8 +25,6 @@ interface DomainQuizFocusViewProps {
   bookmarks: number[];
   quizTimerLabel?: string;
   quizTimerOver?: boolean;
-  darkMode: boolean;
-  onToggleTheme: () => void;
   onToggleBookmark: (qId: number) => void;
   onSaveScore: (domainId: string, correct: number, total: number) => void;
   onExit: () => void;
@@ -136,8 +133,6 @@ export function DomainQuizFocusView({
   bookmarks,
   quizTimerLabel,
   quizTimerOver,
-  darkMode,
-  onToggleTheme,
   onToggleBookmark,
   onSaveScore,
   onExit,
@@ -336,7 +331,7 @@ export function DomainQuizFocusView({
             <Minimize2 className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
             <span>Exit Focus Mode</span>
             <kbd
-              className="hidden sm:inline font-mono text-[10px] px-1 py-0.5 rounded border"
+              className="hidden sm:inline font-mono text-[11px] px-1 py-0.5 rounded border"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-color)',
@@ -364,29 +359,7 @@ export function DomainQuizFocusView({
                 {quizTimerLabel}
               </span>
             )}
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              className="h-8 px-2.5 rounded-md border inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer transition-colors hover:border-[var(--accent)]"
-              style={{
-                backgroundColor: 'var(--bg-surface-alt)',
-                borderColor: 'var(--border-color)',
-                color: 'var(--text-primary)',
-              }}
-              aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-            >
-              {darkMode ? (
-                <>
-                  <Sun className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
-                  <span className="hidden sm:inline">Light</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="w-3.5 h-3.5" style={{ color: 'var(--text-secondary)' }} />
-                  <span className="hidden sm:inline">Dark</span>
-                </>
-              )}
-            </button>
+            <ReaderSettingsMenu />
           </div>
         </div>
 
@@ -395,7 +368,7 @@ export function DomainQuizFocusView({
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div>
               <h1
-                className="text-lg sm:text-xl font-bold tracking-tight"
+                className="font-display text-lg sm:text-xl font-medium tracking-tight"
                 style={{ color: 'var(--ink-strong)' }}
               >
                 {quiz.title} Quiz Session
@@ -442,7 +415,7 @@ export function DomainQuizFocusView({
         {phase === 'running' && currentQ && (
           <div className="space-y-5">
             <div
-              className="rounded-lg border p-5 sm:p-7"
+              className="rounded-xl border p-5 sm:p-7"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-color)',
@@ -553,7 +526,7 @@ export function DomainQuizFocusView({
                       type="button"
                       disabled={isChecked}
                       onClick={() => selectOptionInstant(opt.originalLabel)}
-                      className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-left text-sm transition-colors ${
+                      className={`w-full flex items-start gap-3 p-3.5 rounded-xl border text-left text-sm transition-colors ${
                         isChecked ? 'cursor-default' : 'cursor-pointer hover:border-[var(--accent)]'
                       }`}
                       style={{ backgroundColor: bg, borderColor: border }}
@@ -713,7 +686,7 @@ export function DomainQuizFocusView({
             </div>
 
             <div
-              className="text-center text-[11px] font-mono"
+              className="text-center text-xs font-mono"
               style={{ color: 'var(--text-muted)' }}
             >
               Shortcuts: A–E pick &amp; check · Enter next · ←/→ navigate · Esc exit
@@ -725,7 +698,7 @@ export function DomainQuizFocusView({
         {phase === 'summary' && (
           <div className="space-y-6">
             <div
-              className="rounded-lg border p-6 sm:p-8"
+              className="rounded-xl border p-6 sm:p-8"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: summary.passed ? 'var(--success-border)' : 'var(--error-border)',
