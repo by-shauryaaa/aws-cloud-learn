@@ -1,4 +1,4 @@
-import { AlertTriangle, BookOpen, FileText, HelpCircle } from 'lucide-react';
+import { AlertTriangle, BookOpen, FileText, HelpCircle, Zap } from 'lucide-react';
 import type { DbmsData, DbmsProgressMap } from '../types/dbms';
 import { UNIT_TINTS } from '../lib/palette';
 import { allItemIds, countStatus, unitItemIds } from '../lib/dbms';
@@ -22,12 +22,18 @@ export function DbmsHomeView({ data, progress, onNavigate }: DbmsHomeViewProps) 
         title="Database Systems"
         description={`Theory notes for Units 1–5 (Lectures 1–28), split into ${data.counts.topics} topic pages, with ${data.counts.totalQuestions} solved questions and the 2025–26 PYQ paper. Mark each topic and question as “Got it” or “Shaky” to track what still needs work.`}
         actions={
-          firstUnread && (
-            <button type="button" className="ui-btn ui-btn-primary rounded-full" onClick={() => onNavigate({ view: 'topic', topicId: firstUnread.id })}>
-              <BookOpen className="w-4 h-4" />
-              {all.got === 0 ? 'Start reading' : `Continue · ${firstUnread.code}`}
+          <>
+            <button type="button" className="ui-btn rounded-full" onClick={() => onNavigate({ view: 'revise', unitNumber: 1 })}>
+              <Zap className="w-4 h-4" style={{ color: 'var(--dot-orange)' }} />
+              5-min revision
             </button>
-          )
+            {firstUnread && (
+              <button type="button" className="ui-btn ui-btn-primary rounded-full" onClick={() => onNavigate({ view: 'topic', topicId: firstUnread.id })}>
+                <BookOpen className="w-4 h-4" />
+                {all.got === 0 ? 'Start reading' : `Continue · ${firstUnread.code}`}
+              </button>
+            )}
+          </>
         }
         meta={
           <div className="max-w-md">
@@ -82,6 +88,33 @@ export function DbmsHomeView({ data, progress, onNavigate }: DbmsHomeViewProps) 
       </div>
 
       <h2 className="ui-eyebrow mt-10 mb-3">Exam &amp; revision</h2>
+      <div className="ui-card p-5 mb-4 flex flex-col sm:flex-row sm:items-center gap-4">
+        <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 tint-orange">
+          <Zap className="w-5 h-5" style={{ color: 'var(--dot-orange)' }} />
+        </span>
+        <span className="flex-1 min-w-0">
+          <span className="block font-display text-[1.25rem] font-medium" style={{ color: 'var(--ink-strong)' }}>
+            5-minute revision
+          </span>
+          <span className="block text-sm mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+            One visual page per unit — diagrams, comparisons and tables — with a 5-minute timer. Made for the night before.
+          </span>
+        </span>
+        <span className="flex flex-wrap gap-1.5">
+          {data.units.map((u) => (
+            <button
+              key={u.number}
+              type="button"
+              onClick={() => onNavigate({ view: 'revise', unitNumber: u.number })}
+              className="ui-chip"
+              aria-label={`5-minute revision for Unit ${u.number}: ${u.title}`}
+            >
+              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: `var(--dot-${UNIT_TINTS[u.number]})` }} />
+              Unit {u.number}
+            </button>
+          ))}
+        </span>
+      </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <button type="button" onClick={() => onNavigate({ view: 'pyq' })} className="ui-card p-5 text-left flex items-start gap-4 hover:border-[var(--text-muted)]">
           <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 tint-blue">

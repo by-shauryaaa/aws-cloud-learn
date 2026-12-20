@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle, ChevronDown, ChevronRight, FileText, HelpCircle, LayoutGrid } from 'lucide-react';
+import { AlertTriangle, ChevronDown, ChevronRight, FileText, HelpCircle, LayoutGrid, Zap } from 'lucide-react';
 import type { DbmsData, DbmsProgressMap } from '../types/dbms';
 import { UNIT_TINTS } from '../lib/palette';
 import { allItemIds, countStatus, splitTopicTitle, unitItemIds } from '../lib/dbms';
@@ -12,7 +12,8 @@ export type DbmsRoute =
   | { view: 'unit'; unitNumber: number; tab: DbmsUnitTab; focusId?: string }
   | { view: 'topic'; topicId: string }
   | { view: 'pyq'; focusId?: string }
-  | { view: 'shaky' };
+  | { view: 'shaky' }
+  | { view: 'revise'; unitNumber: number };
 
 interface DbmsSidebarProps {
   data: DbmsData;
@@ -134,6 +135,13 @@ export function DbmsSidebar({ data, progress, route, onNavigate, onAfterNavigate
 
       <NavHeading>Exam &amp; revision</NavHeading>
       <div className="space-y-0.5">
+        <NavItem
+          label="5-minute revision"
+          icon={<Zap className="w-4 h-4 shrink-0" style={{ color: 'var(--dot-orange)' }} />}
+          count="5 units"
+          active={route.view === 'revise'}
+          onClick={() => go({ view: 'revise', unitNumber: route.view === 'revise' ? route.unitNumber : currentUnit ?? 1 })}
+        />
         <NavItem
           label="PYQ paper 2025–26"
           icon={<FileText className="w-4 h-4 shrink-0" style={{ color: 'var(--text-muted)' }} />}

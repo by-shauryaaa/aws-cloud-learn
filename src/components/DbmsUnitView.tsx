@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, AlertTriangle, FileText, HelpCircle, MessageSquareText, Search } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, AlertTriangle, FileText, HelpCircle, MessageSquareText, Search, Zap } from 'lucide-react';
 import type { DbmsProgressMap, DbmsQuestion, DbmsUnit, MasteryStatus } from '../types/dbms';
 import { UNIT_TINTS } from '../lib/palette';
 import { countStatus, splitTopicTitle, unitItemIds } from '../lib/dbms';
@@ -23,6 +23,7 @@ interface DbmsUnitViewProps {
   onNavigateUnit: (unitNumber: number, tab?: DbmsUnitTab) => void;
   onOpenTopic: (topicId: string) => void;
   onOpenPyq: () => void;
+  onOpenRevision?: () => void;
 }
 
 const FILTERS: Array<[FilterMode, string]> = [
@@ -45,6 +46,7 @@ export function DbmsUnitView({
   onNavigateUnit,
   onOpenTopic,
   onOpenPyq,
+  onOpenRevision,
 }: DbmsUnitViewProps) {
   const [filter, setFilter] = useState<FilterMode>('all');
   const [qSearch, setQSearch] = useState('');
@@ -107,6 +109,14 @@ export function DbmsUnitView({
         }
         title={`Unit ${unit.number}: ${unit.title}`}
         description={`${unit.topics.length} theory topics and ${allQuestions.length} solved questions. Open a topic to read it as its own page, or switch to focus mode for distraction-free reading.`}
+        actions={
+          onOpenRevision && (
+            <button type="button" className="ui-btn rounded-full" onClick={onOpenRevision}>
+              <Zap className="w-4 h-4" style={{ color: 'var(--dot-orange)' }} />
+              Revise in 5 min
+            </button>
+          )
+        }
         meta={
           <div className="max-w-md">
             <div className="flex items-center justify-between text-[0.85rem] mb-1.5" style={{ color: 'var(--text-muted)' }}>

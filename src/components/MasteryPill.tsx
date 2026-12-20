@@ -1,115 +1,81 @@
-import { CheckCircle2, Circle, AlertTriangle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Circle } from 'lucide-react';
 import type { MasteryStatus } from '../types/dbms';
 
 interface MasteryPillProps {
   status: MasteryStatus;
   onChange: (next: MasteryStatus) => void;
+  /** Smaller buttons for dense lists */
   compact?: boolean;
 }
 
-const OPTIONS: Array<{
-  value: MasteryStatus;
-  label: string;
-  shortLabel: string;
-  icon: typeof Circle;
-}> = [
-  { value: 'not_started', label: 'Not Started', shortLabel: 'New', icon: Circle },
-  { value: 'shaky', label: 'Shaky', shortLabel: 'Shaky', icon: AlertTriangle },
-  { value: 'got_it', label: 'Got It', shortLabel: 'Got It', icon: CheckCircle2 },
-];
-
+/**
+ * Two independent toggles: "Shaky" and "Got it".
+ * Pressing the active one again clears it, so there is no separate
+ * "Not started" choice to make.
+ */
 export function MasteryPill({ status, onChange, compact = false }: MasteryPillProps) {
+  const size = compact ? 'h-7 px-2.5 text-xs' : 'h-8 px-3 text-[0.8rem]';
+  const shaky = status === 'shaky';
+  const got = status === 'got_it';
   return (
-    <div
-      className="inline-flex items-center rounded-full border p-0.5 shrink-0"
-      style={{
-        backgroundColor: 'var(--bg-page)',
-        borderColor: 'var(--border-color)',
-      }}
-      role="group"
-      aria-label="Mastery status"
-    >
-      {OPTIONS.map((opt) => {
-        const active = status === opt.value;
-        const Icon = opt.icon;
-        let activeBg = 'var(--bg-surface)';
-        let activeColor = 'var(--ink-strong)';
-        let activeBorder = 'var(--border-color)';
-
-        if (active && opt.value === 'got_it') {
-          activeBg = 'var(--success-bg)';
-          activeColor = 'var(--aws-green)';
-          activeBorder = 'var(--success-border)';
-        } else if (active && opt.value === 'shaky') {
-          activeBg = 'var(--callout-trap-bg)';
-          activeColor = 'var(--callout-trap-title)';
-          activeBorder = 'var(--callout-trap-border)';
+    <div className="inline-flex items-center gap-1.5 shrink-0" role="group" aria-label="Your confidence">
+      <button
+        type="button"
+        onClick={() => onChange(shaky ? 'not_started' : 'shaky')}
+        aria-pressed={shaky}
+        title={shaky ? 'Marked shaky — click to clear' : 'Mark as shaky (review later)'}
+        className={`inline-flex items-center gap-1.5 rounded-full border font-medium transition-colors ${size}`}
+        style={
+          shaky
+            ? { backgroundColor: 'var(--warn-bg)', borderColor: 'var(--warn)', color: 'var(--warn)' }
+            : { backgroundColor: 'transparent', borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }
         }
-
-        return (
-          <button
-            key={opt.value}
-            type="button"
-            onClick={() => onChange(opt.value)}
-            className={`inline-flex items-center gap-1 rounded-[4px] border text-xs font-semibold cursor-pointer transition-colors ${
-              compact ? 'px-1.5 py-0.5' : 'px-2 py-1'
-            }`}
-            style={
-              active
-                ? {
-                    backgroundColor: activeBg,
-                    color: activeColor,
-                    borderColor: activeBorder,
-                  }
-                : {
-                    backgroundColor: 'transparent',
-                    color: 'var(--text-muted)',
-                    borderColor: 'transparent',
-                  }
-            }
-            title={`Mark as ${opt.label}`}
-          >
-            <Icon className="w-3 h-3 shrink-0" />
-            <span className={compact ? 'hidden sm:inline' : 'inline'}>
-              {compact ? opt.shortLabel : opt.label}
-            </span>
-          </button>
-        );
-      })}
+      >
+        <AlertTriangle className="w-3.5 h-3.5" />
+        Shaky
+      </button>
+      <button
+        type="button"
+        onClick={() => onChange(got ? 'not_started' : 'got_it')}
+        aria-pressed={got}
+        title={got ? 'Marked got it — click to clear' : 'Mark as got it'}
+        className={`inline-flex items-center gap-1.5 rounded-full border font-medium transition-colors ${size}`}
+        style={
+          got
+            ? { backgroundColor: 'var(--ok-bg)', borderColor: 'var(--ok)', color: 'var(--ok)' }
+            : { backgroundColor: 'transparent', borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }
+        }
+      >
+        <CheckCircle2 className="w-3.5 h-3.5" />
+        Got it
+      </button>
     </div>
   );
 }
 
-export function MasteryBadge({ status }: { status: MasteryStatus }) {
+/** Read-only status chip. */
+export function MasteryBadge({ status, showNew = false }: { status: MasteryStatus; showNew?: boolean }) {
   if (status === 'got_it') {
     return (
-      <span
-        className="inline-flex items-center gap-1 text-[11px] font-semibold font-mono px-1.5 py-0.5 rounded border"
-        style={{
-          backgroundColor: 'var(--success-bg)',
-          borderColor: 'var(--success-border)',
-          color: 'var(--aws-green)',
-        }}
-      >
-        <CheckCircle2 className="w-3 h-3" />
-        Got It
+      <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full" style={{ backgroundColor: 'var(--ok-bg)', color: 'var(--ok)' }}>
+        <CheckCircle2 className="w-3.5 h-3.5" />
+        Got it
       </span>
     );
   }
   if (status === 'shaky') {
     return (
-      <span
-        className="inline-flex items-center gap-1 text-[11px] font-semibold font-mono px-1.5 py-0.5 rounded border"
-        style={{
-          backgroundColor: 'var(--callout-trap-bg)',
-          borderColor: 'var(--callout-trap-border)',
-          color: 'var(--callout-trap-title)',
-        }}
-      >
-        <AlertTriangle className="w-3 h-3" />
+      <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full" style={{ backgroundColor: 'var(--warn-bg)', color: 'var(--warn)' }}>
+        <AlertTriangle className="w-3.5 h-3.5" />
         Shaky
       </span>
     );
   }
-  return null;
+  if (!showNew) return null;
+  return (
+    <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full" style={{ backgroundColor: 'var(--badge-bg)', color: 'var(--text-muted)' }}>
+      <Circle className="w-3 h-3" />
+      Not started
+    </span>
+  );
 }

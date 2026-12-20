@@ -29,6 +29,7 @@ import { DbmsUnitView } from './components/DbmsUnitView';
 import { DbmsTopicView } from './components/DbmsTopicView';
 import { DbmsPyqView } from './components/DbmsPyqView';
 import { DbmsShakyView } from './components/DbmsShakyView';
+import { DbmsRevisionView } from './components/revision/DbmsRevisionView';
 import { DbmsSearchModal } from './components/DbmsSearchModal';
 import { SidebarFrame, TopBar, type ActiveSubject, type Crumb } from './components/ui/Shell';
 import { DOMAIN_TINTS, UNIT_TINTS } from './lib/palette';
@@ -56,6 +57,10 @@ function parseHashLocation(): AppLocation {
     if (!param) return { subject: 'dbms', dbms: { view: 'home' } };
     if (param === 'pyq') return { subject: 'dbms', dbms: { view: 'pyq', focusId: sub } };
     if (param === 'shaky') return { subject: 'dbms', dbms: { view: 'shaky' } };
+    if (param === 'revise') {
+      const n = parseInt(sub ?? '1', 10);
+      return { subject: 'dbms', dbms: { view: 'revise', unitNumber: Number.isFinite(n) ? Math.min(5, Math.max(1, n)) : 1 } };
+    }
     if (param === 'topic' && sub && DBMS_TOPIC_INDEX.has(sub)) {
       return { subject: 'dbms', dbms: { view: 'topic', topicId: sub } };
     }
@@ -95,6 +100,7 @@ function locationToHash(loc: AppLocation): string {
     if (r.view === 'home') return '#dbms';
     if (r.view === 'pyq') return r.focusId ? `#dbms/pyq/${r.focusId}` : '#dbms/pyq';
     if (r.view === 'shaky') return '#dbms/shaky';
+    if (r.view === 'revise') return `#dbms/revise/${r.unitNumber}`;
     if (r.view === 'topic') return `#dbms/topic/${r.topicId}`;
     if (r.tab === 'qbank') return r.focusId ? `#dbms/unit-${r.unitNumber}/qbank/${r.focusId}` : `#dbms/unit-${r.unitNumber}/qbank`;
     return `#dbms/unit-${r.unitNumber}`;
@@ -411,6 +417,7 @@ export function App() {
       if (r.view === 'home') return [home, { label: 'Database Systems', dot: 'blue' }];
       if (r.view === 'pyq') return [home, root, { label: 'PYQ paper 2025–26' }];
       if (r.view === 'shaky') return [home, root, { label: 'Shaky review' }];
+      if (r.view === 'revise') return [home, root, { label: `5-min revision · Unit ${r.unitNumber}` }];
       if (r.view === 'topic' && activeTopic) {
         const u = activeTopic.unit;
         return [
@@ -555,10 +562,20 @@ export function App() {
                 onNavigateUnit={(unitNumber, tab = 'theory') => navigateDbms({ view: 'unit', unitNumber, tab })}
                 onOpenTopic={openDbmsTopic}
                 onOpenPyq={() => navigateDbms({ view: 'pyq' })}
+                onOpenRevision={() => navigateDbms({ view: 'revise', unitNumber: activeUnit.number })}
               />
             )}
             {dbmsRoute.view === 'pyq' && (
               <DbmsPyqView pyq={dbmsData.pyq} progress={dbmsProgress} focusId={dbmsRoute.focusId} onSetStatus={setDbmsStatus} />
+            )}
+            {dbmsRoute.view === 'revise' && (
+              <DbmsRevisionView
+                units={dbmsData.units}
+                unitNumber={dbmsRoute.unitNumber}
+                onChangeUnit={(n) => navigateDbms({ view: 'revise', unitNumber: n })}
+                onOpenTopic={openDbmsTopic}
+                onOpenUnit={(n) => navigateDbms({ view: 'unit', unitNumber: n, tab: 'theory' })}
+              />
             )}
             {dbmsRoute.view === 'shaky' && (
               <DbmsShakyView

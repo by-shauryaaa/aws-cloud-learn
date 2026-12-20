@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronUp, Eye, EyeOff } from 'lucide-react';
 import type { DbmsQuestion, MasteryStatus } from '../types/dbms';
 import { DbmsMarkdownContent } from './DbmsMarkdownContent';
-import { MasteryPill } from './MasteryPill';
+import { MasteryBadge, MasteryPill } from './MasteryPill';
 
 interface DbmsQuestionCardProps {
   q: DbmsQuestion;
@@ -57,7 +57,7 @@ export function DbmsQuestionCard({
               )
             )}
           </div>
-          <MasteryPill status={status} onChange={onSetStatus} compact />
+          <MasteryBadge status={status} />
         </div>
 
         <div
@@ -95,6 +95,15 @@ export function DbmsQuestionCard({
         >
           <div className="ui-eyebrow mb-2">Model answer</div>
           <DbmsMarkdownContent markdown={q.answerMarkdown} />
+          <div
+            className="mt-4 pt-4 border-t flex flex-wrap items-center justify-between gap-3"
+            style={{ borderColor: 'var(--border-subtle)' }}
+          >
+            <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+              How close was your answer?
+            </span>
+            <MasteryPill status={status} onChange={onSetStatus} compact />
+          </div>
         </div>
       )}
     </article>

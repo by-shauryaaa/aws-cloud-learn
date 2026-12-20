@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Clock, HelpCircle, Maximize2 } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CheckCircle2, Clock, HelpCircle, Maximize2, RotateCcw } from 'lucide-react';
 import type { DbmsProgressMap, DbmsQuestion, MasteryStatus } from '../types/dbms';
 import { UNIT_TINTS } from '../lib/palette';
 import { splitTopicTitle, type FlatTopic } from '../lib/dbms';
 import { DbmsMarkdownContent } from './DbmsMarkdownContent';
 import { DbmsQuestionCard } from './DbmsQuestionCard';
-import { MasteryPill } from './MasteryPill';
+import { MasteryBadge } from './MasteryPill';
 import { NavCard } from './DbmsUnitView';
 import { Dot, PageHeader } from './ui/Shell';
 import { FocusLayout } from './ui/FocusLayout';
@@ -64,13 +64,75 @@ export function DbmsTopicView({
       return n;
     });
 
+  const nextTopicLabel = next ? `${next.topic.code}` : null;
+  const rateAndAdvance = (s: MasteryStatus) => {
+    onSetStatus(topic.id, s);
+    if (next) onOpenTopic(next.topic.id);
+  };
+
+  // End-of-topic self-check: one decision that rates the topic and moves on
   const markRow = (
-    <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-      <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-        How well do you know this topic?
-      </span>
-      <MasteryPill status={status} onChange={(s) => onSetStatus(topic.id, s)} />
-    </div>
+    <section
+      className="rounded-2xl p-5 sm:p-6 text-center"
+      style={{ backgroundColor: 'var(--bg-surface-alt)' }}
+      aria-labelledby={`selfcheck-${topic.id}`}
+    >
+      {status === 'not_started' ? (
+        <>
+          <h2 id={`selfcheck-${topic.id}`} className="font-display text-[1.35rem] font-medium" style={{ color: 'var(--ink-strong)' }}>
+            Finished topic {topic.code}?
+          </h2>
+          <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
+            Rate it so you know what to revisit before the exam.
+            {next ? ` Either choice takes you to ${nextTopicLabel}.` : ''}
+          </p>
+          <div className="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => rateAndAdvance('shaky')}
+              className="ui-btn rounded-full h-11 px-5"
+              style={{ borderColor: 'var(--warn)', color: 'var(--warn)', backgroundColor: 'var(--warn-bg)' }}
+            >
+              <AlertTriangle className="w-4 h-4" />
+              Still shaky
+              {next && <ArrowRight className="w-4 h-4" />}
+            </button>
+            <button type="button" onClick={() => rateAndAdvance('got_it')} className="ui-btn ui-btn-primary rounded-full h-11 px-6">
+              <CheckCircle2 className="w-4 h-4" />
+              Got it
+              {next && <ArrowRight className="w-4 h-4" />}
+            </button>
+          </div>
+          <p className="text-xs mt-3" style={{ color: 'var(--text-muted)' }}>
+            Shaky topics are collected in Shaky review{focus ? ' · keys: G got it, S shaky' : ''}.
+          </p>
+        </>
+      ) : (
+        <>
+          <h2 id={`selfcheck-${topic.id}`} className="sr-only">
+            Your rating for topic {topic.code}
+          </h2>
+          <div className="flex flex-wrap items-center justify-center gap-2 text-sm" style={{ color: 'var(--text-secondary)' }}>
+            You rated this topic <MasteryBadge status={status} />
+            <button
+              type="button"
+              onClick={() => onSetStatus(topic.id, status === 'got_it' ? 'shaky' : 'got_it')}
+              className="underline underline-offset-2 hover:no-underline"
+            >
+              Change to {status === 'got_it' ? 'shaky' : 'got it'}
+            </button>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => onSetStatus(topic.id, 'not_started')}
+              className="inline-flex items-center gap-1 underline underline-offset-2 hover:no-underline"
+            >
+              <RotateCcw className="w-3 h-3" /> Clear
+            </button>
+          </div>
+        </>
+      )}
+    </section>
   );
 
   const questionSection =
@@ -179,7 +241,7 @@ export function DbmsTopicView({
             </button>
           </>
         }
-        meta={<MasteryPill status={status} onChange={(s) => onSetStatus(topic.id, s)} />}
+        meta={<MasteryBadge status={status} showNew />}
       />
 
       <div className="ui-card p-5 sm:p-8">
@@ -188,7 +250,7 @@ export function DbmsTopicView({
 
       {questionSection}
 
-      <div className="mt-10 ui-card p-5">{markRow}</div>
+      <div className="mt-10">{markRow}</div>
 
       <footer className="mt-6 grid sm:grid-cols-2 gap-3">
         {prev ? <NavCard dir="prev" label="Previous topic" title={prevLabel} onClick={() => onOpenTopic(prev.topic.id)} /> : <div />}
