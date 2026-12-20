@@ -1,7 +1,7 @@
 import { Arrow, B, Box, Chips, Compare, Flow, Hook, K, Label, MiniTable, RCard, Svg, Tiles, svgMuted, svgText } from './Visuals';
 
 /* 1 / 2 / 3-tier architecture */
-function TierDiagram() {
+export function TierDiagram() {
   return (
     <Svg w={560} h={230} label="1-tier, 2-tier and 3-tier architecture">
       {/* column titles */}
@@ -36,7 +36,7 @@ function TierDiagram() {
 }
 
 /* 3-schema architecture with the two independence boundaries */
-function ThreeSchema() {
+export function ThreeSchema() {
   return (
     <Svg w={560} h={250} label="Three-level ANSI-SPARC architecture">
       <Box x={40} y={10} w={120} h={40} tint="blue" label="View 1" />
@@ -66,7 +66,7 @@ function ThreeSchema() {
 }
 
 /* ER notation legend */
-function ErLegend() {
+export function ErLegend() {
   const item = (x: number, y: number, shape: React.ReactNode, label: string, note: string) => (
     <g>
       {shape}
@@ -95,7 +95,7 @@ function ErLegend() {
 }
 
 /* Generalization / specialization */
-function IsaDiagram() {
+export function IsaDiagram() {
   return (
     <Svg w={460} h={190} label="Generalization and specialization with ISA">
       <Box x={170} y={10} w={120} h={36} tint="green" label="Vehicle" />

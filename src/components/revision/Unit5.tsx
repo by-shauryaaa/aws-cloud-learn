@@ -1,7 +1,7 @@
 import { Arrow, B, Box, Chips, Compare, Flow, Hook, K, Label, MiniTable, RCard, Svg, Tiles, svgMuted, svgText } from './Visuals';
 
 /* Checkpoint + crash timeline: what to do with each transaction */
-function CheckpointTimeline() {
+export function CheckpointTimeline() {
   const ck = 200;
   const crash = 430;
   const bar = (y: number, x1: number, x2: number, name: string, action: string, color: string, committed: boolean) => (
@@ -29,7 +29,7 @@ function CheckpointTimeline() {
 }
 
 /* Shadow paging */
-function ShadowPaging() {
+export function ShadowPaging() {
   const table = (x: number, title: string, tint: 'violet' | 'green', entries: string[]) => (
     <g>
       <text x={x + 45} y={14} textAnchor="middle" fontSize={11.5} fontWeight={700} style={svgText}>{title}</text>
@@ -60,7 +60,7 @@ function ShadowPaging() {
 }
 
 /* ARIES: three passes over the log */
-function AriesPasses() {
+export function AriesPasses() {
   return (
     <Svg w={540} h={160} label="ARIES analysis, redo and undo passes over the log">
       <line x1={20} y1={22} x2={520} y2={22} stroke="var(--border-strong)" strokeWidth={2} />
@@ -82,7 +82,7 @@ function AriesPasses() {
 }
 
 /* Wait-for graph with a cycle */
-function WaitForGraph() {
+export function WaitForGraph() {
   const node = (cx: number, cy: number, label: string) => (
     <g>
       <circle cx={cx} cy={cy} r={18} fill="var(--tint-pink)" stroke="var(--dot-pink)" strokeWidth={1.5} />

@@ -1,7 +1,7 @@
 import { Arrow, B, Box, Compare, Hook, K, Label, MiniTable, Nested, RCard, Svg, Tex, Tiles, svgMuted, svgText } from './Visuals';
 
 /* Transaction state diagram */
-function StateDiagram() {
+export function StateDiagram() {
   return (
     <Svg w={560} h={190} label="Transaction state diagram">
       <Box x={10} y={30} w={96} h={40} tint="blue" label="Active" rx={20} />
@@ -30,7 +30,7 @@ function StateDiagram() {
 }
 
 /* Precedence graphs: acyclic vs cyclic */
-function PrecedenceGraphs() {
+export function PrecedenceGraphs() {
   const node = (cx: number, cy: number, label: string, tint: string) => (
     <g>
       <circle cx={cx} cy={cy} r={18} fill={`var(--tint-${tint})`} stroke={`var(--dot-${tint})`} strokeWidth={1.5} />
@@ -57,7 +57,7 @@ function PrecedenceGraphs() {
 }
 
 /* 2PL: number of locks held over time */
-function TwoPhaseChart() {
+export function TwoPhaseChart() {
   return (
     <Svg w={420} h={160} label="Two-phase locking: growing then shrinking phase" maxW={420}>
       <line x1={30} y1={130} x2={400} y2={130} stroke="var(--border-strong)" />

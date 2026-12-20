@@ -5,7 +5,7 @@ import { UNIT_TINTS } from '../lib/palette';
 import { splitTopicTitle, type FlatTopic } from '../lib/dbms';
 import { DbmsMarkdownContent } from './DbmsMarkdownContent';
 import { DbmsQuestionCard } from './DbmsQuestionCard';
-import { TopicRecap } from './revision/TopicRecap';
+import { TopicRecap } from './recap/TopicRecap';
 import { MasteryBadge } from './MasteryPill';
 import { NavCard } from './DbmsUnitView';
 import { Dot, PageHeader } from './ui/Shell';
@@ -169,7 +169,7 @@ export function DbmsTopicView({
       </section>
     ) : null;
 
-  const recapSection = <TopicRecap topicId={topic.code} onOpenTopic={onOpenTopic} />;
+  const recapSection = <TopicRecap topicId={topic.code} />;
 
   const prevLabel = prev ? `${prev.topic.code} ${splitTopicTitle(prev.topic.title).title}` : '';
   const nextLabel = next ? `${next.topic.code} ${splitTopicTitle(next.topic.title).title}` : '';

@@ -1,7 +1,7 @@
 import { B, Chips, Compare, Flow, Hook, K, Label, MiniTable, Nested, RCard, Svg, Tex, Tiles, svgMuted, svgText } from './Visuals';
 
 /* A tiny relation annotated with degree / cardinality */
-function RelationAnatomy() {
+export function RelationAnatomy() {
   const cols = ['roll', 'name', 'dept'];
   const rows = [
     ['101', 'Asha', 'CSE'],
@@ -54,7 +54,7 @@ function RelationAnatomy() {
 }
 
 /* σ picks rows, π picks columns */
-function SelectProject() {
+export function SelectProject() {
   const grid = (x: number, pick: (r: number, c: number) => boolean, title: string, sub: string) => (
     <g>
       <text x={x + 60} y={14} textAnchor="middle" fontSize={12.5} fontWeight={700} style={svgText}>{title}</text>
@@ -83,7 +83,7 @@ function SelectProject() {
 }
 
 /* Venn diagrams for set operations */
-function Venns() {
+export function Venns() {
   const venn = (x: number, label: string, mode: 'union' | 'inter' | 'minus', id: string) => (
     <g>
       <defs>
