@@ -1005,18 +1005,305 @@ function PyqQ1eEmployeeSvg() {
   );
 }
 
+function TwoTierThreeTierSvg() {
+  return (
+    <DiagramCard
+      title="2-Tier vs 3-Tier DBMS Architecture"
+      caption="2-Tier connects client straight to DBMS via ODBC/JDBC; 3-Tier adds an Application Server middle layer"
+    >
+      <svg viewBox="0 0 740 245" className="w-full max-w-[720px] h-auto" fontFamily={FONT}>
+        <defs>
+          <marker id="arr-tier" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--text-secondary)" />
+          </marker>
+        </defs>
+
+        {/* Divider */}
+        <line x1={370} y1={16} x2={370} y2={230} stroke="var(--border-subtle)" strokeDasharray="4,4" strokeWidth={1.2} />
+
+        {/* Left: 2-Tier */}
+        <text x={185} y={26} textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--accent-text)">
+          2-Tier Architecture (Client–Server)
+        </text>
+        <rect x={60} y={48} width={210} height={54} rx={7} fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth={1.6} />
+        <text x={165} y={79} textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--ink-strong)">Database System</text>
+        <text x={282} y={79} fontSize="10.5" fontWeight="600" fontFamily={MONO} fill="var(--text-muted)">[Server]</text>
+
+        <line x1={165} y1={104} x2={165} y2={152} stroke="var(--text-secondary)" strokeWidth={1.6} markerStart="url(#arr-tier)" markerEnd="url(#arr-tier)" />
+        <rect x={175} y={117} width={96} height={20} rx={4} fill="var(--bg-surface-alt)" stroke="var(--border-subtle)" />
+        <text x={223} y={131} textAnchor="middle" fontSize="10" fontWeight="600" fontFamily={MONO} fill="var(--text-secondary)">ODBC / JDBC</text>
+
+        <rect x={60} y={156} width={210} height={60} rx={7} fill="var(--bg-surface-alt)" stroke="var(--ink-strong)" strokeWidth={1.6} />
+        <text x={165} y={182} textAnchor="middle" fontSize="12.5" fontWeight="700" fill="var(--ink-strong)">Application</text>
+        <text x={165} y={201} textAnchor="middle" fontSize="11.5" fill="var(--text-secondary)">User</text>
+        <text x={282} y={190} fontSize="10.5" fontWeight="600" fontFamily={MONO} fill="var(--text-muted)">[Client]</text>
+
+        {/* Right: 3-Tier */}
+        <text x={555} y={26} textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--accent-text)">
+          3-Tier Architecture (Web Apps)
+        </text>
+        <rect x={425} y={44} width={215} height={82} rx={7} fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth={1.6} />
+        <rect x={440} y={53} width={185} height={28} rx={5} fill="var(--bg-surface)" stroke="var(--accent)" strokeWidth={1.2} />
+        <text x={532.5} y={71} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--ink-strong)">Database</text>
+        <rect x={440} y={88} width={185} height={29} rx={5} fill="var(--bg-surface)" stroke="var(--border-color)" strokeWidth={1.2} />
+        <text x={532.5} y={107} textAnchor="middle" fontSize="11.5" fontWeight="600" fill="var(--text-primary)">Application Server</text>
+        <text x={652} y={88} fontSize="10.5" fontWeight="600" fontFamily={MONO} fill="var(--text-muted)">[Server]</text>
+
+        <line x1={532.5} y1={128} x2={532.5} y2={154} stroke="var(--text-secondary)" strokeWidth={1.6} markerStart="url(#arr-tier)" markerEnd="url(#arr-tier)" />
+
+        <rect x={425} y={156} width={215} height={60} rx={7} fill="var(--bg-surface-alt)" stroke="var(--ink-strong)" strokeWidth={1.6} />
+        <text x={532.5} y={182} textAnchor="middle" fontSize="12.5" fontWeight="700" fill="var(--ink-strong)">Application Client</text>
+        <text x={532.5} y={201} textAnchor="middle" fontSize="11.5" fill="var(--text-secondary)">User</text>
+        <text x={652} y={190} fontSize="10.5" fontWeight="600" fontFamily={MONO} fill="var(--text-muted)">[Client]</text>
+      </svg>
+    </DiagramCard>
+  );
+}
+
+function DbmsStructureL4Svg() {
+  return (
+    <DiagramCard
+      title="Overall Database Structure (Lecture 4)"
+      caption="Three access paths feeding the Database Manager, Data Manager, and Disk Storage"
+    >
+      <svg viewBox="0 0 780 465" className="w-full max-w-[760px] h-auto" fontFamily={FONT}>
+        <defs>
+          <marker id="arr-l4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--text-secondary)" />
+          </marker>
+        </defs>
+
+        {/* Top row: Actors */}
+        {[
+          { x: 35, label: 'DBA', input: 'Database Schema', comp: 'DDL Compiler' },
+          { x: 290, label: 'Users', input: 'Queries', comp: 'Query Processor' },
+          { x: 545, label: 'Application Programs', input: 'Application Programs', comp: 'DML Compiler' },
+        ].map((p) => (
+          <g key={p.label}>
+            <rect x={p.x} y={12} width={190} height={32} rx={16} fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth={1.4} />
+            <text x={p.x + 95} y={32} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--ink-strong)">{p.label}</text>
+            <line x1={p.x + 95} y1={44} x2={p.x + 95} y2={60} stroke="var(--text-secondary)" strokeWidth={1.3} markerEnd="url(#arr-l4)" />
+            <rect x={p.x} y={62} width={190} height={28} rx={5} fill="var(--bg-surface-alt)" stroke="var(--border-color)" />
+            <text x={p.x + 95} y={80} textAnchor="middle" fontSize="10.5" fontFamily={MONO} fill="var(--text-secondary)">{p.input}</text>
+            <line x1={p.x + 95} y1={90} x2={p.x + 95} y2={106} stroke="var(--text-secondary)" strokeWidth={1.3} markerEnd="url(#arr-l4)" />
+            <rect x={p.x} y={108} width={190} height={32} rx={6} fill="var(--bg-surface)" stroke="var(--ink-strong)" strokeWidth={1.4} />
+            <text x={p.x + 95} y={128} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--ink-strong)">{p.comp}</text>
+          </g>
+        ))}
+
+        {/* Query Processor <-> DML Compiler */}
+        <line x1={482} y1={124} x2={543} y2={124} stroke="var(--text-secondary)" strokeWidth={1.4} markerStart="url(#arr-l4)" markerEnd="url(#arr-l4)" />
+
+        {/* Arrows into Database Manager */}
+        <line x1={130} y1={140} x2={130} y2={182} stroke="var(--text-secondary)" strokeWidth={1.4} markerEnd="url(#arr-l4)" />
+        <line x1={385} y1={140} x2={385} y2={182} stroke="var(--text-secondary)" strokeWidth={1.4} markerEnd="url(#arr-l4)" />
+
+        {/* Database Manager Box */}
+        <rect x={24} y={164} width={732} height={116} rx={9} fill="var(--bg-surface-alt)" stroke="var(--accent)" strokeWidth={1.6} />
+        <text x={742} y={180} textAnchor="end" fontSize="10.5" fontWeight="700" fontFamily={MONO} fill="var(--accent-text)">
+          DATABASE MANAGER
+        </text>
+
+        <rect x={42} y={186} width={176} height={36} rx={6} fill="var(--bg-surface)" stroke="var(--border-color)" />
+        <text x={130} y={208} textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--ink-strong)">Data Dictionary Manager</text>
+        <line x1={220} y1={204} x2={295} y2={204} stroke="var(--text-secondary)" strokeWidth={1.3} markerStart="url(#arr-l4)" markerEnd="url(#arr-l4)" />
+        <rect x={297} y={186} width={176} height={36} rx={6} fill="var(--bg-surface)" stroke="var(--border-color)" />
+        <text x={385} y={208} textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--ink-strong)">Authorization Control</text>
+
+        <line x1={385} y1={222} x2={385} y2={236} stroke="var(--text-secondary)" strokeWidth={1.3} markerEnd="url(#arr-l4)" />
+
+        <rect x={42} y={238} width={176} height={32} rx={6} fill="var(--bg-surface)" stroke="var(--border-color)" />
+        <text x={130} y={258} textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--ink-strong)">Query Optimizer</text>
+        <line x1={220} y1={254} x2={295} y2={254} stroke="var(--text-secondary)" strokeWidth={1.3} markerStart="url(#arr-l4)" markerEnd="url(#arr-l4)" />
+        <rect x={297} y={238} width={176} height={32} rx={6} fill="var(--bg-surface)" stroke="var(--ink-strong)" strokeWidth={1.3} />
+        <text x={385} y={258} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--ink-strong)">Command Processor</text>
+        <line x1={475} y1={254} x2={548} y2={254} stroke="var(--text-secondary)" strokeWidth={1.3} markerStart="url(#arr-l4)" markerEnd="url(#arr-l4)" />
+        <rect x={550} y={238} width={176} height={32} rx={6} fill="var(--bg-surface)" stroke="var(--border-color)" />
+        <text x={638} y={258} textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--ink-strong)">Integrity Checker</text>
+
+        {/* Connection down to Data Manager */}
+        <line x1={385} y1={270} x2={385} y2={310} stroke="var(--text-secondary)" strokeWidth={1.4} markerEnd="url(#arr-l4)" />
+
+        {/* Data Manager Box */}
+        <rect x={24} y={294} width={732} height={104} rx={9} fill="var(--bg-surface-alt)" stroke="var(--text-primary)" strokeWidth={1.5} />
+        <text x={742} y={310} textAnchor="end" fontSize="10.5" fontWeight="700" fontFamily={MONO} fill="var(--text-secondary)">
+          DATA MANAGER
+        </text>
+
+        <rect x={42} y={314} width={176} height={32} rx={6} fill="var(--bg-surface)" stroke="var(--border-color)" />
+        <text x={130} y={334} textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--ink-strong)">Scheduler</text>
+        <line x1={220} y1={330} x2={295} y2={330} stroke="var(--text-secondary)" strokeWidth={1.3} markerStart="url(#arr-l4)" markerEnd="url(#arr-l4)" />
+        <rect x={297} y={314} width={176} height={32} rx={6} fill="var(--bg-surface)" stroke="var(--border-color)" />
+        <text x={385} y={334} textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--ink-strong)">Transaction Manager</text>
+
+        <line x1={130} y1={272} x2={130} y2={312} stroke="var(--text-secondary)" strokeWidth={1.2} strokeDasharray="3,3" markerStart="url(#arr-l4)" markerEnd="url(#arr-l4)" />
+        <line x1={385} y1={346} x2={385} y2={358} stroke="var(--text-secondary)" strokeWidth={1.3} markerEnd="url(#arr-l4)" />
+
+        <rect x={42} y={360} width={176} height={30} rx={6} fill="var(--bg-surface)" stroke="var(--border-color)" />
+        <text x={130} y={379} textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--ink-strong)">Recovery Manager</text>
+        <line x1={220} y1={375} x2={295} y2={375} stroke="var(--text-secondary)" strokeWidth={1.3} markerStart="url(#arr-l4)" markerEnd="url(#arr-l4)" />
+        <rect x={297} y={360} width={176} height={30} rx={6} fill="var(--bg-surface)" stroke="var(--border-color)" />
+        <text x={385} y={379} textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--ink-strong)">Buffer Manager</text>
+        <line x1={130} y1={346} x2={130} y2={358} stroke="var(--text-secondary)" strokeWidth={1.2} strokeDasharray="3,3" />
+
+        {/* Disk Storage */}
+        <line x1={385} y1={390} x2={385} y2={414} stroke="var(--text-secondary)" strokeWidth={1.5} markerStart="url(#arr-l4)" markerEnd="url(#arr-l4)" />
+        <rect x={185} y={416} width={400} height={38} rx={19} fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth={1.6} />
+        <text x={385} y={439} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--ink-strong)">
+          Data Files + Data Dictionary (Disk Storage)
+        </text>
+        <text x={400} y={409} fontSize="9.5" fontFamily={MONO} fill="var(--text-muted)">flushing</text>
+      </svg>
+    </DiagramCard>
+  );
+}
+
+function AggregationL8Svg() {
+  return (
+    <DiagramCard
+      title="ER Aggregation — Ternary works-on & manages (Lecture 8)"
+      caption="Wraps (employee, branch, job) via works-on inside an abstract entity box linked to manager via manages"
+    >
+      <svg viewBox="0 0 600 285" className="w-full max-w-[580px] h-auto" fontFamily={FONT}>
+        {/* Abstract outer box */}
+        <rect
+          x={50}
+          y={18}
+          width={500}
+          height={146}
+          rx={8}
+          fill="var(--bg-surface-alt)"
+          stroke="var(--accent)"
+          strokeWidth={1.8}
+          strokeDasharray="6,4"
+        />
+        <text x={66} y={35} fontSize="10" fontWeight="700" fontFamily={MONO} fill="var(--accent-text)">
+          Abstract Entity (Aggregation)
+        </text>
+
+        {/* Job top */}
+        <rect x={245} y={36} width={110} height={34} fill="var(--bg-surface)" stroke="var(--ink-strong)" strokeWidth={1.5} />
+        <text x={300} y={57} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--ink-strong)">job</text>
+        <line x1={300} y1={70} x2={300} y2={92} stroke="var(--ink-strong)" strokeWidth={1.5} />
+
+        {/* employee */}
+        <rect x={80} y={98} width={116} height={42} fill="var(--bg-surface)" stroke="var(--ink-strong)" strokeWidth={1.6} />
+        <text x={138} y={123} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--ink-strong)">employee</text>
+        <line x1={196} y1={119} x2={244} y2={119} stroke="var(--ink-strong)" strokeWidth={1.5} />
+
+        {/* works-on */}
+        <polygon points="300,92 356,119 300,146 244,119" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth={1.6} />
+        <text x={300} y={123} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--ink-strong)">works-on</text>
+
+        <line x1={356} y1={119} x2={404} y2={119} stroke="var(--ink-strong)" strokeWidth={1.5} />
+        {/* branch */}
+        <rect x={404} y={98} width={116} height={42} fill="var(--bg-surface)" stroke="var(--ink-strong)" strokeWidth={1.6} />
+        <text x={462} y={123} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--ink-strong)">branch</text>
+
+        {/* Link downward to manages */}
+        <line x1={300} y1={164} x2={300} y2={182} stroke="var(--ink-strong)" strokeWidth={1.6} />
+        <polygon points="300,182 362,208 300,234 238,208" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth={1.6} />
+        <text x={300} y={212} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--ink-strong)">manages</text>
+
+        <line x1={300} y1={234} x2={300} y2={246} stroke="var(--ink-strong)" strokeWidth={1.6} />
+        <rect x={240} y={246} width={120} height={32} fill="var(--bg-surface-alt)" stroke="var(--ink-strong)" strokeWidth={1.6} />
+        <text x={300} y={266} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--ink-strong)">manager</text>
+      </svg>
+    </DiagramCard>
+  );
+}
+
+function TransactionStates6Svg() {
+  return (
+    <DiagramCard
+      title="Transaction State Diagram — 6 States (Lecture 20)"
+      caption="Active → Partially Committed → Committed → Terminated, or Failed → Aborted (Kill/Restart) → Terminated"
+    >
+      <svg viewBox="0 0 760 250" className="w-full max-w-[740px] h-auto" fontFamily={FONT}>
+        <defs>
+          <marker id="arr-t6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--text-secondary)" />
+          </marker>
+          <marker id="arr-t6-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--aws-green)" />
+          </marker>
+          <marker id="arr-t6-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--aws-red)" />
+          </marker>
+        </defs>
+
+        {/* Active */}
+        <rect x={18} y={40} width={118} height={44} rx={22} fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth={1.9} />
+        <text x={77} y={66} textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--ink-strong)">Active</text>
+
+        {/* Active -> Partially Committed */}
+        <line x1={136} y1={62} x2={212} y2={62} stroke="var(--text-secondary)" strokeWidth={1.6} markerEnd="url(#arr-t6)" />
+        <text x={174} y={53} textAnchor="middle" fontSize="9.5" fill="var(--text-muted)">Read/Write</text>
+
+        {/* Partially Committed */}
+        <rect x={216} y={40} width={174} height={44} rx={22} fill="var(--bg-surface-alt)" stroke="var(--ink-strong)" strokeWidth={1.6} />
+        <text x={303} y={66} textAnchor="middle" fontSize="12.5" fontWeight="700" fill="var(--ink-strong)">Partially Committed</text>
+
+        {/* Partially Committed -> Committed */}
+        <line x1={390} y1={62} x2={474} y2={62} stroke="var(--aws-green)" strokeWidth={1.7} markerEnd="url(#arr-t6-ok)" />
+        <text x={432} y={53} textAnchor="middle" fontSize="9.5" fill="var(--aws-green)">Permanent Store</text>
+
+        {/* Committed */}
+        <rect x={478} y={40} width={132} height={44} rx={22} fill="var(--success-bg)" stroke="var(--aws-green)" strokeWidth={1.9} />
+        <text x={544} y={66} textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--aws-green)">Committed</text>
+
+        {/* Failure arrows down to Failed */}
+        <path d="M 77 84 L 77 174 L 160 174" fill="none" stroke="var(--aws-red)" strokeWidth={1.6} markerEnd="url(#arr-t6-err)" />
+        <text x={112} y={166} textAnchor="middle" fontSize="10" fill="var(--aws-red)">Failure</text>
+
+        <path d="M 303 84 L 303 134 L 222 134 L 222 148" fill="none" stroke="var(--aws-red)" strokeWidth={1.6} markerEnd="url(#arr-t6-err)" />
+        <text x={274} y={127} textAnchor="middle" fontSize="10" fill="var(--aws-red)">Failure</text>
+
+        {/* Failed */}
+        <rect x={164} y={152} width={118} height={44} rx={22} fill="var(--error-bg)" stroke="var(--aws-red)" strokeWidth={1.8} />
+        <text x={223} y={178} textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--aws-red)">Failed</text>
+
+        {/* Failed -> Aborted */}
+        <line x1={282} y1={174} x2={376} y2={174} stroke="var(--aws-red)" strokeWidth={1.6} markerEnd="url(#arr-t6-err)" />
+        <text x={329} y={165} textAnchor="middle" fontSize="10" fill="var(--text-muted)">Rollback</text>
+
+        {/* Aborted */}
+        <rect x={380} y={152} width={130} height={44} rx={22} fill="var(--error-bg)" stroke="var(--aws-red)" strokeWidth={1.8} />
+        <text x={445} y={175} textAnchor="middle" fontSize="12.5" fontWeight="700" fill="var(--aws-red)">Aborted</text>
+        <text x={445} y={189} textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">Kill or Restart</text>
+
+        {/* Committed -> Terminated */}
+        <path d="M 610 62 L 678 62 L 678 96" fill="none" stroke="var(--text-secondary)" strokeWidth={1.6} markerEnd="url(#arr-t6)" />
+
+        {/* Aborted -> Terminated */}
+        <path d="M 510 174 L 678 174 L 678 148" fill="none" stroke="var(--text-secondary)" strokeWidth={1.6} markerEnd="url(#arr-t6)" />
+
+        {/* Terminated */}
+        <rect x={614} y={100} width={128} height={44} rx={22} fill="var(--bg-surface-alt)" stroke="var(--ink-strong)" strokeWidth={1.8} />
+        <text x={678} y={126} textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--ink-strong)">Terminated</text>
+      </svg>
+    </DiagramCard>
+  );
+}
+
 export function DbmsDiagram({ id }: { id: string }) {
   switch (id) {
+    case 'two-tier-three-tier':
+      return <TwoTierThreeTierSvg />;
     case 'ansi-sparc':
       return <AnsiSparcSvg />;
     case 'dbms-structure':
       return <DbmsStructureSvg />;
+    case 'dbms-structure-l4':
+      return <DbmsStructureL4Svg />;
     case 'er-notations':
       return <ErNotationsSvg />;
     case 'gen-spec':
       return <GenSpecSvg />;
     case 'aggregation':
       return <AggregationSvg />;
+    case 'aggregation-l8':
+      return <AggregationL8Svg />;
     case 'er-employee-project':
       return <ErEmployeeProjectSvg />;
     case 'er-banking':
@@ -1027,6 +1314,8 @@ export function DbmsDiagram({ id }: { id: string }) {
       return <ErLibrarySvg />;
     case 'tx-states':
       return <TransactionStatesSvg />;
+    case 'tx-states-6':
+      return <TransactionStates6Svg />;
     case 'precedence-t2-t1':
       return <PrecedenceT2T1Svg />;
     case 'pyq-q1e-employee':

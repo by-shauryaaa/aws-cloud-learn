@@ -121,7 +121,7 @@ export function SubjectHubView({
               {dbmsData.subjectTitle}
             </h2>
             <p className="text-sm mt-2 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              Complete Units 1–5 theory notes, 12 crisp SVG diagrams, KaTeX math, syntax-highlighted SQL/PL-SQL, {dbmsData.counts.totalQuestions} active-recall questions, and the verbatim 2025–26 PYQ paper.
+              Complete Units 1–5 theory notes (Lectures 1–28), 15 crisp SVG diagrams, KaTeX math, syntax-highlighted SQL/PL-SQL, {dbmsData.counts.totalQuestions} active-recall questions, and the verbatim 2025–26 PYQ paper.
             </p>
 
             {/* Stats */}

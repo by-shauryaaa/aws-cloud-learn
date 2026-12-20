@@ -66,9 +66,19 @@ function replaceAsciiDiagrams(markdown, context = 'theory') {
     const trimmed = body.trim();
     if (lang === 'sql') return full;
 
-    // Theory diagrams
-    if (trimmed.includes('External View 1') && trimmed.includes('Conceptual (Logical) Schema')) {
+    // Theory diagrams (Lectures 1-28 + original fallback)
+    if (trimmed.includes('2-Tier Architecture') && trimmed.includes('3-Tier Architecture')) {
+      return '\n\n{{DIAGRAM:two-tier-three-tier}}\n\n';
+    }
+    if (
+      (trimmed.includes('External View 1') || trimmed.includes('External View')) &&
+      trimmed.includes('Conceptual') &&
+      trimmed.includes('Internal Schema')
+    ) {
       return '\n\n{{DIAGRAM:ansi-sparc}}\n\n';
+    }
+    if (trimmed.includes('Data Dictionary') && trimmed.includes('Query Optimizer') && trimmed.includes('Buffer Manager')) {
+      return '\n\n{{DIAGRAM:dbms-structure-l4}}\n\n';
     }
     if (trimmed.includes('QUERY PROCESSOR') && trimmed.includes('STORAGE MANAGER') && trimmed.includes('DISK STORAGE')) {
       return '\n\n{{DIAGRAM:dbms-structure}}\n\n';
@@ -76,8 +86,14 @@ function replaceAsciiDiagrams(markdown, context = 'theory') {
     if (trimmed.includes('[ Entity ]') && trimmed.includes('[[ Weak Entity ]]') && trimmed.includes('Multivalued')) {
       return '\n\n{{DIAGRAM:er-notations}}\n\n';
     }
+    if (trimmed.includes('<works-on>') && trimmed.includes('<manages>') && trimmed.includes('[ job ]')) {
+      return '\n\n{{DIAGRAM:aggregation-l8}}\n\n';
+    }
     if (trimmed.includes('<Works_On>') && trimmed.includes('<Managed_By>') && trimmed.includes('[Manager]')) {
       return '\n\n{{DIAGRAM:aggregation}}\n\n';
+    }
+    if (trimmed.includes('Terminated') && trimmed.includes('Partially Committed') && trimmed.includes('Aborted')) {
+      return '\n\n{{DIAGRAM:tx-states-6}}\n\n';
     }
     if (trimmed.includes('Partially Committed') && trimmed.includes('Committed') && trimmed.includes('Aborted')) {
       return '\n\n{{DIAGRAM:tx-states}}\n\n';
@@ -129,7 +145,8 @@ function parseTheory(rawText) {
       const tLines = tChunk.split('\n');
       const hMatch = tLines[0].match(/^## (\d+\.\d+)\s+(.+)$/);
       const code = hMatch[1];
-      const tTitle = hMatch[2].trim();
+      // Clean markdown italics like `*(Lecture 1)*` into readable plain text `(Lecture 1)` for titles
+      const tTitle = hMatch[2].replace(/\*\(([^)]+)\)\*/g, '($1)').trim();
       let body = tLines
         .slice(1)
         .join('\n')
@@ -137,6 +154,14 @@ function parseTheory(rawText) {
         .trim();
 
       body = replaceAsciiDiagrams(body, 'theory');
+
+      // Append crisp ER Notations diagram in 1.4 right after the symbols table
+      if (code === '1.4' && !body.includes('{{DIAGRAM:er-notations}}')) {
+        body = body.replace(
+          '### Entity Types: Strong vs Weak',
+          '{{DIAGRAM:er-notations}}\n\n### Entity Types: Strong vs Weak'
+        );
+      }
 
       // Append a crisp Generalization/Specialization visual diagram right after the table in 1.6
       if (code === '1.6' && !body.includes('{{DIAGRAM:gen-spec}}')) {
@@ -146,8 +171,23 @@ function parseTheory(rawText) {
         );
       }
 
-      // Render Topic 2.4 Relational Algebra patterns with clean KaTeX math instead of raw _{E#} ASCII
-      if (code === '2.4' && body.includes('_{E#} G_{SUM(Hours)}')) {
+      // Render Topic 2.4 Relational Algebra patterns (both Lecture 12 & legacy versions) with clean KaTeX math
+      if (code === '2.4' && body.includes('σ_{Marks>80}(STUDENT)')) {
+        body = [
+          '- **Select rows:**',
+          '  $$\\sigma_{\\text{Marks}>80}(\\text{STUDENT})$$',
+          '- **Select with AND:**',
+          '  $$\\sigma_{\\text{Marks}>80 \\land \\text{Course}=\\text{\'BCA\'}}(\\text{STUDENT})$$',
+          '- **Project columns:**',
+          '  $$\\pi_{\\text{Name}, \\text{Course}}(\\text{STUDENT})$$',
+          '- **Combine Select + Project:**',
+          '  $$\\pi_{\\text{Name}}(\\sigma_{\\text{Marks}>80}(\\text{STUDENT}))$$',
+          '- **Join + Select + Project:**',
+          '  $$\\pi_{\\text{Name}}(\\sigma_{\\text{Dept\\_Name}=\\text{\'Computer\'}}(\\text{STUDENT} \\bowtie_{\\text{STUDENT.Dept\\_ID}=\\text{DEPARTMENT.Dept\\_ID}} \\text{DEPARTMENT}))$$',
+          '- **Division ("ALL" queries):**',
+          '  $$\\text{ENROLLMENT} \\div \\text{REQUIRED\\_COURSE}$$',
+        ].join('\n');
+      } else if (code === '2.4' && body.includes('_{E#} G_{SUM(Hours)}')) {
         body = [
           '1. **Filter rows & pick columns:**',
           '   $$\\pi_{\\text{Name}}(\\sigma_{\\text{City}=\\text{\'Mumbai\'} \\land \\text{Salary}=50000}(\\text{Emp}))$$',
@@ -457,8 +497,12 @@ function parseQuestionBankAndPyq(rawText) {
   };
 }
 
-const theoryRaw = fs.readFileSync(path.join(docsDir, 'dbms_complete_theory_notes.md'), 'utf8');
+const theoryLecturesPath = path.join(docsDir, 'dbms_complete_theory_notes_from_lectures_1_28.md');
+const theoryFallbackPath = path.join(docsDir, 'dbms_complete_theory_notes.md');
+const theoryFile = fs.existsSync(theoryLecturesPath) ? theoryLecturesPath : theoryFallbackPath;
+const theoryRaw = fs.readFileSync(theoryFile, 'utf8');
 const qbankRaw = fs.readFileSync(path.join(docsDir, 'dbms_question_bank_pyq.md'), 'utf8');
+console.log(`Using theory source: ${path.basename(theoryFile)}`);
 
 const theoryUnits = parseTheory(theoryRaw);
 const { qbankByUnit, pyq } = parseQuestionBankAndPyq(qbankRaw);
