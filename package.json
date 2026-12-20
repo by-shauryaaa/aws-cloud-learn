@@ -1,12 +1,12 @@
 {
-  "name": "aws-clf-c02-study-portal",
+  "name": "endsem-prep-portal",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
-    "generate-data": "node scripts/generate-data.mjs",
-    "predev": "node scripts/generate-data.mjs",
-    "prebuild": "node scripts/generate-data.mjs",
+    "generate-data": "node scripts/generate-data.mjs && node scripts/generate-dbms-data.mjs",
+    "predev": "node scripts/generate-data.mjs && node scripts/generate-dbms-data.mjs",
+    "prebuild": "node scripts/generate-data.mjs && node scripts/generate-dbms-data.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
@@ -14,15 +14,19 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "katex": "^0.19.1",
     "lucide-react": "^1.94.0",
     "mermaid": "^13.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",
+    "rehype-katex": "^7.0.1",
     "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
+    "@types/katex": "^0.16.8",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

@@ -275,3 +275,27 @@
   display: block;
   margin: 0 auto;
 }
+
+/* KaTeX math tuning for crisp Light/Dark mode & mobile horizontal scroll */
+.dbms-prose .katex {
+  font-size: 1.03em;
+  color: inherit;
+}
+
+.dbms-prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.5rem 0.25rem;
+  margin: 0.9rem 0;
+}
+
+.dbms-prose .katex .rule {
+  background-color: currentColor;
+  border-color: currentColor;
+}
+
+.dbms-prose h2 {
+  border-bottom: 0;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}

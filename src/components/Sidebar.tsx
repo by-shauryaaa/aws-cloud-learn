@@ -17,6 +17,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import type { StudyBlock, StudyDomain } from '../types';
+import { SubjectSwitcher, type ActiveSubject } from './SubjectSwitcher';
 
 export type ActiveRoute =
   | { view: 'block'; blockId: string }
@@ -37,6 +38,7 @@ interface SidebarProps {
   onCloseMobile: () => void;
   onNavigate: (route: ActiveRoute) => void;
   onToggleComplete: (blockId: string) => void;
+  onSwitchSubject?: (subject: ActiveSubject) => void;
 }
 
 export function Sidebar({
@@ -51,6 +53,7 @@ export function Sidebar({
   onCloseMobile,
   onNavigate,
   onToggleComplete,
+  onSwitchSubject,
 }: SidebarProps) {
   const [expandedDomains, setExpandedDomains] = useState<Record<string, boolean>>({
     'domain-1': true,
@@ -141,6 +144,20 @@ export function Sidebar({
             <X className="w-4 h-4" />
           </button>
         </div>
+
+        {/* Subject Switcher */}
+        {onSwitchSubject && (
+          <div className="mt-3">
+            <SubjectSwitcher
+              active="aws"
+              onSelect={(s) => {
+                onSwitchSubject(s);
+                onCloseMobile();
+              }}
+              compact
+            />
+          </div>
+        )}
 
         {/* Live Progress Bar */}
         <div className="mt-4">

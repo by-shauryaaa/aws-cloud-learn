@@ -1,4 +1,4 @@
-name: Deploy AWS CLF-C02 Study Portal to GitHub Pages
+name: Deploy Endsem Prep Portal to GitHub Pages
 
 on:
   push:
