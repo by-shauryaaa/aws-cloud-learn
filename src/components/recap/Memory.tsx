@@ -30,16 +30,19 @@ export function MemoryCard({
       style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)', boxShadow: 'var(--shadow-card)' }}
       aria-label={`Memory card for topic ${code}`}
     >
-      <header className="px-4 sm:px-5 py-3" style={{ backgroundColor: `var(--tint-${tint})` }}>
-        <div className="flex items-center gap-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.08em]" style={{ color: 'var(--text-secondary)' }}>
+      <header className="px-4 sm:px-5 pt-3.5 pb-3" style={{ backgroundColor: `var(--tint-${tint})` }}>
+        <div className="flex items-center gap-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.08em]" style={{ color: 'var(--text-secondary)' }}>
           <Brain className="w-3.5 h-3.5" />
-          At a glance · {code} {title}
+          At a glance · {code}
         </div>
-        <p className="mt-1 text-[0.95rem] leading-snug font-medium" style={{ color: 'var(--ink-strong)' }}>
+        <h3 className="font-display text-[1.2rem] leading-snug font-medium mt-0.5" style={{ color: 'var(--ink-strong)' }}>
+          {title}
+        </h3>
+        <p className="mt-1 text-[0.93rem] leading-snug" style={{ color: 'var(--ink-strong)' }}>
           {headline}
         </p>
       </header>
-      <div className="px-4 sm:px-5 py-3 text-[0.88rem] leading-relaxed space-y-2.5" style={{ color: 'var(--text-primary)' }}>
+      <div className="px-4 sm:px-5 py-4 text-[0.88rem] leading-relaxed space-y-3" style={{ color: 'var(--text-primary)' }}>
         {children}
         {mnemonic && <Mnemonic>{mnemonic}</Mnemonic>}
       </div>
@@ -64,9 +67,9 @@ export function Acronym({ letters }: { letters: Array<{ l: string; word: ReactNo
   return (
     <div className={`grid gap-2 ${letters.length >= 5 ? 'grid-cols-2 @2xl:grid-cols-3' : letters.length === 4 ? 'grid-cols-1 @md:grid-cols-2' : 'grid-cols-1 @md:grid-cols-3'}`}>
       {letters.map((x, i) => (
-        <div key={i} className="rounded-lg p-1.5 pr-2.5 flex gap-2 items-center" style={{ backgroundColor: `var(--tint-${x.tint})` }}>
+        <div key={i} className="rounded-lg p-2 pr-2.5 flex gap-2.5 items-center" style={{ backgroundColor: `var(--tint-${x.tint})` }}>
           <span
-            className="shrink-0 w-8 h-8 rounded-md flex items-center justify-center font-display text-[1.15rem] font-semibold"
+            className="shrink-0 w-9 h-9 rounded-md flex items-center justify-center font-display text-[1.3rem] font-semibold"
             style={{ backgroundColor: `var(--dot-${x.tint})`, color: 'var(--bg-surface)' }}
           >
             {x.l}
@@ -92,7 +95,7 @@ export function Acronym({ letters }: { letters: Array<{ l: string; word: ReactNo
 /* ------------------------------------------------------------------------- */
 export function Formula({ tex, caption, tint = 'violet' }: { tex: string; caption?: ReactNode; tint?: Tint }) {
   return (
-    <div className="rounded-lg px-3 py-1 text-center" style={{ backgroundColor: `var(--tint-${tint})` }}>
+    <div className="rounded-lg px-3 py-2 text-center" style={{ backgroundColor: `var(--tint-${tint})` }}>
       <div className="text-[1rem]" style={{ color: 'var(--ink-strong)' }}>
         <Tex block>{tex}</Tex>
       </div>
