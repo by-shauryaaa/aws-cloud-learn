@@ -85,7 +85,7 @@ export function Unit4Revision() {
         <StateDiagram />
       </RCard>
 
-      <RCard title="ACID — and who guarantees it" topics={['4.1']}>
+      <RCard title="ACID — and who guarantees it" topics={['4.2']}>
         <Tiles
           cols={2}
           items={[
@@ -97,7 +97,7 @@ export function Unit4Revision() {
         />
       </RCard>
 
-      <RCard title="Schedules — how many?" topics={['4.2']}>
+      <RCard title="Schedules — how many?" topics={['4.3']}>
         <Compare
           cols={[
             { title: 'Serial', tag: 'no interleaving', tint: 'green', points: [<><Tex>{'n!'}</Tex> orders for <Tex>{'n'}</Tex> transactions</>, 'Always consistent, slow'] },
@@ -111,7 +111,7 @@ export function Unit4Revision() {
         />
       </RCard>
 
-      <RCard title="5 concurrency problems" topics={['4.2']} wide>
+      <RCard title="5 concurrency problems" topics={['4.3']} wide>
         <Tiles
           cols={3}
           items={[
@@ -124,7 +124,7 @@ export function Unit4Revision() {
         />
       </RCard>
 
-      <RCard title="Recoverability hierarchy" topics={['4.2']}>
+      <RCard title="Recoverability hierarchy" topics={['4.3', '5.2']}>
         <Nested
           layers={[
             { label: 'Recoverable', note: 'Tj commits after the Ti it read from', tint: 'yellow' },
@@ -135,7 +135,7 @@ export function Unit4Revision() {
         />
       </RCard>
 
-      <RCard title="Conflict serializability" topics={['4.2']}>
+      <RCard title="Conflict serializability" topics={['4.4']}>
         <p className="mb-2">
           Two ops <B>conflict</B> if they are from different transactions, on the same item, and at least one is a <K>Write</K>.
         </p>
@@ -144,7 +144,7 @@ export function Unit4Revision() {
         <PrecedenceGraphs />
       </RCard>
 
-      <RCard title="View serializability" topics={['4.2']}>
+      <RCard title="View serializability" topics={['4.5']}>
         <p className="mb-2">Equivalent to a serial schedule if all three match:</p>
         <Tiles
           cols={3}
@@ -159,7 +159,7 @@ export function Unit4Revision() {
         </Hook>
       </RCard>
 
-      <RCard title="Locks & two-phase locking" topics={['4.3', '4.4']}>
+      <RCard title="Locks & two-phase locking" topics={['4.6', '4.7']}>
         <MiniTable
           head={['Held \\ Requested', 'S (read)', 'X (write)']}
           rows={[
@@ -180,7 +180,7 @@ export function Unit4Revision() {
         <Hook>Upgrade S → X only while growing; downgrade X → S only while shrinking.</Hook>
       </RCard>
 
-      <RCard title="Timestamp ordering (deadlock-free)" topics={['4.4']}>
+      <RCard title="Timestamp ordering (deadlock-free)" topics={['4.8']}>
         <p className="mb-2">
           Each item Q keeps <Tex>{'R\\text{-}ts(Q)'}</Tex> and <Tex>{'W\\text{-}ts(Q)'}</Tex>. Older txn = smaller TS.
         </p>

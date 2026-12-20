@@ -18,7 +18,7 @@ export function Unit3Revision() {
         />
       </RCard>
 
-      <RCard title="Armstrong's inference rules" topics={['3.1']}>
+      <RCard title="Armstrong's inference rules" topics={['3.2']}>
         <MiniTable
           head={['Rule', 'If …', 'then …']}
           rows={[
@@ -35,7 +35,7 @@ export function Unit3Revision() {
         </Hook>
       </RCard>
 
-      <RCard title="Attribute closure X⁺ → candidate keys" topics={['3.1', '3.2']} wide>
+      <RCard title="Attribute closure X⁺ → candidate keys" topics={['3.3']} wide>
         <div className="grid @2xl:grid-cols-2 gap-4">
           <div>
             <Label>Algorithm</Label>
@@ -79,7 +79,7 @@ export function Unit3Revision() {
         </div>
       </RCard>
 
-      <RCard title="FD equivalence & minimal cover" topics={['3.2']}>
+      <RCard title="FD equivalence & minimal cover" topics={['3.4']}>
         <p className="mb-2">
           <Tex>{'F_1 \\equiv F_2'}</Tex> when every FD of <Tex>{'F_1'}</Tex> follows from <Tex>{'F_2'}</Tex> <B>and</B> vice versa.
         </p>
@@ -96,7 +96,7 @@ export function Unit3Revision() {
         />
       </RCard>
 
-      <RCard title="Why normalize? Anomalies" topics={['3.3']}>
+      <RCard title="Why normalize? Anomalies" topics={['3.5']}>
         <Tiles
           cols={3}
           items={[
@@ -109,7 +109,7 @@ export function Unit3Revision() {
         <Chips items={['5NF ⊂ 4NF ⊂ BCNF ⊂ 3NF ⊂ 2NF ⊂ 1NF']} tint="yellow" />
       </RCard>
 
-      <RCard title="Normal forms — each adds one rule" topics={['3.3', '3.5']} wide>
+      <RCard title="Normal forms — each adds one rule" topics={['3.5', '3.6', '3.8']} wide>
         <div className="grid @2xl:grid-cols-[1.1fr_1fr] gap-4">
           <Ladder
             steps={[
@@ -140,7 +140,7 @@ export function Unit3Revision() {
         </div>
       </RCard>
 
-      <RCard title="Good decomposition" topics={['3.4']} wide>
+      <RCard title="Good decomposition" topics={['3.7']} wide>
         <Compare
           cols={[
             {

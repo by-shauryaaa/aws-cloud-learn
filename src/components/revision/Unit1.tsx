@@ -146,7 +146,7 @@ export function Unit1Revision() {
         />
       </RCard>
 
-      <RCard title="5 components of a DBMS" topics={['1.2']}>
+      <RCard title="5 components of a DBMS" topics={['1.5']}>
         <Tiles
           cols={2}
           items={[
@@ -175,7 +175,7 @@ export function Unit1Revision() {
         <TierDiagram />
       </RCard>
 
-      <RCard title="3-level (3-schema) architecture & data independence" topics={['1.2', '1.3']} wide>
+      <RCard title="3-level (3-schema) architecture & data independence" topics={['1.2', '1.4']} wide>
         <div className="grid @2xl:grid-cols-[1.4fr_1fr] gap-4 items-center">
           <ThreeSchema />
           <Compare
@@ -187,7 +187,7 @@ export function Unit1Revision() {
         </div>
       </RCard>
 
-      <RCard title="Overall DBMS structure" topics={['1.2']} wide>
+      <RCard title="Overall DBMS structure" topics={['1.5']} wide>
         <div className="grid @lg:grid-cols-3 gap-2">
           <div className="rounded-xl p-2.5" style={{ backgroundColor: 'var(--tint-blue)' }}>
             <div className="ui-eyebrow mb-1.5">DBA</div>
@@ -218,7 +218,7 @@ export function Unit1Revision() {
         </div>
       </RCard>
 
-      <RCard title="ER notation at a glance" topics={['1.4', '1.5']} wide>
+      <RCard title="ER notation at a glance" topics={['1.6', '1.7']} wide>
         <div className="grid @2xl:grid-cols-[1.5fr_1fr] gap-4">
           <ErLegend />
           <div>
@@ -239,7 +239,7 @@ export function Unit1Revision() {
         </div>
       </RCard>
 
-      <RCard title="Extended ER (EER)" topics={['1.6']}>
+      <RCard title="Extended ER (EER)" topics={['1.8']}>
         <IsaDiagram />
         <Tiles
           cols={2}
@@ -250,7 +250,7 @@ export function Unit1Revision() {
         />
       </RCard>
 
-      <RCard title="ER → tables: quick count" topics={['1.7']}>
+      <RCard title="ER → tables: quick count" topics={['1.9']}>
         <MiniTable
           head={['ER construct', 'Tables', 'Rule']}
           rows={[

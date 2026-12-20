@@ -4,6 +4,8 @@ import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import type { Components } from 'react-markdown';
+import { AlertTriangle, ArrowDown, BookOpen, Lightbulb, ListChecks, PenLine, Star } from 'lucide-react';
+import type { Tint } from '../lib/palette';
 import { DbmsDiagram } from './DbmsDiagrams';
 import { SqlCodeBlock } from './SqlCodeBlock';
 
@@ -67,21 +69,159 @@ interface DbmsMarkdownContentProps {
   className?: string;
 }
 
+/* ------------------------------------------------------------------------- */
+/* Revision-style blocks inside markdown                                     */
+/*   > [!METHOD] Title      → "How to solve" box (also EXAM, DEF, TIP, TRAP)  */
+/*   ```tiles  Term :: def {tint}                                            */
+/*   ```steps  one step per line                                             */
+/* ------------------------------------------------------------------------- */
+type CalloutKind = 'METHOD' | 'EXAM' | 'DEF' | 'TIP' | 'TRAP' | 'PYQ';
+
+const CALLOUTS: Record<CalloutKind, { label: string; tint: Tint; Icon: typeof ListChecks }> = {
+  METHOD: { label: 'How to solve this type', tint: 'violet', Icon: ListChecks },
+  EXAM: { label: 'Write it like this in the exam', tint: 'green', Icon: PenLine },
+  DEF: { label: 'Definition — write this', tint: 'blue', Icon: BookOpen },
+  TIP: { label: 'Memory hook', tint: 'yellow', Icon: Lightbulb },
+  TRAP: { label: 'Common mistake', tint: 'pink', Icon: AlertTriangle },
+  PYQ: { label: 'Asked in the last paper', tint: 'peach', Icon: Star },
+};
+
+type Segment =
+  | { type: 'diagram'; id: string }
+  | { type: 'markdown'; content: string }
+  | { type: 'callout'; kind: CalloutKind; title: string; content: string };
+
+function splitSegments(markdown: string): Segment[] {
+  const out: Segment[] = [];
+  const lines = markdown.split('\n');
+  let buf: string[] = [];
+  let inFence = false;
+  const flush = () => {
+    const text = replaceOuterJoinTokens(buf.join('\n'));
+    if (text.trim()) out.push({ type: 'markdown', content: text });
+    buf = [];
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (/^\s*```/.test(line)) inFence = !inFence;
+    if (!inFence) {
+      const d = line.trim().match(/^\{\{DIAGRAM:([a-z0-9-]+)\}\}$/);
+      if (d) {
+        flush();
+        out.push({ type: 'diagram', id: d[1] });
+        continue;
+      }
+      const c = line.match(/^>\s*\[!(METHOD|EXAM|DEF|TIP|TRAP|PYQ)\]\s*(.*)$/);
+      if (c) {
+        flush();
+        const body: string[] = [];
+        let j = i + 1;
+        while (j < lines.length && /^>/.test(lines[j])) {
+          body.push(lines[j].replace(/^>\s?/, ''));
+          j++;
+        }
+        out.push({ type: 'callout', kind: c[1] as CalloutKind, title: c[2].trim(), content: replaceOuterJoinTokens(body.join('\n')) });
+        i = j - 1;
+        continue;
+      }
+    }
+    buf.push(line);
+  }
+  flush();
+  return out;
+}
+
+const TINTS: Tint[] = ['green', 'violet', 'yellow', 'peach', 'pink', 'blue', 'orange'];
+
+function InlineMd({ text }: { text: string }) {
+  return (
+    <ReactMarkdown
+      remarkPlugins={[remarkGfm, remarkMath]}
+      rehypePlugins={[[rehypeKatex, { strict: 'ignore', throwOnError: false }]]}
+      components={{ p: ({ children }) => <>{children}</> }}
+    >
+      {text}
+    </ReactMarkdown>
+  );
+}
+
+/** ```tiles  — "Term :: definition {tint}" per line, optional first line "@cols 3" */
+function MdTiles({ raw }: { raw: string }) {
+  let cols = 2;
+  const items = raw
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .filter((l) => {
+      const m = l.match(/^@cols\s+(\d)/);
+      if (m) cols = Number(m[1]);
+      return !m;
+    })
+    .map((l) => {
+      let tint: Tint | undefined;
+      const tm = l.match(/\s*\{(\w+)\}\s*$/);
+      if (tm && TINTS.includes(tm[1] as Tint)) {
+        tint = tm[1] as Tint;
+        l = l.slice(0, tm.index);
+      }
+      const [term, ...rest] = l.split('::');
+      return { term: term.trim(), def: rest.join('::').trim(), tint };
+    });
+  const grid = cols >= 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : cols === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2';
+  return (
+    <div className={`not-prose my-4 grid grid-cols-1 gap-2 ${grid}`}>
+      {items.map((t, i) => (
+        <div key={i} className="rounded-xl px-3.5 py-2.5" style={{ backgroundColor: t.tint ? `var(--tint-${t.tint})` : 'var(--bg-surface-alt)' }}>
+          <div className="font-semibold text-[0.92em]" style={{ color: 'var(--ink-strong)' }}>
+            <InlineMd text={t.term} />
+          </div>
+          {t.def && (
+            <div className="text-[0.86em] mt-0.5 leading-snug" style={{ color: 'var(--text-secondary)' }}>
+              <InlineMd text={t.def} />
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** ```steps — one step per line, optional first line "@tint violet" */
+function MdSteps({ raw }: { raw: string }) {
+  let tint: Tint = 'blue';
+  const steps = raw
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .filter((l) => {
+      const m = l.match(/^@tint\s+(\w+)/);
+      if (m && TINTS.includes(m[1] as Tint)) tint = m[1] as Tint;
+      return !m;
+    });
+  return (
+    <ol className="not-prose my-4 flex flex-col items-start gap-1">
+      {steps.map((s, i) => (
+        <li key={i} className="flex flex-col items-start gap-1">
+          <span className="inline-flex items-start gap-2 rounded-lg px-3 py-1.5 text-[0.92em]" style={{ backgroundColor: `var(--tint-${tint})`, color: 'var(--ink-strong)' }}>
+            <span
+              className="mt-[0.15em] inline-flex items-center justify-center w-[19px] h-[19px] shrink-0 rounded-full text-[0.72em] font-bold"
+              style={{ backgroundColor: `var(--dot-${tint})`, color: 'var(--bg-surface)' }}
+            >
+              {i + 1}
+            </span>
+            <span>
+              <InlineMd text={s} />
+            </span>
+          </span>
+          {i < steps.length - 1 && <ArrowDown className="w-3.5 h-3.5 ml-3.5" style={{ color: 'var(--text-muted)' }} aria-hidden="true" />}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function DbmsMarkdownContent({ markdown, className = '' }: DbmsMarkdownContentProps) {
-  // Split around {{DIAGRAM:<id>}} markers so SVGs mount cleanly outside <p> tags
-  const segments = useMemo(() => {
-    const raw = markdown.split(/(\{\{DIAGRAM:[a-z0-9-]+\}\})/g);
-    return raw
-      .map((s) => {
-        const m = s.match(/^\{\{DIAGRAM:([a-z0-9-]+)\}\}$/);
-        if (m) return { type: 'diagram' as const, id: m[1] };
-        const prepared = replaceOuterJoinTokens(s);
-        return prepared.trim() ? { type: 'markdown' as const, content: prepared } : null;
-      })
-      .filter(Boolean) as Array<
-      { type: 'diagram'; id: string } | { type: 'markdown'; content: string }
-    >;
-  }, [markdown]);
+  const segments = useMemo(() => splitSegments(markdown), [markdown]);
 
   const components: Components = useMemo(
     () => ({
@@ -131,6 +271,8 @@ export function DbmsMarkdownContent({ markdown, className = '' }: DbmsMarkdownCo
           const langMatch = /language-([a-zA-Z0-9]+)/.exec(props.className || '');
           const lang = langMatch ? langMatch[1].toLowerCase() : '';
           const rawCode = String(props.children ?? '');
+          if (lang === 'tiles') return <MdTiles raw={rawCode} />;
+          if (lang === 'steps') return <MdSteps raw={rawCode} />;
           if (lang === 'sql' || lang === 'plsql') {
             return (
               <SqlCodeBlock
@@ -211,22 +353,43 @@ export function DbmsMarkdownContent({ markdown, className = '' }: DbmsMarkdownCo
     []
   );
 
+  const renderMd = (content: string, key: string | number) => (
+    <ReactMarkdown
+      key={key}
+      remarkPlugins={[remarkGfm, remarkMath]}
+      rehypePlugins={[[rehypeKatex, { strict: 'ignore', throwOnError: false }]]}
+      components={components}
+    >
+      {content}
+    </ReactMarkdown>
+  );
+
   return (
     <div className={`doc-prose dbms-prose ${className}`}>
-      {segments.map((seg, idx) =>
-        seg.type === 'diagram' ? (
-          <DbmsDiagram key={`${seg.id}-${idx}`} id={seg.id} />
-        ) : (
-          <ReactMarkdown
+      {segments.map((seg, idx) => {
+        if (seg.type === 'diagram') return <DbmsDiagram key={`${seg.id}-${idx}`} id={seg.id} />;
+        if (seg.type === 'markdown') return renderMd(seg.content, idx);
+        const meta = CALLOUTS[seg.kind];
+        const Icon = meta.Icon;
+        return (
+          <aside
             key={idx}
-            remarkPlugins={[remarkGfm, remarkMath]}
-            rehypePlugins={[[rehypeKatex, { strict: 'ignore', throwOnError: false }]]}
-            components={components}
+            className="dbms-callout my-5 rounded-2xl px-4 sm:px-5 py-3.5"
+            style={{ backgroundColor: `var(--tint-${meta.tint})`, borderLeft: `4px solid var(--dot-${meta.tint})` }}
           >
-            {seg.content}
-          </ReactMarkdown>
-        )
-      )}
+            <div className="flex items-center gap-2 mb-1.5" style={{ color: `var(--dot-${meta.tint})` }}>
+              <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="text-[0.72em] font-bold uppercase tracking-wider">{meta.label}</span>
+            </div>
+            {seg.title && (
+              <div className="font-semibold mb-1.5" style={{ color: 'var(--ink-strong)' }}>
+                <InlineMd text={seg.title} />
+              </div>
+            )}
+            {seg.content.trim() && renderMd(seg.content, `c-${idx}`)}
+          </aside>
+        );
+      })}
     </div>
   );
 }

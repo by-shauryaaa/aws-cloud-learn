@@ -126,7 +126,7 @@ export function Unit2Revision() {
         <RelationAnatomy />
       </RCard>
 
-      <RCard title="Keys — from widest to narrowest" topics={['2.1']}>
+      <RCard title="Keys — from widest to narrowest" topics={['2.2']}>
         <Nested
           layers={[
             { label: 'Super key', note: 'any set that uniquely identifies a row', tint: 'blue' },
@@ -166,7 +166,7 @@ export function Unit2Revision() {
         />
       </RCard>
 
-      <RCard title="Integrity constraints" topics={['2.2']}>
+      <RCard title="Integrity constraints" topics={['2.3']}>
         <Tiles
           cols={2}
           items={[
@@ -180,7 +180,7 @@ export function Unit2Revision() {
         <Chips items={['NO ACTION — block it', 'CASCADE — delete children', 'SET NULL — clear the FK']} tint="blue" />
       </RCard>
 
-      <RCard title="Relational algebra" topics={['2.3', '2.4']}>
+      <RCard title="Relational algebra" topics={['2.4', '2.5', '2.6']}>
         <SelectProject />
         <MiniTable
           head={['Operator', 'Symbol', 'Result']}
@@ -194,7 +194,7 @@ export function Unit2Revision() {
         <Hook>π removes duplicate rows — it returns a set.</Hook>
       </RCard>
 
-      <RCard title="SQL command families" topics={['2.5']}>
+      <RCard title="SQL command families" topics={['2.7']}>
         <Tiles
           cols={2}
           items={[
@@ -207,7 +207,7 @@ export function Unit2Revision() {
         />
       </RCard>
 
-      <RCard title="How SQL actually runs a query" topics={['2.6']} wide>
+      <RCard title="How SQL actually runs a query" topics={['2.8']} wide>
         <Flow numbered tint="violet" steps={['FROM', 'JOIN', 'WHERE', 'GROUP BY', 'HAVING', 'SELECT', 'DISTINCT', 'ORDER BY', 'LIMIT']} />
         <div className="mt-3">
           <Compare
@@ -219,7 +219,7 @@ export function Unit2Revision() {
         </div>
       </RCard>
 
-      <RCard title="Aggregates & set operations" topics={['2.6']}>
+      <RCard title="Aggregates & set operations" topics={['2.8', '2.9']}>
         <Chips items={[<><K>COUNT(*)</K> counts NULL rows</>, <><K>COUNT(col)</K> skips NULLs</>, 'SUM', 'AVG', 'MAX', 'MIN']} tint="green" />
         <div className="mt-3">
           <Venns />
@@ -229,7 +229,7 @@ export function Unit2Revision() {
         </Hook>
       </RCard>
 
-      <RCard title="Subqueries & views" topics={['2.6']}>
+      <RCard title="Subqueries & views" topics={['2.10']}>
         <Tiles
           cols={2}
           items={[

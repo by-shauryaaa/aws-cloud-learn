@@ -117,7 +117,7 @@ export function Unit5Revision() {
         </div>
       </RCard>
 
-      <RCard title="Log-based recovery & WAL" topics={['5.2']}>
+      <RCard title="Log-based recovery & WAL" topics={['5.3']}>
         <Label>Log records</Label>
         <Chips items={[<K key="1">&lt;START T&gt;</K>, <K key="2">&lt;T, X, old, new&gt;</K>, <K key="3">&lt;COMMIT T&gt;</K>, <K key="4">&lt;ABORT T&gt;</K>, <K key="5">&lt;CHECKPOINT&gt;</K>]} />
         <Label>Write-ahead logging</Label>
@@ -132,7 +132,7 @@ export function Unit5Revision() {
         </div>
       </RCard>
 
-      <RCard title="Checkpoints: what happens after a crash" topics={['5.2']} wide>
+      <RCard title="Checkpoints: what happens after a crash" topics={['5.3']} wide>
         <div className="grid @2xl:grid-cols-[1.5fr_1fr] gap-4 items-center">
           <CheckpointTimeline />
           <div>
@@ -148,7 +148,7 @@ export function Unit5Revision() {
         </div>
       </RCard>
 
-      <RCard title="Shadow paging" topics={['5.3']}>
+      <RCard title="Shadow paging" topics={['5.4']}>
         <ShadowPaging />
         <Tiles
           cols={2}
@@ -159,14 +159,14 @@ export function Unit5Revision() {
         />
       </RCard>
 
-      <RCard title="ARIES in three passes" topics={['5.3']}>
+      <RCard title="ARIES in three passes" topics={['5.5']}>
         <AriesPasses />
         <Hook>
           <B>CLRs</B> (compensation log records) make UNDO restartable if the system crashes again during recovery.
         </Hook>
       </RCard>
 
-      <RCard title="Deadlock" topics={['5.4']} wide>
+      <RCard title="Deadlock" topics={['5.6']} wide>
         <div className="grid @2xl:grid-cols-[auto_1fr_1.2fr] gap-4 items-start">
           <WaitForGraph />
           <div>
@@ -197,7 +197,7 @@ export function Unit5Revision() {
         </div>
       </RCard>
 
-      <RCard title="PL/SQL essentials" topics={['5.5']} wide>
+      <RCard title="PL/SQL essentials" topics={['5.7', '5.8', '5.9', '5.10']} wide>
         <div className="grid @2xl:grid-cols-3 gap-4">
           <div>
             <Label>Block structure</Label>
@@ -245,7 +245,7 @@ export function Unit5Revision() {
         </div>
       </RCard>
 
-      <RCard title="Indexing" topics={['5.5']}>
+      <RCard title="Indexing" topics={['5.11']}>
         <MiniTable
           head={['Index', 'Use when']}
           rows={[
@@ -258,7 +258,7 @@ export function Unit5Revision() {
         <Hook>Indexes speed up SELECT but slightly slow down INSERT / UPDATE / DELETE.</Hook>
       </RCard>
 
-      <RCard title="Case study: Azure SQL" topics={['5.5']}>
+      <RCard title="Case study: Azure SQL" topics={['5.12']}>
         <Label>Deployment models</Label>
         <Tiles
           cols={3}

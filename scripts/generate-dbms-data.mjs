@@ -155,60 +155,6 @@ function parseTheory(rawText) {
 
       body = replaceAsciiDiagrams(body, 'theory');
 
-      // Append crisp ER Notations diagram in 1.4 right after the symbols table
-      if (code === '1.4' && !body.includes('{{DIAGRAM:er-notations}}')) {
-        body = body.replace(
-          '### Entity Types: Strong vs Weak',
-          '{{DIAGRAM:er-notations}}\n\n### Entity Types: Strong vs Weak'
-        );
-      }
-
-      // Append a crisp Generalization/Specialization visual diagram right after the table in 1.6
-      if (code === '1.6' && !body.includes('{{DIAGRAM:gen-spec}}')) {
-        body = body.replace(
-          '### Aggregation',
-          '{{DIAGRAM:gen-spec}}\n\n### Aggregation'
-        );
-      }
-
-      // Render Topic 2.4 Relational Algebra patterns (both Lecture 12 & legacy versions) with clean KaTeX math
-      if (code === '2.4' && body.includes('σ_{Marks>80}(STUDENT)')) {
-        body = [
-          '- **Select rows:**',
-          '  $$\\sigma_{\\text{Marks}>80}(\\text{STUDENT})$$',
-          '- **Select with AND:**',
-          '  $$\\sigma_{\\text{Marks}>80 \\land \\text{Course}=\\text{\'BCA\'}}(\\text{STUDENT})$$',
-          '- **Project columns:**',
-          '  $$\\pi_{\\text{Name}, \\text{Course}}(\\text{STUDENT})$$',
-          '- **Combine Select + Project:**',
-          '  $$\\pi_{\\text{Name}}(\\sigma_{\\text{Marks}>80}(\\text{STUDENT}))$$',
-          '- **Join + Select + Project:**',
-          '  $$\\pi_{\\text{Name}}(\\sigma_{\\text{Dept\\_Name}=\\text{\'Computer\'}}(\\text{STUDENT} \\bowtie_{\\text{STUDENT.Dept\\_ID}=\\text{DEPARTMENT.Dept\\_ID}} \\text{DEPARTMENT}))$$',
-          '- **Division ("ALL" queries):**',
-          '  $$\\text{ENROLLMENT} \\div \\text{REQUIRED\\_COURSE}$$',
-        ].join('\n');
-      } else if (code === '2.4' && body.includes('_{E#} G_{SUM(Hours)}')) {
-        body = [
-          '1. **Filter rows & pick columns:**',
-          '   $$\\pi_{\\text{Name}}(\\sigma_{\\text{City}=\\text{\'Mumbai\'} \\land \\text{Salary}=50000}(\\text{Emp}))$$',
-          '',
-          '2. **Range filter:**',
-          '   $$\\pi_{D\\#}(\\sigma_{\\text{Budget} \\ge 100000 \\land \\text{Budget} \\le 500000}(\\text{Dep}))$$',
-          '',
-          '3. **OR condition:**',
-          '   $$\\pi_{D\\#}(\\sigma_{\\text{Location}=\\text{\'DELHI\'} \\lor \\text{Location}=\\text{\'CHENNAI\'}}(\\text{Dep}))$$',
-          '',
-          '4. **Join + Filter + Project:**',
-          '   $$\\pi_{S.\\text{Name}}(\\sigma_{B.\\text{Publisher}=\\text{\'ABC\'}}(\\text{Student} \\bowtie \\text{Issue} \\bowtie \\text{Book}))$$',
-          '',
-          '5. **Maximum value (without aggregates):**',
-          '   $$\\pi_{\\text{DNAME}}(\\text{Dep}) - \\pi_{D_1.\\text{DNAME}}(\\sigma_{D_1.\\text{Budget} < D_2.\\text{Budget}}(\\rho_{D_1}(\\text{Dep}) \\times \\rho_{D_2}(\\text{Dep})))$$',
-          '',
-          '6. **Grouping / Aggregation (Extended RA):**',
-          '   $${}_{E\\#}\\mathcal{G}_{\\text{SUM}(\\text{Hours})}(\\text{Emp\\_Dep})$$',
-        ].join('\n');
-      }
-
       // Clean minor trailing separator lines left at end of topic
       body = body.replace(/\n+---\s*$/g, '').trim();
 
@@ -293,25 +239,15 @@ function parseQuestionBankAndPyq(rawText) {
         // Extract question number prefix (e.g. "1.", "4 & 5.", "Q1.", "2, 3 & 4.", "Q2 & Q7.")
         let numberLabel = `${idx + 1}`;
         let questionText = withoutTag;
-        const numMatch = withoutTag.match(/^((?:Q?\d+)(?:\s*(?:,|&)\s*Q?\d+)*)\.\s+([\s\S]+)$/);
+        const numMatch = withoutTag.match(
+          /^((?:PYQ\s+)?(?:Q?\d+(?:\([a-z]\))?)(?:\s*(?:,|&)\s*Q?\d+(?:\([a-z]\))?)*)\.\s+([\s\S]+)$/
+        );
         if (numMatch) {
           numberLabel = numMatch[1].trim();
           questionText = numMatch[2].trim();
         }
 
         ansMarkdown = replaceAsciiDiagrams(ansMarkdown, 'qbank');
-
-        // Add crisp Precedence Graph SVG for Unit 4 Long Q3/6/7
-        if (
-          unitNumber === 4 &&
-          sectionCode === 'B' &&
-          questionText.includes('R1(X), R2(X), R2(Y), W2(Y), R1(Y), W1(X)')
-        ) {
-          ansMarkdown = ansMarkdown.replace(
-            '* **Precedence Graph:** `T2 ───→ T1` (**No cycle!**)',
-            '* **Precedence Graph:** `T2 ───→ T1` (**No cycle!**)\n\n{{DIAGRAM:precedence-t2-t1}}'
-          );
-        }
 
         const id = `u${unitNumber}-s${sectionCode.toLowerCase()}-${idx + 1}`;
         return {
@@ -497,12 +433,24 @@ function parseQuestionBankAndPyq(rawText) {
   };
 }
 
-const theoryLecturesPath = path.join(docsDir, 'dbms_complete_theory_notes_from_lectures_1_28.md');
-const theoryFallbackPath = path.join(docsDir, 'dbms_complete_theory_notes.md');
-const theoryFile = fs.existsSync(theoryLecturesPath) ? theoryLecturesPath : theoryFallbackPath;
-const theoryRaw = fs.readFileSync(theoryFile, 'utf8');
-const qbankRaw = fs.readFileSync(path.join(docsDir, 'dbms_question_bank_pyq.md'), 'utf8');
-console.log(`Using theory source: ${path.basename(theoryFile)}`);
+// Study guide source: docs/dbms_guide/unit-N.md (theory topics, then
+// "<!-- QUESTION BANK -->", then that unit's solved questions) + pyq.md
+const guideDir = path.join(docsDir, 'dbms_guide');
+const unitFiles = fs
+  .readdirSync(guideDir)
+  .filter((f) => /^unit-\d+\.md$/.test(f))
+  .sort((a, b) => parseInt(a.match(/\d+/)[0], 10) - parseInt(b.match(/\d+/)[0], 10));
+const theoryParts = [];
+const qbankParts = [];
+for (const f of unitFiles) {
+  const raw = fs.readFileSync(path.join(guideDir, f), 'utf8').replace(/\r\n/g, '\n');
+  const [theory, qbank = ''] = raw.split(/^<!-- QUESTION BANK -->\s*$/m);
+  theoryParts.push(theory.trim());
+  if (qbank.trim()) qbankParts.push(qbank.trim());
+}
+const theoryRaw = theoryParts.join('\n\n');
+const qbankRaw = `${qbankParts.join('\n\n')}\n\n${fs.readFileSync(path.join(guideDir, 'pyq.md'), 'utf8')}`;
+console.log(`Using study guide: ${unitFiles.join(', ')} + pyq.md`);
 
 const theoryUnits = parseTheory(theoryRaw);
 const { qbankByUnit, pyq } = parseQuestionBankAndPyq(qbankRaw);
