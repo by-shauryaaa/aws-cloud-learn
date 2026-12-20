@@ -263,6 +263,38 @@ export function Unit1Revision() {
           ]}
         />
       </RCard>
+
+      <RCard title="Use cases: Banking & NHL" topics={['1.10']} wide>
+        <Label>Any ER question in 5 moves</Label>
+        <Flow numbered tint="green" steps={['Nouns → entities', 'Key + 2–3 attributes', 'Verbs → relationships + 1/N/M', 'Total = double line, add a weak entity', 'Write 2–3 assumptions']} />
+        <div className="grid @2xl:grid-cols-2 gap-4 mt-3">
+          <div>
+            <Label>Banking</Label>
+            <MiniTable
+              head={['Relationship', 'Ratio']}
+              rows={[
+                ['Customer – Depositor – Account', 'M:N'],
+                ['Customer – Borrower – Loan', 'M:N'],
+                ['Account / Loan – Branch', 'N:1'],
+                ['Loan – Payment (weak)', '1:N'],
+              ]}
+            />
+          </div>
+          <div>
+            <Label>National Hockey League</Label>
+            <MiniTable
+              head={['Relationship', 'Ratio']}
+              rows={[
+                ['Team – Player (total)', '1:N'],
+                ['Team – Coach', '1:1'],
+                ['Team – Game (home / visitor roles)', '1:N ×2'],
+                ['Player – Game (goals)', 'M:N'],
+              ]}
+            />
+          </div>
+        </div>
+        <Hook>M:N becomes its own table (Depositor, Borrower, Plays_In); weak Payment takes Loan_No into its key.</Hook>
+      </RCard>
     </>
   );
 }

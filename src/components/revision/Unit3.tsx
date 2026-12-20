@@ -1,4 +1,4 @@
-import { B, Chips, Compare, Flow, Hook, Label, Ladder, MiniTable, RCard, Tex, Tiles } from './Visuals';
+import { B, Chips, Compare, Flow, Hook, K, Label, Ladder, MiniTable, RCard, Tex, Tiles } from './Visuals';
 
 export function Unit3Revision() {
   return (
@@ -164,6 +164,23 @@ export function Unit3Revision() {
             },
           ]}
         />
+      </RCard>
+
+      <RCard title="Case study: table → 3NF" topics={['3.9']} wide>
+        <Flow
+          numbered
+          tint="yellow"
+          steps={['Write the FDs', '1NF: one value per cell', 'Find the key', '2NF: move part-key FDs out', '3NF: move non-key → non-key FDs out', 'Underline PKs, mark FKs']}
+        />
+        <Label>Order example</Label>
+        <Ladder
+          steps={[
+            { label: '1NF', rule: <>ORDER_INFO, key <K>(Order_ID, Product_ID)</K></>, tint: 'pink' },
+            { label: '2NF', rule: <>ORDER · PRODUCT · ORDER_LINE(Order_ID, Product_ID, Qty)</>, tint: 'yellow' },
+            { label: '3NF', rule: <>ORDER(Order_ID, Date, Cust_ID) + CUSTOMER(Cust_ID, Name, City)</>, tint: 'green' },
+          ]}
+        />
+        <Hook>Each step removes one kind of dependency — say which one in your answer.</Hook>
       </RCard>
     </>
   );

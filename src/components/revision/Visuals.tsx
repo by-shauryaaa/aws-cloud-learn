@@ -8,6 +8,9 @@ import type { Tint } from '../../lib/palette';
 /* ------------------------------------------------------------------------- */
 export const RevisionNav = createContext<(topicId: string) => void>(() => {});
 
+/** When set to a topic id, only cards tagged with that topic render (topic-page recap). */
+export const RevisionFilter = createContext<string | null>(null);
+
 /* ------------------------------------------------------------------------- */
 /* Inline math                                                               */
 /* ------------------------------------------------------------------------- */
@@ -47,6 +50,9 @@ interface RCardProps {
 
 export function RCard({ title, topics = [], wide = false, tint, children }: RCardProps) {
   const open = useContext(RevisionNav);
+  const filter = useContext(RevisionFilter);
+  if (filter && !topics.includes(filter)) return null;
+  const links = filter ? topics.filter((t) => t !== filter) : topics;
   return (
     <section
       className={`@container rounded-2xl border p-4 sm:p-5 flex flex-col min-w-0 mb-4 break-inside-avoid ${wide ? 'xl:[column-span:all]' : ''}`}
@@ -60,9 +66,9 @@ export function RCard({ title, topics = [], wide = false, tint, children }: RCar
         <h3 className="font-display text-[1.22rem] leading-snug font-medium" style={{ color: 'var(--ink-strong)' }}>
           {title}
         </h3>
-        {topics.length > 0 && (
+        {links.length > 0 && (
           <div className="flex gap-1 shrink-0">
-            {topics.map((t) => (
+            {links.map((t) => (
               <button
                 key={t}
                 type="button"

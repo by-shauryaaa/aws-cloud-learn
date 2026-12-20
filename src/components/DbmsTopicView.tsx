@@ -5,6 +5,7 @@ import { UNIT_TINTS } from '../lib/palette';
 import { splitTopicTitle, type FlatTopic } from '../lib/dbms';
 import { DbmsMarkdownContent } from './DbmsMarkdownContent';
 import { DbmsQuestionCard } from './DbmsQuestionCard';
+import { TopicRecap } from './revision/TopicRecap';
 import { MasteryBadge } from './MasteryPill';
 import { NavCard } from './DbmsUnitView';
 import { Dot, PageHeader } from './ui/Shell';
@@ -168,6 +169,8 @@ export function DbmsTopicView({
       </section>
     ) : null;
 
+  const recapSection = <TopicRecap topicId={topic.code} onOpenTopic={onOpenTopic} />;
+
   const prevLabel = prev ? `${prev.topic.code} ${splitTopicTitle(prev.topic.title).title}` : '';
   const nextLabel = next ? `${next.topic.code} ${splitTopicTitle(next.topic.title).title}` : '';
 
@@ -204,6 +207,7 @@ export function DbmsTopicView({
         shortcuts="Esc exit · G got it · S shaky · [ previous · ] next"
       >
         <DbmsMarkdownContent markdown={topic.markdown} className="focus-prose" />
+        {recapSection}
         {questionSection}
       </FocusLayout>
     );
@@ -247,6 +251,8 @@ export function DbmsTopicView({
       <div className="ui-card p-5 sm:p-8">
         <DbmsMarkdownContent markdown={topic.markdown} />
       </div>
+
+      {recapSection}
 
       {questionSection}
 

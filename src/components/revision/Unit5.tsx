@@ -197,52 +197,65 @@ export function Unit5Revision() {
         </div>
       </RCard>
 
-      <RCard title="PL/SQL essentials" topics={['5.7', '5.8', '5.9', '5.10']} wide>
-        <div className="grid @2xl:grid-cols-3 gap-4">
-          <div>
-            <Label>Block structure</Label>
-            <div className="space-y-1 font-mono text-[0.82rem]">
-              {[
-                ['DECLARE', 'optional', 'blue'],
-                ['BEGIN', 'required', 'green'],
-                ['EXCEPTION', 'optional', 'blue'],
-                ['END;', 'required', 'green'],
-              ].map(([k, tag, tint], i) => (
-                <div key={k} className="flex items-center justify-between rounded-lg px-2.5 py-1.5" style={{ backgroundColor: `var(--tint-${tint})`, marginLeft: i === 1 || i === 2 ? 12 : 0 }}>
-                  <span style={{ color: 'var(--ink-strong)', fontWeight: 700 }}>{k}</span>
-                  <span className="font-sans text-[0.72rem]" style={{ color: 'var(--text-secondary)' }}>{tag}</span>
-                </div>
-              ))}
+      <RCard title="PL/SQL block" topics={['5.7']}>
+        <Label>Block structure</Label>
+        <div className="space-y-1 font-mono text-[0.82rem]">
+          {[
+            ['DECLARE', 'optional', 'blue'],
+            ['BEGIN', 'required', 'green'],
+            ['EXCEPTION', 'optional', 'blue'],
+            ['END;', 'required', 'green'],
+          ].map(([k, tag, tint], i) => (
+            <div key={k} className="flex items-center justify-between rounded-lg px-2.5 py-1.5" style={{ backgroundColor: `var(--tint-${tint})`, marginLeft: i === 1 || i === 2 ? 12 : 0 }}>
+              <span style={{ color: 'var(--ink-strong)', fontWeight: 700 }}>{k}</span>
+              <span className="font-sans text-[0.72rem]" style={{ color: 'var(--text-secondary)' }}>{tag}</span>
             </div>
-            <p className="text-[0.82rem] mt-2">
-              DDL needs <K>EXECUTE IMMEDIATE</K>; DML and <K>SELECT INTO</K> run directly.
-            </p>
-          </div>
-          <div>
-            <Label>Cursors</Label>
-            <Compare
-              cols={[
-                { title: 'Implicit', tint: 'green', points: ['Automatic', 'DML / single-row'] },
-                { title: 'Explicit', tint: 'violet', points: ['Manual, multi-row'] },
-              ]}
-            />
-            <div className="mt-2">
-              <Flow numbered tint="violet" steps={['DECLARE', 'OPEN', 'FETCH', 'CLOSE']} />
-            </div>
-          </div>
-          <div>
-            <Label>Procedure vs function</Label>
-            <MiniTable
-              head={['', 'Procedure', 'Function']}
-              rows={[
-                ['Returns', 'via OUT params', 'mandatory RETURN'],
-                ['In SELECT?', 'No', 'Yes'],
-              ]}
-            />
-            <Label>Triggers</Label>
-            <Flow tint="yellow" steps={['INSERT / UPDATE / DELETE', 'BEFORE / AFTER', <>FOR EACH ROW → <K>:OLD</K> <K>:NEW</K></>]} />
-          </div>
+          ))}
         </div>
+        <p className="text-[0.82rem] mt-2">
+          DDL needs <K>EXECUTE IMMEDIATE</K>; DML and <K>SELECT INTO</K> run directly.
+        </p>
+        <Label>Loops</Label>
+        <Tiles
+          cols={3}
+          items={[
+            { term: 'LOOP … EXIT WHEN', def: 'Basic loop', tint: 'blue' },
+            { term: 'WHILE c LOOP', def: 'Checks first', tint: 'green' },
+            { term: 'FOR i IN 1..n', def: 'Counter auto-declared', tint: 'violet' },
+          ]}
+        />
+      </RCard>
+
+      <RCard title="Cursors" topics={['5.8']}>
+        <Compare
+          cols={[
+            { title: 'Implicit', tint: 'green', points: ['Automatic', 'DML / single-row'] },
+            { title: 'Explicit', tint: 'violet', points: ['Manual, multi-row'] },
+          ]}
+        />
+        <div className="mt-2">
+          <Flow numbered tint="violet" steps={['DECLARE', 'OPEN', 'FETCH', 'CLOSE']} />
+        </div>
+        <Label>Attributes</Label>
+        <Chips tint="violet" items={['%FOUND', '%NOTFOUND', '%ROWCOUNT', '%ISOPEN']} />
+      </RCard>
+
+      <RCard title="Procedure vs function" topics={['5.9']}>
+        <MiniTable
+          head={['', 'Procedure', 'Function']}
+          rows={[
+            ['Returns', 'via OUT params', 'mandatory RETURN'],
+            ['In SELECT?', 'No', 'Yes'],
+          ]}
+        />
+        <Label>Parameter modes</Label>
+        <Chips tint="blue" items={['IN (default)', 'OUT', 'IN OUT']} />
+        <Hook>Function must RETURN one value and can sit inside SELECT; a procedure can't.</Hook>
+      </RCard>
+
+      <RCard title="Triggers" topics={['5.10']}>
+        <Flow tint="yellow" steps={['INSERT / UPDATE / DELETE', 'BEFORE / AFTER', <>FOR EACH ROW → <K>:OLD</K> <K>:NEW</K></>]} />
+        <Hook>Fires automatically — Event, (Condition), Action. Never called directly.</Hook>
       </RCard>
 
       <RCard title="Indexing" topics={['5.11']}>
