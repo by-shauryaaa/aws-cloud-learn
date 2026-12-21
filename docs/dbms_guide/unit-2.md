@@ -640,16 +640,26 @@ Set operations need **union-compatible** relations; join = $\sigma(\times)$.
 
 ### 2, 3 & 4. Library schema — Student(RollNo, Name, Father_Name, Branch), Book(ISBN, Title, Author, Publisher), Issue(RollNo, ISBN, Date_of_Issue). Write the queries in SQL and RA. `[Topic 2.6 / 2.9]`
 
+:::parts
+- **(i)** Find the roll number and name of all students of branch 'CSE'.
+- **(ii)** Find the names of students who have issued a book published by 'ABC'.
+- **(iii)** List the title and author of all books issued to the student 'RAM'.
+- **(iv)** List the titles of all books issued on or before 1 December 2020.
+- **(v)** List all books published by 'ABC'.
+:::
+
 > [!METHOD] Approach
 > Student ↔ Issue join on RollNo, Issue ↔ Book join on ISBN. Natural join works because the column names match.
 
 **(i) Roll number and name of all students of branch 'CSE'**
+
 $$\pi_{RollNo, Name}(\sigma_{Branch='CSE'}(Student))$$
 ```sql
 SELECT RollNo, Name FROM Student WHERE Branch = 'CSE';
 ```
 
 **(ii) Name of students who have issued a book published by 'ABC'**
+
 $$\pi_{Name}(\sigma_{Publisher='ABC'}(Student \bowtie Issue \bowtie Book))$$
 ```sql
 SELECT DISTINCT S.Name
@@ -659,6 +669,7 @@ WHERE B.Publisher = 'ABC';
 ```
 
 **(iii) Title and author of all books issued to student 'RAM'**
+
 $$\pi_{Title, Author}(\sigma_{Name='RAM'}(Student \bowtie Issue \bowtie Book))$$
 ```sql
 SELECT B.Title, B.Author
@@ -668,6 +679,7 @@ WHERE S.Name = 'RAM';
 ```
 
 **(iv) Titles of all books issued on or before 1 December 2020**
+
 $$\pi_{Title}(\sigma_{Date\_of\_Issue \le '01\text{-}12\text{-}2020'}(Issue \bowtie Book))$$
 ```sql
 SELECT B.Title FROM Issue I JOIN Book B ON I.ISBN = B.ISBN
@@ -675,6 +687,7 @@ WHERE I.Date_of_Issue <= DATE '2020-12-01';
 ```
 
 **(v) All books published by 'ABC'**
+
 $$\sigma_{Publisher='ABC'}(Book)$$
 ```sql
 SELECT * FROM Book WHERE Publisher = 'ABC';
@@ -769,10 +782,20 @@ $$\text{Super} \supseteq \text{Candidate} \supseteq \text{Primary}$$
 
 ### PYQ Q3(a). Emp(E#, ENAME, ECITY, SALARY), Dep(D#, DNAME, LOCATION, BUDGET), Emp_Dep(E#, D#, HOURS) — write RA for the queries. *(7.5 marks)* `[Topic 2.6]`
 
+:::parts
+1. Get all details of employees who live in MUMBAI with SALARY = 50000.
+2. Get department numbers having BUDGET between 1,00,000 and 5,00,000.
+3. Get the name of the department having maximum budget.
+4. Get the department numbers whose location is 'DELHI' or 'CHENNAI'.
+5. Get the employee-wise total working hours on departments.
+:::
+
 **1. All details of employees who live in MUMBAI with SALARY = 50000** — "all details", so no π:
+
 $$\sigma_{ECITY='MUMBAI' \land SALARY=50000}(Emp)$$
 
 **2. Department numbers having BUDGET between 1,00,000 and 5,00,000**
+
 $$\pi_{D\#}(\sigma_{BUDGET \ge 100000 \land BUDGET \le 500000}(Dep))$$
 
 **3. Name of the department having maximum budget**
@@ -781,9 +804,11 @@ $$\pi_{DNAME}(Dep) - \pi_{D1.DNAME}\big(\sigma_{D1.BUDGET < D2.BUDGET}(\rho_{D1}
 *(Alternative, extended RA:* $\pi_{DNAME}(Dep \bowtie \mathcal{G}_{MAX(BUDGET) \to BUDGET}(Dep))$*.)*
 
 **4. Department numbers whose location is 'DELHI' or 'CHENNAI'**
+
 $$\pi_{D\#}(\sigma_{LOCATION='DELHI' \lor LOCATION='CHENNAI'}(Dep))$$
 
 **5. Employee-wise total working hours on departments** — aggregation is needed (extended RA, group by E#):
+
 $${}_{E\#}\mathcal{G}_{SUM(HOURS)}(Emp\_Dep)$$
 *(With names:* ${}_{E\#, ENAME}\mathcal{G}_{SUM(HOURS)}(Emp \bowtie Emp\_Dep)$*.)*
 

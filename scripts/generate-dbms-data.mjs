@@ -247,6 +247,14 @@ function parseQuestionBankAndPyq(rawText) {
           questionText = numMatch[2].trim();
         }
 
+        // Sub-parts written as a ":::parts" block under the heading belong to the
+        // question, so they show before the answer is revealed.
+        const partsMatch = ansMarkdown.match(/^:::parts\n([\s\S]*?)\n:::\s*/);
+        if (partsMatch) {
+          questionText = `${questionText}\n\n${partsMatch[1].trim()}`;
+          ansMarkdown = ansMarkdown.slice(partsMatch[0].length).trim();
+        }
+
         ansMarkdown = replaceAsciiDiagrams(ansMarkdown, 'qbank');
 
         const id = `u${unitNumber}-s${sectionCode.toLowerCase()}-${idx + 1}`;
