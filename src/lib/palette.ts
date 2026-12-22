@@ -15,12 +15,14 @@ export const DOMAIN_TINTS: Record<string, Tint> = {
   'domain-2': 'green',
   'domain-3': 'violet',
   'domain-4': 'yellow',
+  'domain-5': 'peach',
   'final-boss': 'pink',
 };
 
 export const SUBJECT_TINTS = {
   hub: 'peach',
   aws: 'orange',
+  aif: 'violet',
   dbms: 'blue',
 } as const;
 

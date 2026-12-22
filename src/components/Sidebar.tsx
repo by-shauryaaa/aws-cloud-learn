@@ -14,7 +14,8 @@ import {
   Layers,
   Trophy,
 } from 'lucide-react';
-import type { StudyBlock, StudyDomain } from '../types';
+import type { StudyBlock } from '../types';
+import type { AwsCourseConfig } from '../data/awsCourses';
 import { DOMAIN_TINTS } from '../lib/palette';
 import { MasteryBar, NavHeading, NavItem } from './ui/Shell';
 
@@ -26,11 +27,9 @@ export type ActiveRoute =
   | { view: 'cheatsheet'; tab: 'services' | 'pairs' | 'numbers' | 'corrections'; serviceQuery?: string };
 
 interface SidebarProps {
-  domains: StudyDomain[];
-  blocks: StudyBlock[];
+  course: AwsCourseConfig;
   completedIds: string[];
   bookmarkedCount: number;
-  totalServices: number;
   totalTimeLabel: string;
   route: ActiveRoute;
   onNavigate: (route: ActiveRoute) => void;
@@ -61,17 +60,17 @@ function CheckToggle({ done, label, onClick }: { done: boolean; label: string; o
 }
 
 export function Sidebar({
-  domains,
-  blocks,
+  course,
   completedIds,
   bookmarkedCount,
-  totalServices,
   totalTimeLabel,
   route,
   onNavigate,
   onToggleComplete,
   onAfterNavigate,
 }: SidebarProps) {
+  const { studyGuide, questions } = course;
+  const { domains, blocks, totalServices, corrections } = studyGuide;
   const activeBlockId = route.view === 'block' ? route.blockId : null;
   const activeDomain = activeBlockId ? blocks.find((b) => b.id === activeBlockId)?.domainId : null;
   const [manualOpen, setManualOpen] = useState<Record<string, boolean>>({});
@@ -96,7 +95,7 @@ export function Sidebar({
           </span>
         }
       >
-        AWS Cloud Practitioner
+        {course.title}
       </NavHeading>
       <div className="px-2.5 mb-2">
         <MasteryBar got={done} total={trackable.length} />
@@ -189,7 +188,7 @@ export function Sidebar({
           onClick={() => go({ view: 'quiz' })}
         />
         <NavItem
-          label="All 450 questions"
+          label={`All ${questions.length} questions`}
           icon={<FileSearch className="w-4 h-4 shrink-0" style={iconStyle} />}
           active={is(route.view === 'bank' && route.filter !== 'bookmarked')}
           onClick={() => go({ view: 'bank', filter: 'all' })}
@@ -225,16 +224,16 @@ export function Sidebar({
           onClick={() => go({ view: 'cheatsheet', tab: 'numbers' })}
         />
         <NavItem
-          label="Answer-key corrections"
+          label={course.cautionsTabLabel}
           icon={<AlertTriangle className="w-4 h-4 shrink-0" style={{ color: 'var(--warn)' }} />}
-          count={5}
+          count={corrections.length}
           active={is(route.view === 'cheatsheet' && route.tab === 'corrections')}
           onClick={() => go({ view: 'cheatsheet', tab: 'corrections' })}
         />
       </div>
 
       <p className="px-2.5 mt-5 text-xs" style={{ color: 'var(--text-muted)' }}>
-        Pass mark 700/1000 · 65 questions · 90 minutes
+        {course.sidebarFooter}
       </p>
     </div>
   );

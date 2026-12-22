@@ -9,9 +9,6 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import {
-  STUDY_SCHEDULE,
-  TOTAL_SCHEDULE_MINUTES,
-  TOTAL_SCHEDULE_SECONDS,
   formatDuration,
   type ScheduleBlock,
   type ScheduleBlockId,
@@ -19,6 +16,8 @@ import {
 import type { ActiveRoute } from './Sidebar';
 
 interface StudyScheduleViewProps {
+  schedule: ScheduleBlock[];
+  theoryMap: Record<string, string[]>;
   elapsedByBlock: Record<string, number>;
   completedBlocks: string[]; // Study block IDs from completedIds
   manualDoneIds: string[]; // Manual completion overrides for schedule rows (e.g. Reset Break)
@@ -35,23 +34,9 @@ interface StudyScheduleViewProps {
   onStartDomainQuiz: (domainId: string) => void;
 }
 
-const THEORY_TASK_MAP: Record<string, string[]> = {
-  'd1-theory': ['task-1-1', 'task-1-2', 'task-1-3', 'task-1-4'],
-  'd2-theory': ['task-2-1', 'task-2-2', 'task-2-3', 'task-2-4'],
-  'd3-theory': [
-    'task-3-1',
-    'task-3-2',
-    'task-3-3',
-    'task-3-4',
-    'task-3-5',
-    'task-3-6',
-    'task-3-7',
-    'task-3-8',
-  ],
-  'd4-theory': ['task-4-1', 'task-4-2', 'task-4-3'],
-};
-
 export function StudyScheduleView({
+  schedule,
+  theoryMap,
   elapsedByBlock,
   completedBlocks,
   manualDoneIds,
@@ -69,20 +54,22 @@ export function StudyScheduleView({
 }: StudyScheduleViewProps) {
   const [confirmResetAll, setConfirmResetAll] = useState(false);
 
-  const totalSpent = STUDY_SCHEDULE.reduce((sum, b) => sum + (elapsedByBlock[b.id] || 0), 0);
-  const overallPct = Math.min(100, Math.round((totalSpent / TOTAL_SCHEDULE_SECONDS) * 100));
-  const totalRemaining = Math.max(0, TOTAL_SCHEDULE_SECONDS - totalSpent);
+  const totalScheduleMinutes = schedule.reduce((sum, b) => sum + b.targetMinutes, 0);
+  const totalScheduleSeconds = totalScheduleMinutes * 60;
+  const totalSpent = schedule.reduce((sum, b) => sum + (elapsedByBlock[b.id] || 0), 0);
+  const overallPct = Math.min(100, Math.round((totalSpent / Math.max(1, totalScheduleSeconds)) * 100));
+  const totalRemaining = Math.max(0, totalScheduleSeconds - totalSpent);
 
   const isBlockComplete = (block: ScheduleBlock): boolean => {
     if (manualDoneIds.includes(block.id)) return true;
-    const tasks = THEORY_TASK_MAP[block.id];
+    const tasks = theoryMap[block.id];
     if (tasks) return tasks.every((id) => completedBlocks.includes(id));
     if (block.quizDomainId) return !!domainBestScores[block.quizDomainId];
     if (block.id === 'final-sweep') return completedBlocks.includes('final-boss');
     return false;
   };
 
-  const completedCount = STUDY_SCHEDULE.filter(isBlockComplete).length;
+  const completedCount = schedule.filter(isBlockComplete).length;
 
   const handleOpenBlock = (block: ScheduleBlock) => {
     if (block.kind === 'quiz' && block.quizDomainId) {
@@ -216,7 +203,7 @@ export function StudyScheduleView({
             className="text-xl font-bold font-mono mt-0.5"
             style={{ color: 'var(--ink-strong)' }}
           >
-            {TOTAL_SCHEDULE_MINUTES} min
+            {totalScheduleMinutes} min
           </div>
         </div>
 
@@ -229,10 +216,10 @@ export function StudyScheduleView({
           </div>
           <div
             className="text-xl font-bold font-mono mt-0.5"
-            style={{ color: totalSpent > TOTAL_SCHEDULE_SECONDS ? 'var(--aws-red)' : 'var(--accent-text)' }}
+            style={{ color: totalSpent > totalScheduleSeconds ? 'var(--aws-red)' : 'var(--accent-text)' }}
           >
-            {totalSpent > TOTAL_SCHEDULE_SECONDS
-              ? `+${formatDuration(totalSpent - TOTAL_SCHEDULE_SECONDS)}`
+            {totalSpent > totalScheduleSeconds
+              ? `+${formatDuration(totalSpent - totalScheduleSeconds)}`
               : formatDuration(totalRemaining)}
           </div>
         </div>
@@ -246,9 +233,9 @@ export function StudyScheduleView({
           </div>
           <div
             className="text-xl font-bold font-mono mt-0.5"
-            style={{ color: completedCount === STUDY_SCHEDULE.length ? 'var(--aws-green)' : 'var(--ink-strong)' }}
+            style={{ color: completedCount === schedule.length ? 'var(--aws-green)' : 'var(--ink-strong)' }}
           >
-            {completedCount} / {STUDY_SCHEDULE.length}
+            {completedCount} / {schedule.length}
           </div>
         </div>
       </div>
@@ -260,8 +247,8 @@ export function StudyScheduleView({
       >
         <div className="flex items-center justify-between text-xs mb-2">
           <span className="font-semibold" style={{ color: 'var(--ink-strong)' }}>
-            Session Pacing ({overallPct}% of {Math.floor(TOTAL_SCHEDULE_MINUTES / 60)}h{' '}
-            {TOTAL_SCHEDULE_MINUTES % 60}m target)
+            Session Pacing ({overallPct}% of {Math.floor(totalScheduleMinutes / 60)}h{' '}
+            {totalScheduleMinutes % 60}m target)
           </span>
           <span className="font-mono text-xs" style={{ color: 'var(--text-muted)' }}>
             {trackerPaused ? 'Tracker paused' : breakActive ? 'Break timer running' : 'Auto-tracking active'}
@@ -276,13 +263,13 @@ export function StudyScheduleView({
             style={{
               width: `${overallPct}%`,
               backgroundColor:
-                totalSpent > TOTAL_SCHEDULE_SECONDS ? 'var(--aws-red)' : 'var(--accent)',
+                totalSpent > totalScheduleSeconds ? 'var(--aws-red)' : 'var(--accent)',
             }}
           />
         </div>
       </div>
 
-      {/* Exact 10-block table */}
+      {/* Schedule block table */}
       <div
         className="rounded-xl border overflow-x-auto"
         style={{
@@ -316,14 +303,14 @@ export function StudyScheduleView({
             </tr>
           </thead>
           <tbody>
-            {STUDY_SCHEDULE.map((block) => {
+            {schedule.map((block) => {
               const spent = elapsedByBlock[block.id] || 0;
               const pct = Math.min(100, Math.round((spent / block.targetSeconds) * 100));
               const isOver = spent > block.targetSeconds;
               const isLive = activeScheduleId === block.id && !trackerPaused;
               const isDone = isBlockComplete(block);
               const bestScore = block.quizDomainId ? domainBestScores[block.quizDomainId] : undefined;
-              const taskIds = THEORY_TASK_MAP[block.id];
+              const taskIds = theoryMap[block.id];
               const tasksDone = taskIds
                 ? taskIds.filter((id) => completedBlocks.includes(id)).length
                 : 0;

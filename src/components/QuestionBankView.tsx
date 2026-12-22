@@ -9,12 +9,11 @@ import {
   Play,
   Info,
 } from 'lucide-react';
-import type { PracticeQuestion } from '../types';
-import { QUESTION_EXPLANATIONS } from '../data/domainQuizzes';
+import type { AwsCourseConfig } from '../data/awsCourses';
 import type { ActiveRoute } from './Sidebar';
 
 interface QuestionBankViewProps {
-  questions: PracticeQuestion[];
+  course: AwsCourseConfig;
   bookmarks: number[];
   initialFilter?: 'all' | 'bookmarked' | 'corrected';
   focusQuestionId?: number;
@@ -25,13 +24,14 @@ interface QuestionBankViewProps {
 const PAGE_SIZE = 25;
 
 export function QuestionBankView({
-  questions,
+  course,
   bookmarks,
   initialFilter = 'all',
   focusQuestionId,
   onToggleBookmark,
   onNavigate,
 }: QuestionBankViewProps) {
+  const { questions, explanations, partRanges, searchPlaceholder, cautionsBadgeLabel, multiSelectLabel, cautionsPillLabel } = course;
   const [search, setSearch] = useState(focusQuestionId ? `Q${focusQuestionId}` : '');
   const [range, setRange] = useState<string>('all');
   const [typeFilter, setTypeFilter] = useState<'all' | 'single' | 'multi' | 'bookmarked' | 'corrected'>(
@@ -77,9 +77,10 @@ export function QuestionBankView({
       if (item.options.some((o) => o.text.toLowerCase().includes(q))) return true;
       if (item.correction?.explanation.toLowerCase().includes(q)) return true;
       if (item.pdfNote?.toLowerCase().includes(q)) return true;
+      if (explanations[item.id]?.toLowerCase().includes(q)) return true;
       return false;
     });
-  }, [questions, range, typeFilter, search, bookmarkSet]);
+  }, [questions, explanations, range, typeFilter, search, bookmarkSet]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -97,11 +98,13 @@ export function QuestionBankView({
           <h1 className="font-display text-[2rem] sm:text-[2.4rem] leading-tight font-medium tracking-tight">
             {typeFilter === 'bookmarked'
               ? 'Bookmarked Questions'
-              : 'Full Searchable Question Bank (450 Qs)'}
+              : `Full Searchable Question Bank (${questions.length} Qs)`}
           </h1>
           <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
-            All 450 practice questions verbatim with answer-key corrections highlighted for Q29,
-            Q126, Q170, Q202, and Q249.
+            All {questions.length} practice items for {course.code} with instant explanations
+            {course.studyGuide.corrections.length > 0
+              ? ` and ${course.studyGuide.corrections.length} flagged notes.`
+              : '.'}
           </p>
         </div>
 
@@ -150,7 +153,7 @@ export function QuestionBankView({
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="Filter by keyword or Q# (e.g. KMS, DynamoDB, Q170)..."
+              placeholder={searchPlaceholder}
               className="flex-1 bg-transparent outline-none text-sm"
               style={{ color: 'var(--text-primary)' }}
             />
@@ -183,12 +186,12 @@ export function QuestionBankView({
             }}
             aria-label="Filter by question range"
           >
-            <option value="all">All Ranges (1–450)</option>
-            <option value="1–100">Q1–100</option>
-            <option value="101–250">Q101–250</option>
-            <option value="251–350">Q251–350</option>
-            <option value="351–400">Q351–400</option>
-            <option value="401–450">Q401–450</option>
+            <option value="all">All Ranges (1–{questions.length})</option>
+            {partRanges.map((r) => (
+              <option key={r.value} value={r.value}>
+                {r.label}
+              </option>
+            ))}
           </select>
 
           <button
@@ -210,11 +213,11 @@ export function QuestionBankView({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-1.5">
             {[
-              { id: 'all' as const, label: 'All (450)' },
+              { id: 'all' as const, label: `All (${questions.length})` },
               { id: 'single' as const, label: 'Single Choice' },
-              { id: 'multi' as const, label: 'Choose Two (59)' },
+              { id: 'multi' as const, label: multiSelectLabel },
               { id: 'bookmarked' as const, label: `Bookmarked (${bookmarks.length})` },
-              { id: 'corrected' as const, label: 'Corrected Keys (5)' },
+              { id: 'corrected' as const, label: cautionsPillLabel },
             ].map((pill) => {
               const active = typeFilter === pill.id;
               return (
@@ -308,7 +311,7 @@ export function QuestionBankView({
                         }}
                       >
                         <AlertTriangle className="w-3 h-3" />
-                        PDF Answer-Key Correction
+                        {cautionsBadgeLabel}
                       </span>
                     )}
                   </div>
@@ -399,13 +402,13 @@ export function QuestionBankView({
                     }}
                   >
                     <div className="font-bold mb-0.5" style={{ color: 'var(--callout-trap-title)' }}>
-                      Official Answer-Key Correction — {q.correction.officialLabel}
+                      {cautionsBadgeLabel} — {q.correction.officialLabel}
                     </div>
                     <div>{q.correction.explanation}</div>
                   </div>
                 )}
 
-                {isRevealed && QUESTION_EXPLANATIONS[q.id] && (
+                {isRevealed && explanations[q.id] && (
                   <div
                     className="mt-3 rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line"
                     style={{
@@ -414,7 +417,7 @@ export function QuestionBankView({
                     }}
                   >
                     <strong style={{ color: 'var(--callout-note-title)' }}>Explanation:</strong>{' '}
-                    {QUESTION_EXPLANATIONS[q.id]}
+                    {explanations[q.id]}
                   </div>
                 )}
 

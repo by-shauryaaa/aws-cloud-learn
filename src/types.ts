@@ -74,9 +74,11 @@ export interface QuestionOption {
 }
 
 export interface PracticeQuestion {
-  id: number; // 1..450
-  part: string; // "1-100" | "101-250" | "251-350" | "351-400" | "401-450"
+  id: number; // 1..450 (CLF) or 1..415 (AIF)
+  part: string; // e.g. "1–100" | "101–250" ... or "1–60" | "61–160" | "161–415"
   sourcePdf: string;
+  domain?: string;
+  explanation?: string;
   prompt: string;
   options: QuestionOption[];
   multiSelect: boolean;

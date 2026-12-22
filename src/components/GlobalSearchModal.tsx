@@ -10,13 +10,24 @@ interface GlobalSearchModalProps {
   blocks: StudyBlock[];
   questions: PracticeQuestion[];
   serviceCategories: ServiceCategory[];
+  searchPlaceholder?: string;
+  dialogLabel?: string;
   onClose: () => void;
   onNavigate: (route: ActiveRoute) => void;
 }
 
 type Tab = 'all' | 'guide' | 'questions' | 'services';
 
-export function GlobalSearchModal({ open, blocks, questions, serviceCategories, onClose, onNavigate }: GlobalSearchModalProps) {
+export function GlobalSearchModal({
+  open,
+  blocks,
+  questions,
+  serviceCategories,
+  searchPlaceholder = 'Search services, concepts, or a question number like Q29',
+  dialogLabel = 'Search AWS notes, questions and services',
+  onClose,
+  onNavigate,
+}: GlobalSearchModalProps) {
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState<Tab>('all');
 
@@ -65,6 +76,7 @@ export function GlobalSearchModal({ open, blocks, questions, serviceCategories, 
         if (item.prompt.toLowerCase().includes(q)) return { item, rank: 1 };
         if (item.options.some((o) => o.text.toLowerCase().includes(q))) return { item, rank: 2 };
         if (item.correction?.explanation.toLowerCase().includes(q)) return { item, rank: 3 };
+        if (item.explanation?.toLowerCase().includes(q)) return { item, rank: 4 };
         return null;
       })
       .filter(Boolean)
@@ -83,12 +95,12 @@ export function GlobalSearchModal({ open, blocks, questions, serviceCategories, 
   const total = results.blockHits.length + results.questionHits.length + results.serviceHits.length;
 
   return (
-    <Dialog open={open} label="Search AWS notes, questions and services" onClose={onClose}>
+    <Dialog open={open} label={dialogLabel} onClose={onClose}>
       <SearchInput
         open={open}
         value={query}
         onChange={setQuery}
-        placeholder="Search services, concepts, or a question number like Q29"
+        placeholder={searchPlaceholder}
         onClose={onClose}
       />
       {trimmed && (

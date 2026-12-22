@@ -14,14 +14,13 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { PracticeQuestion } from '../types';
-import {
-  QUESTION_EXPLANATIONS,
-  type DomainQuizConfig,
-} from '../data/domainQuizzes';
+import type { DomainQuizConfig } from '../data/domainQuizzes';
 
 interface DomainQuizFocusViewProps {
   quiz: DomainQuizConfig;
   questions: PracticeQuestion[];
+  explanations: Record<number, string>;
+  cautionsBadgeLabel?: string;
   bookmarks: number[];
   quizTimerLabel?: string;
   quizTimerOver?: boolean;
@@ -84,9 +83,28 @@ function buildSession(
 }
 
 /**
- * Remaps original option letters (A..E) referenced in explanation text to their
+ * Remaps original option letters (A..F) referenced in explanation text to their
  * shuffled display letters so feedback always matches the options on screen.
  */
+function remapBodyLetters(
+  body: string,
+  origToDisplay: Record<string, string>
+): string {
+  return body.replace(
+    /(^|[\s(,·/→])([A-F])(?=[,):;.\s/→]|$)/g,
+    (match, pre: string, letter: string, offset: number, full: string) => {
+      const after = full.slice(offset + match.length);
+      if (letter === 'A' && after.startsWith('/B')) return match;
+      if (letter === 'B' && pre.endsWith('/')) return match;
+      // Avoid turning English article "A" before a regular lowercase word into another letter
+      if (letter === 'A' && /^\s+[a-z]/.test(after) && !/^\s+(?:and|or|is|are)\b/.test(after)) {
+        return match;
+      }
+      return `${pre}${origToDisplay[letter] || letter}`;
+    }
+  );
+}
+
 function remapExplanationLetters(
   text: string,
   origToDisplay: Record<string, string> | undefined
@@ -94,27 +112,55 @@ function remapExplanationLetters(
   if (!origToDisplay) return text;
   const lines = text.split('\n');
 
+  // If this looks like AIF option-by-option explanation ("A: ...", "A — ...", "A (key): ..."),
+  // remap leading option tags + inline option letters and sort single-option lines A..F.
+  const hasOptionLines = lines.some((l) => /^[A-F]\s*(?:—|:|\(key)/.test(l));
+  if (hasOptionLines) {
+    const mapped = lines.map((line) => {
+      const singlePrefix = line.match(/^([A-F])(\s*(?:—|:|\(key).*)$/);
+      if (singlePrefix) {
+        const newLetter = origToDisplay[singlePrefix[1]] || singlePrefix[1];
+        return {
+          sortKey: newLetter,
+          text: `${newLetter}${remapBodyLetters(singlePrefix[2], origToDisplay)}`,
+        };
+      }
+      return {
+        sortKey: null as string | null,
+        text: remapBodyLetters(line, origToDisplay),
+      };
+    });
+
+    // Sort contiguous runs of single-letter explanation lines into A..F display order
+    const out: string[] = [];
+    let run: Array<{ sortKey: string; text: string }> = [];
+    const flushRun = () => {
+      if (run.length > 0) {
+        run.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+        for (const item of run) out.push(item.text);
+        run = [];
+      }
+    };
+    for (const item of mapped) {
+      if (item.sortKey) run.push({ sortKey: item.sortKey, text: item.text });
+      else {
+        flushRun();
+        out.push(item.text);
+      }
+    }
+    flushRun();
+    return out.join('\n');
+  }
+
+  // Legacy CLF-C02 format: line 0 uses parenthetical "(A)", subsequent lines use "Why not others: ..."
   const remapLine1 = (line: string) =>
-    // Only remap explicit parenthetical refs like "(A)", "(B, ...)", "(A, ...)"
-    line.replace(/\(([A-E])(?=[,)\s])/g, (_m, letter: string) => `(${origToDisplay[letter] || letter}`);
+    line.replace(/\(([A-F])(?=[,)\s])/g, (_m, letter: string) => `(${origToDisplay[letter] || letter}`);
 
   const remapWhyLine = (line: string) => {
     const prefix = 'Why not others: ';
     if (!line.startsWith(prefix)) return remapLine1(line);
     const body = line.slice(prefix.length);
-    // Replace standalone option letters used as labels/lists (e.g. "A:", "A & B:", "A, B, and D")
-    const remapped = body.replace(
-      /(^|[\s·(])([A-E])(?=[:&,)\s/]|$)/g,
-      (match, pre: string, letter: string, offset: number, full: string) => {
-        // Avoid turning English article "A" before a regular lowercase word into another letter
-        const after = full.slice(offset + match.length);
-        if (letter === 'A' && /^\s+[a-z]/.test(after) && !/^\s+(?:and|or)\b/.test(after)) {
-          return match;
-        }
-        return `${pre}${origToDisplay[letter] || letter}`;
-      }
-    );
-    return `${prefix}${remapped}`;
+    return `${prefix}${remapBodyLetters(body, origToDisplay)}`;
   };
 
   return lines.map((line, i) => (i === 0 ? remapLine1(line) : remapWhyLine(line))).join('\n');
@@ -130,6 +176,8 @@ function arraysEqualSorted(a: string[], b: string[]): boolean {
 export function DomainQuizFocusView({
   quiz,
   questions,
+  explanations,
+  cautionsBadgeLabel = 'PDF Answer-Key Correction',
   bookmarks,
   quizTimerLabel,
   quizTimerOver,
@@ -275,11 +323,13 @@ export function DomainQuizFocusView({
         C: 2,
         D: 3,
         E: 4,
+        F: 5,
         '1': 0,
         '2': 1,
         '3': 2,
         '4': 3,
         '5': 4,
+        '6': 5,
       };
       if (key in idxMap) {
         const opt = currentOptions[idxMap[key]];
@@ -618,7 +668,7 @@ export function DomainQuizFocusView({
                     </div>
                     <p className="whitespace-pre-line" style={{ color: 'var(--text-primary)' }}>
                       {remapExplanationLetters(
-                        QUESTION_EXPLANATIONS[currentQ.id] ||
+                        explanations[currentQ.id] ||
                           currentQ.pdfNote ||
                           `Official answer: ${displayedCorrectLabels.join(', ')}.`,
                         currentOrigToDisplay
@@ -640,9 +690,9 @@ export function DomainQuizFocusView({
                         style={{ color: 'var(--callout-trap-title)' }}
                       >
                         <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                        PDF Answer-Key Correction (raw key: {currentQ.correction.rawPdfKey})
+                        {cautionsBadgeLabel} (raw key: {currentQ.correction.rawPdfKey})
                       </div>
-                      <span>Official AWS Answer: {currentQ.correction.officialLabel}</span>
+                      <span>Official / Clarification: {currentQ.correction.officialLabel}</span>
                     </div>
                   )}
                 </div>
@@ -689,7 +739,7 @@ export function DomainQuizFocusView({
               className="text-center text-xs font-mono"
               style={{ color: 'var(--text-muted)' }}
             >
-              Shortcuts: A–E pick &amp; check · Enter next · ←/→ navigate · Esc exit
+              Shortcuts: A–F pick &amp; check · Enter next · ←/→ navigate · Esc exit
             </div>
           </div>
         )}

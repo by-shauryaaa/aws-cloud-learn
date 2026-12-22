@@ -15,12 +15,12 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { PracticeQuestion } from '../types';
+import type { AwsCourseConfig } from '../data/awsCourses';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { DOMAIN_QUIZZES, QUESTION_EXPLANATIONS } from '../data/domainQuizzes';
 import { formatDuration } from '../data/studySchedule';
 
 interface QuizViewProps {
-  questions: PracticeQuestion[];
+  course: AwsCourseConfig;
   bookmarks: number[];
   initialRange?: string;
   onToggleBookmark: (id: number) => void;
@@ -78,21 +78,32 @@ function questionsForMinutes(minutes: number): number {
   return Math.max(1, Math.round((minutes * AWS_EXAM_QS) / AWS_EXAM_MINUTES));
 }
 
-const ALL_DOMAIN_IDS = DOMAIN_QUIZZES.map((d) => d.domainId);
-
 export function QuizView({
-  questions,
+  course,
   bookmarks,
   initialRange,
   onToggleBookmark,
 }: QuizViewProps) {
+  const {
+    questions,
+    domainQuizzes,
+    explanations,
+    shortDomainNames,
+    ratioNote,
+    cautionsPillLabel,
+    cautionsBadgeLabel,
+    storagePrefix,
+    studyGuide,
+  } = course;
+  const allDomainIds = useMemo(() => domainQuizzes.map((d) => d.domainId), [domainQuizzes]);
+
   const [session, setSession] = useLocalStorage<SavedQuizSession>(
-    'clf-c02-quiz-session',
+    `${storagePrefix}-quiz-session`,
     DEFAULT_SESSION
   );
 
   // Setup state
-  const [selectedDomains, setSelectedDomains] = useState<string[]>(ALL_DOMAIN_IDS);
+  const [selectedDomains, setSelectedDomains] = useState<string[]>(allDomainIds);
   const [specialFilter, setSpecialFilter] = useState<'bookmarked' | 'corrected' | null>(
     initialRange === 'bookmarked' || initialRange === 'corrected' ? initialRange : null
   );
@@ -108,14 +119,14 @@ export function QuizView({
       setSpecialFilter(initialRange);
     } else if (initialRange) {
       setSpecialFilter(null);
-      setSelectedDomains(ALL_DOMAIN_IDS);
+      setSelectedDomains(allDomainIds);
     }
-  }, [initialRange]);
+  }, [initialRange, allDomainIds]);
 
   const questionMap = useMemo(() => new Map(questions.map((q) => [q.id, q])), [questions]);
   const bookmarkSet = useMemo(() => new Set(bookmarks), [bookmarks]);
 
-  const allSelected = selectedDomains.length === ALL_DOMAIN_IDS.length && !specialFilter;
+  const allSelected = selectedDomains.length === allDomainIds.length && !specialFilter;
 
   const toggleDomain = (domainId: string) => {
     setSpecialFilter(null);
@@ -130,20 +141,20 @@ export function QuizView({
 
   const selectAllDomains = () => {
     setSpecialFilter(null);
-    setSelectedDomains(ALL_DOMAIN_IDS);
+    setSelectedDomains(allDomainIds);
   };
 
   const poolForSetup = useMemo(() => {
     if (specialFilter === 'bookmarked') return questions.filter((q) => bookmarkSet.has(q.id));
     if (specialFilter === 'corrected') return questions.filter((q) => !!q.correction);
     const idSet = new Set<number>();
-    for (const d of DOMAIN_QUIZZES) {
+    for (const d of domainQuizzes) {
       if (selectedDomains.includes(d.domainId)) {
         for (const id of d.questionIds) idSet.add(id);
       }
     }
     return questions.filter((q) => idSet.has(q.id));
-  }, [questions, selectedDomains, specialFilter, bookmarkSet]);
+  }, [questions, domainQuizzes, selectedDomains, specialFilter, bookmarkSet]);
 
   const targetCount = useMemo(() => {
     if (lengthMode === 'time') {
@@ -181,11 +192,11 @@ export function QuizView({
       : specialFilter === 'bookmarked'
         ? 'Bookmarked'
         : specialFilter === 'corrected'
-          ? 'Corrected Keys'
+          ? 'Flagged Keys'
           : allSelected
             ? 'All Domains'
             : selectedDomains
-                .map((id) => `D${DOMAIN_QUIZZES.find((d) => d.domainId === id)?.domainNumber || ''}`)
+                .map((id) => `D${domainQuizzes.find((d) => d.domainId === id)?.domainNumber || ''}`)
                 .join(' + ');
 
     const timeLimit = customIds ? null : activeTimeLimitSeconds;
@@ -314,7 +325,7 @@ export function QuizView({
         return;
       }
       const key = e.key.toUpperCase();
-      const idxMap: Record<string, number> = { A: 0, B: 1, C: 2, D: 3, E: 4, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4 };
+      const idxMap: Record<string, number> = { A: 0, B: 1, C: 2, D: 3, E: 4, F: 5, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5 };
       if (key in idxMap) {
         const opt = currentQ.options[idxMap[key]];
         if (opt) {
@@ -364,12 +375,6 @@ export function QuizView({
 
   // --- SETUP VIEW ---
   if (session.phase === 'setup') {
-    const shortDomainNames: Record<number, string> = {
-      1: 'Cloud Concepts',
-      2: 'Security & Compliance',
-      3: 'Cloud Tech & Services',
-      4: 'Billing & Support',
-    };
     const questionPresets = [
       { value: '10', label: '10 Qs', sub: 'Quick drill' },
       { value: '25', label: '25 Qs', sub: 'Practice' },
@@ -450,13 +455,13 @@ export function QuizView({
                         }
                   }
                 >
-                  {allSelected ? 'All 4 Selected' : 'Select All (450)'}
+                  {allSelected ? `All ${domainQuizzes.length} Selected` : `Select All (${questions.length})`}
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-              {DOMAIN_QUIZZES.map((d) => {
+            <div className={`grid grid-cols-1 sm:grid-cols-2 ${domainQuizzes.length >= 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'} gap-2.5`}>
+              {domainQuizzes.map((d) => {
                 const active = !specialFilter && selectedDomains.includes(d.domainId);
                 return (
                   <button
@@ -737,8 +742,7 @@ export function QuizView({
                       style={{ color: 'var(--text-muted)' }}
                     >
                       <Clock className="w-3 h-3 shrink-0" />
-                      Matches the real AWS CLF-C02 ratio (65 Qs / 90 min ≈ 83 sec per Q) with a
-                      live countdown timer.
+                      {ratioNote}
                     </p>
                   </>
                 ) : (
@@ -833,9 +837,9 @@ export function QuizView({
         >
           <Info className="w-3.5 h-3.5 shrink-0" />
           <span>
-            Shortcuts: <code className="font-mono">A–E</code> pick ·{' '}
+            Shortcuts: <code className="font-mono">A–F</code> pick ·{' '}
             <code className="font-mono">Enter</code> next · <code className="font-mono">B</code>{' '}
-            bookmark. PDF corrections auto-applied for Q29, Q126, Q170, Q202 &amp; Q249.
+            bookmark. {studyGuide.corrections.length} flagged notes/keys are highlighted automatically.
           </span>
         </p>
       </div>
@@ -959,7 +963,7 @@ export function QuizView({
             },
             {
               id: 'corrected' as const,
-              label: `Corrected Keys (${sessionQuestions.filter((q) => !!q.correction).length})`,
+              label: `${cautionsPillLabel.replace(/\s*\(\d+\)$/, '')} (${sessionQuestions.filter((q) => !!q.correction).length})`,
             },
           ].map((f) => (
             <button
@@ -1086,8 +1090,21 @@ export function QuizView({
                       borderLeftColor: 'var(--callout-trap-border)',
                     }}
                   >
-                    <strong>Official Answer-Key Correction ({q.correction.officialLabel}):</strong>{' '}
+                    <strong>{cautionsBadgeLabel} ({q.correction.officialLabel}):</strong>{' '}
                     {q.correction.explanation}
+                  </div>
+                )}
+
+                {explanations[q.id] && (
+                  <div
+                    className="mt-2 rounded-r border-l-4 px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line"
+                    style={{
+                      backgroundColor: 'var(--callout-note-bg)',
+                      borderLeftColor: 'var(--callout-note-border)',
+                    }}
+                  >
+                    <strong style={{ color: 'var(--callout-note-title)' }}>Explanation:</strong>{' '}
+                    {explanations[q.id]}
                   </div>
                 )}
 
@@ -1343,7 +1360,7 @@ export function QuizView({
               )}
             </div>
 
-            {QUESTION_EXPLANATIONS[currentQ.id] && (
+            {explanations[currentQ.id] && (
               <div
                 className="rounded-r border-l-4 px-4 py-3 text-xs sm:text-sm leading-relaxed"
                 style={{
@@ -1357,7 +1374,7 @@ export function QuizView({
                 >
                   Explanation
                 </div>
-                <div className="whitespace-pre-line">{QUESTION_EXPLANATIONS[currentQ.id]}</div>
+                <div className="whitespace-pre-line">{explanations[currentQ.id]}</div>
               </div>
             )}
 

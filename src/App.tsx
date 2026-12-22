@@ -1,24 +1,16 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
-import rawStudyGuide from './data/studyGuide.json';
-import rawQuestions from './data/questions.json';
 import rawDbmsData from './data/dbmsData.json';
-import type { PracticeQuestion, StudyGuideData } from './types';
+import type { StudyGuideData } from './types';
 import type { DbmsData, DbmsProgressMap, MasteryStatus } from './types/dbms';
+import { AWS_COURSES, type AwsCourseId } from './data/awsCourses';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { Sidebar, type ActiveRoute } from './components/Sidebar';
 import { GlobalSearchModal } from './components/GlobalSearchModal';
 import { StudyBlockView } from './components/StudyBlockView';
 import { FocusModeView } from './components/FocusModeView';
 import { DomainQuizFocusView } from './components/DomainQuizFocusView';
-import { DOMAIN_QUIZ_BY_ID } from './data/domainQuizzes';
 import { StudyScheduleView } from './components/StudyScheduleView';
-import {
-  SCHEDULE_BY_ID,
-  STUDY_SCHEDULE,
-  formatDuration,
-  resolveActiveScheduleBlock,
-  type ScheduleBlockId,
-} from './data/studySchedule';
+import { formatDuration, type ScheduleBlockId } from './data/studySchedule';
 import { QuizView } from './components/QuizView';
 import { QuestionBankView } from './components/QuestionBankView';
 import { CheatSheetView } from './components/CheatSheetView';
@@ -35,8 +27,9 @@ import { SidebarFrame, TopBar, type ActiveSubject, type Crumb } from './componen
 import { DOMAIN_TINTS, UNIT_TINTS } from './lib/palette';
 import { allItemIds, countStatus, flattenTopics, questionsByTopic, splitTopicTitle } from './lib/dbms';
 
-const studyGuide = rawStudyGuide as StudyGuideData;
-const questions = rawQuestions as PracticeQuestion[];
+const clfCourse = AWS_COURSES.aws;
+const aifCourse = AWS_COURSES.aif;
+
 const dbmsData = rawDbmsData as DbmsData;
 const DBMS_TOPICS = flattenTopics(dbmsData);
 const DBMS_TOPIC_INDEX = new Map(DBMS_TOPICS.map((t) => [t.topic.id, t]));
@@ -45,13 +38,54 @@ const DBMS_QUESTIONS_BY_TOPIC = questionsByTopic(dbmsData);
 type AppLocation =
   | { subject: 'hub' }
   | { subject: 'aws'; aws: ActiveRoute }
+  | { subject: 'aif'; aif: ActiveRoute }
   | { subject: 'dbms'; dbms: DbmsRoute };
+
+function parseAwsSubRoute(guide: StudyGuideData, section?: string, param?: string): ActiveRoute | null {
+  if (!section) return { view: 'block', blockId: 'overview' };
+  if (section === 'block' && param && guide.blocks.some((b) => b.id === param)) {
+    return { view: 'block', blockId: param };
+  }
+  if (section === 'schedule') return { view: 'schedule' };
+  if (section === 'quiz') return { view: 'quiz' };
+  if (section === 'bank') {
+    if (param === 'bookmarked' || param === 'corrected') return { view: 'bank', filter: param };
+    const qMatch = param?.match(/^q(\d+)$/);
+    if (qMatch) return { view: 'bank', focusQuestionId: parseInt(qMatch[1], 10), filter: 'all' };
+    return { view: 'bank', filter: 'all' };
+  }
+  if (section === 'cheatsheet') {
+    if (param === 'services' || param === 'numbers' || param === 'corrections') {
+      return { view: 'cheatsheet', tab: param };
+    }
+    return { view: 'cheatsheet', tab: 'pairs' };
+  }
+  return null;
+}
+
+function awsRouteToHash(prefix: string, route: ActiveRoute): string {
+  const base = prefix ? `#${prefix}/` : '#';
+  if (route.view === 'block') return `${base}block/${route.blockId}`;
+  if (route.view === 'schedule') return `${base}schedule`;
+  if (route.view === 'quiz') return `${base}quiz`;
+  if (route.view === 'bank') {
+    if (route.focusQuestionId) return `${base}bank/q${route.focusQuestionId}`;
+    if (route.filter && route.filter !== 'all') return `${base}bank/${route.filter}`;
+    return `${base}bank`;
+  }
+  return `${base}cheatsheet/${route.tab}`;
+}
 
 function parseHashLocation(): AppLocation {
   const hash = window.location.hash.replace(/^#/, '');
   if (!hash || hash === 'hub') return { subject: 'hub' };
 
   const [section, param, sub, extra] = hash.split('/');
+
+  if (section === 'aif') {
+    const aifRoute = parseAwsSubRoute(aifCourse.studyGuide, param, sub);
+    return { subject: 'aif', aif: aifRoute ?? { view: 'block', blockId: 'overview' } };
+  }
 
   if (section === 'dbms') {
     if (!param) return { subject: 'dbms', dbms: { view: 'home' } };
@@ -73,23 +107,8 @@ function parseHashLocation(): AppLocation {
     return { subject: 'dbms', dbms: { view: 'home' } };
   }
 
-  if (section === 'block' && param && studyGuide.blocks.some((b) => b.id === param)) {
-    return { subject: 'aws', aws: { view: 'block', blockId: param } };
-  }
-  if (section === 'schedule') return { subject: 'aws', aws: { view: 'schedule' } };
-  if (section === 'quiz') return { subject: 'aws', aws: { view: 'quiz' } };
-  if (section === 'bank') {
-    if (param === 'bookmarked' || param === 'corrected') return { subject: 'aws', aws: { view: 'bank', filter: param } };
-    const qMatch = param?.match(/^q(\d+)$/);
-    if (qMatch) return { subject: 'aws', aws: { view: 'bank', focusQuestionId: parseInt(qMatch[1], 10), filter: 'all' } };
-    return { subject: 'aws', aws: { view: 'bank', filter: 'all' } };
-  }
-  if (section === 'cheatsheet') {
-    if (param === 'services' || param === 'numbers' || param === 'corrections') {
-      return { subject: 'aws', aws: { view: 'cheatsheet', tab: param } };
-    }
-    return { subject: 'aws', aws: { view: 'cheatsheet', tab: 'pairs' } };
-  }
+  const awsRoute = parseAwsSubRoute(clfCourse.studyGuide, section, param);
+  if (awsRoute) return { subject: 'aws', aws: awsRoute };
   return { subject: 'hub' };
 }
 
@@ -105,34 +124,43 @@ function locationToHash(loc: AppLocation): string {
     if (r.tab === 'qbank') return r.focusId ? `#dbms/unit-${r.unitNumber}/qbank/${r.focusId}` : `#dbms/unit-${r.unitNumber}/qbank`;
     return `#dbms/unit-${r.unitNumber}`;
   }
-  const route = loc.aws;
-  if (route.view === 'block') return `#block/${route.blockId}`;
-  if (route.view === 'schedule') return '#schedule';
-  if (route.view === 'quiz') return '#quiz';
-  if (route.view === 'bank') {
-    if (route.focusQuestionId) return `#bank/q${route.focusQuestionId}`;
-    if (route.filter && route.filter !== 'all') return `#bank/${route.filter}`;
-    return '#bank';
-  }
-  return `#cheatsheet/${route.tab}`;
+  if (loc.subject === 'aif') return awsRouteToHash('aif', loc.aif);
+  return awsRouteToHash('', loc.aws);
 }
 
 const hasFocusTarget = (loc: AppLocation) =>
   (loc.subject === 'dbms' && 'focusId' in loc.dbms && !!loc.dbms.focusId) ||
-  (loc.subject === 'aws' && loc.aws.view === 'bank' && !!loc.aws.focusQuestionId);
+  (loc.subject === 'aws' && loc.aws.view === 'bank' && !!loc.aws.focusQuestionId) ||
+  (loc.subject === 'aif' && loc.aif.view === 'bank' && !!loc.aif.focusQuestionId);
 
 export function App() {
-  const [completedIds, setCompletedIds] = useLocalStorage<string[]>('clf-c02-completed-blocks', []);
-  const [bookmarks, setBookmarks] = useLocalStorage<number[]>('clf-c02-bookmarks', []);
-  const [focusMode, setFocusMode] = useLocalStorage<boolean>('clf-c02-focus-mode', false);
-  const [domainBestScores, setDomainBestScores] = useLocalStorage<Record<string, { correct: number; total: number }>>(
+  // CLF-C02 persisted state
+  const [clfCompletedIds, setClfCompletedIds] = useLocalStorage<string[]>('clf-c02-completed-blocks', []);
+  const [clfBookmarks, setClfBookmarks] = useLocalStorage<number[]>('clf-c02-bookmarks', []);
+  const [clfFocusMode, setClfFocusMode] = useLocalStorage<boolean>('clf-c02-focus-mode', false);
+  const [clfDomainBestScores, setClfDomainBestScores] = useLocalStorage<Record<string, { correct: number; total: number }>>(
     'clf-c02-domain-scores',
     {}
   );
-  const [elapsedByBlock, setElapsedByBlock] = useLocalStorage<Record<string, number>>('clf-c02-time-tracker', {});
-  const [manualScheduleDone, setManualScheduleDone] = useLocalStorage<string[]>('clf-c02-schedule-done', []);
-  const [trackerPaused, setTrackerPaused] = useLocalStorage<boolean>('clf-c02-tracker-paused', false);
-  const [breakActive, setBreakActive] = useLocalStorage<boolean>('clf-c02-break-active', false);
+  const [clfElapsedByBlock, setClfElapsedByBlock] = useLocalStorage<Record<string, number>>('clf-c02-time-tracker', {});
+  const [clfManualScheduleDone, setClfManualScheduleDone] = useLocalStorage<string[]>('clf-c02-schedule-done', []);
+  const [clfTrackerPaused, setClfTrackerPaused] = useLocalStorage<boolean>('clf-c02-tracker-paused', false);
+  const [clfBreakActive, setClfBreakActive] = useLocalStorage<boolean>('clf-c02-break-active', false);
+
+  // AIF-C01 persisted state
+  const [aifCompletedIds, setAifCompletedIds] = useLocalStorage<string[]>('aif-c01-completed-blocks', []);
+  const [aifBookmarks, setAifBookmarks] = useLocalStorage<number[]>('aif-c01-bookmarks', []);
+  const [aifFocusMode, setAifFocusMode] = useLocalStorage<boolean>('aif-c01-focus-mode', false);
+  const [aifDomainBestScores, setAifDomainBestScores] = useLocalStorage<Record<string, { correct: number; total: number }>>(
+    'aif-c01-domain-scores',
+    {}
+  );
+  const [aifElapsedByBlock, setAifElapsedByBlock] = useLocalStorage<Record<string, number>>('aif-c01-time-tracker', {});
+  const [aifManualScheduleDone, setAifManualScheduleDone] = useLocalStorage<string[]>('aif-c01-schedule-done', []);
+  const [aifTrackerPaused, setAifTrackerPaused] = useLocalStorage<boolean>('aif-c01-tracker-paused', false);
+  const [aifBreakActive, setAifBreakActive] = useLocalStorage<boolean>('aif-c01-break-active', false);
+
+  // DBMS persisted state
   const [dbmsProgress, setDbmsProgress] = useLocalStorage<DbmsProgressMap>('dbms-it301l-progress', {});
 
   const [location, setLocation] = useState<AppLocation>(() => parseHashLocation());
@@ -142,6 +170,26 @@ export function App() {
   const [dbmsSearchOpen, setDbmsSearchOpen] = useState(false);
 
   const hash = locationToHash(location);
+  const activeAwsCourseId: AwsCourseId = location.subject === 'aif' ? 'aif' : 'aws';
+  const activeCourse = AWS_COURSES[activeAwsCourseId];
+  const isAwsFamily = location.subject === 'aws' || location.subject === 'aif';
+
+  const completedIds = activeAwsCourseId === 'aif' ? aifCompletedIds : clfCompletedIds;
+  const setCompletedIds = activeAwsCourseId === 'aif' ? setAifCompletedIds : setClfCompletedIds;
+  const bookmarks = activeAwsCourseId === 'aif' ? aifBookmarks : clfBookmarks;
+  const setBookmarks = activeAwsCourseId === 'aif' ? setAifBookmarks : setClfBookmarks;
+  const focusMode = activeAwsCourseId === 'aif' ? aifFocusMode : clfFocusMode;
+  const setFocusMode = activeAwsCourseId === 'aif' ? setAifFocusMode : setClfFocusMode;
+  const domainBestScores = activeAwsCourseId === 'aif' ? aifDomainBestScores : clfDomainBestScores;
+  const setDomainBestScores = activeAwsCourseId === 'aif' ? setAifDomainBestScores : setClfDomainBestScores;
+  const elapsedByBlock = activeAwsCourseId === 'aif' ? aifElapsedByBlock : clfElapsedByBlock;
+  const setElapsedByBlock = activeAwsCourseId === 'aif' ? setAifElapsedByBlock : setClfElapsedByBlock;
+  const manualScheduleDone = activeAwsCourseId === 'aif' ? aifManualScheduleDone : clfManualScheduleDone;
+  const setManualScheduleDone = activeAwsCourseId === 'aif' ? setAifManualScheduleDone : setClfManualScheduleDone;
+  const trackerPaused = activeAwsCourseId === 'aif' ? aifTrackerPaused : clfTrackerPaused;
+  const setTrackerPaused = activeAwsCourseId === 'aif' ? setAifTrackerPaused : setClfTrackerPaused;
+  const breakActive = activeAwsCourseId === 'aif' ? aifBreakActive : clfBreakActive;
+  const setBreakActive = activeAwsCourseId === 'aif' ? setAifBreakActive : setClfBreakActive;
 
   // Subject colour on <html>
   useEffect(() => {
@@ -171,7 +219,20 @@ export function App() {
     if (window.location.hash !== nextHash) window.history.pushState(null, '', nextHash);
   }, []);
 
-  const navigateAws = useCallback((next: ActiveRoute) => pushLocation({ subject: 'aws', aws: next }), [pushLocation]);
+  const navigateAws = useCallback(
+    (next: ActiveRoute) => {
+      if (activeAwsCourseId === 'aif') pushLocation({ subject: 'aif', aif: next });
+      else pushLocation({ subject: 'aws', aws: next });
+    },
+    [activeAwsCourseId, pushLocation]
+  );
+  const navigateToCourse = useCallback(
+    (courseId: AwsCourseId, next: ActiveRoute) => {
+      if (courseId === 'aif') pushLocation({ subject: 'aif', aif: next });
+      else pushLocation({ subject: 'aws', aws: next });
+    },
+    [pushLocation]
+  );
   const navigateDbms = useCallback((next: DbmsRoute) => pushLocation({ subject: 'dbms', dbms: next }), [pushLocation]);
   const openDbmsTopic = useCallback(
     (topicId: string) => {
@@ -182,16 +243,18 @@ export function App() {
 
   const switchSubject = useCallback(
     (target: ActiveSubject) => {
-      setFocusMode(false);
+      setClfFocusMode(false);
+      setAifFocusMode(false);
       setActiveDomainQuizId(null);
       setSearchOpen(false);
       setDbmsSearchOpen(false);
       setMobileSidebarOpen(false);
       if (target === 'hub') pushLocation({ subject: 'hub' });
       else if (target === 'aws') pushLocation({ subject: 'aws', aws: { view: 'block', blockId: 'overview' } });
+      else if (target === 'aif') pushLocation({ subject: 'aif', aif: { view: 'block', blockId: 'overview' } });
       else pushLocation({ subject: 'dbms', dbms: { view: 'home' } });
     },
-    [pushLocation, setFocusMode]
+    [pushLocation, setClfFocusMode, setAifFocusMode]
   );
 
   const setDbmsStatus = useCallback(
@@ -220,21 +283,31 @@ export function App() {
     [setBookmarks]
   );
 
-  const awsRoute: ActiveRoute = location.subject === 'aws' ? location.aws : { view: 'block', blockId: 'overview' };
+  const awsRoute: ActiveRoute = useMemo(
+    () =>
+      location.subject === 'aif'
+        ? location.aif
+        : location.subject === 'aws'
+          ? location.aws
+          : { view: 'block', blockId: 'overview' },
+    [location]
+  );
   const dbmsRoute: DbmsRoute = location.subject === 'dbms' ? location.dbms : { view: 'home' };
 
-  const activeBlockIndex = awsRoute.view === 'block' ? studyGuide.blocks.findIndex((b) => b.id === awsRoute.blockId) : -1;
-  const activeBlock = activeBlockIndex >= 0 ? studyGuide.blocks[activeBlockIndex] : studyGuide.blocks[0];
-  const prevBlock = activeBlockIndex > 0 ? studyGuide.blocks[activeBlockIndex - 1] : null;
+  const activeBlockIndex =
+    awsRoute.view === 'block' ? activeCourse.studyGuide.blocks.findIndex((b) => b.id === awsRoute.blockId) : -1;
+  const activeBlock = activeBlockIndex >= 0 ? activeCourse.studyGuide.blocks[activeBlockIndex] : activeCourse.studyGuide.blocks[0];
+  const prevBlock = activeBlockIndex > 0 ? activeCourse.studyGuide.blocks[activeBlockIndex - 1] : null;
   const nextBlock =
-    activeBlockIndex >= 0 && activeBlockIndex < studyGuide.blocks.length - 1 ? studyGuide.blocks[activeBlockIndex + 1] : null;
+    activeBlockIndex >= 0 && activeBlockIndex < activeCourse.studyGuide.blocks.length - 1
+      ? activeCourse.studyGuide.blocks[activeBlockIndex + 1]
+      : null;
 
   const activeTopic = dbmsRoute.view === 'topic' ? DBMS_TOPIC_INDEX.get(dbmsRoute.topicId) ?? null : null;
   const prevTopic = activeTopic && activeTopic.index > 0 ? DBMS_TOPICS[activeTopic.index - 1] : null;
   const nextTopic = activeTopic && activeTopic.index < DBMS_TOPICS.length - 1 ? DBMS_TOPICS[activeTopic.index + 1] : null;
 
-  const focusAvailable =
-    (location.subject === 'aws' && awsRoute.view === 'block') || (location.subject === 'dbms' && !!activeTopic);
+  const focusAvailable = (isAwsFamily && awsRoute.view === 'block') || (location.subject === 'dbms' && !!activeTopic);
   const inFocus = focusMode && focusAvailable;
 
   // Page titles
@@ -243,12 +316,15 @@ export function App() {
       document.title = activeTopic
         ? `${activeTopic.topic.code} ${splitTopicTitle(activeTopic.topic.title).title} — DBMS`
         : 'Database Systems (IT301L) — Endsem Prep';
-    } else if (location.subject === 'aws') {
-      document.title = awsRoute.view === 'block' ? `${activeBlock.code} ${activeBlock.shortTitle} — AWS CLF-C02` : 'AWS CLF-C02 — Endsem Prep';
+    } else if (isAwsFamily) {
+      document.title =
+        awsRoute.view === 'block'
+          ? `${activeBlock.code} ${activeBlock.shortTitle} — AWS ${activeCourse.code}`
+          : `AWS ${activeCourse.code} — Endsem Prep`;
     } else {
-      document.title = 'Endsem Prep — AWS CLF-C02 & DBMS (IT301L)';
+      document.title = 'Endsem Prep — AWS CLF-C02, AIF-C01 & DBMS (IT301L)';
     }
-  }, [location.subject, activeTopic, awsRoute.view, activeBlock]);
+  }, [location.subject, isAwsFamily, activeTopic, awsRoute.view, activeBlock, activeCourse.code]);
 
   // Global keyboard shortcuts
   useEffect(() => {
@@ -261,7 +337,7 @@ export function App() {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         if (location.subject === 'dbms' && !inFocus) setDbmsSearchOpen((v) => !v);
-        else if (location.subject === 'aws' && !inFocus) setSearchOpen((v) => !v);
+        else if (isAwsFamily && !inFocus) setSearchOpen((v) => !v);
         return;
       }
       if (inInput || searchOpen || dbmsSearchOpen || document.querySelector('[role="dialog"]')) return;
@@ -277,7 +353,7 @@ export function App() {
         return;
       }
       if (inFocus && plain) {
-        if (location.subject === 'aws') {
+        if (isAwsFamily) {
           if (e.key.toLowerCase() === 'm' && activeBlock.isTrackable) toggleComplete(activeBlock.id);
           else if (e.key === '[' && prevBlock) navigateAws({ view: 'block', blockId: prevBlock.id });
           else if (e.key === ']' && nextBlock) navigateAws({ view: 'block', blockId: nextBlock.id });
@@ -296,7 +372,7 @@ export function App() {
       if (e.key === '/' && plain && !inFocus) {
         e.preventDefault();
         if (location.subject === 'dbms') setDbmsSearchOpen(true);
-        else if (location.subject === 'aws') setSearchOpen(true);
+        else if (isAwsFamily) setSearchOpen(true);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -304,6 +380,7 @@ export function App() {
   }, [
     activeDomainQuizId,
     location.subject,
+    isAwsFamily,
     inFocus,
     focusAvailable,
     searchOpen,
@@ -326,15 +403,23 @@ export function App() {
     setSearchOpen(false);
     setDbmsSearchOpen(false);
     setMobileSidebarOpen(false);
-    if (location.subject === 'aws' && awsRoute.view !== 'block') navigateAws({ view: 'block', blockId: activeBlock.id });
+    if (isAwsFamily && awsRoute.view !== 'block') navigateAws({ view: 'block', blockId: activeBlock.id });
     setFocusMode(true);
   };
 
-  const trackableCount = useMemo(() => studyGuide.blocks.filter((b) => b.isTrackable).length, []);
-  const completedCount = useMemo(
-    () => studyGuide.blocks.filter((b) => b.isTrackable && completedIds.includes(b.id)).length,
-    [completedIds]
+  const clfTrackableCount = useMemo(() => clfCourse.studyGuide.blocks.filter((b) => b.isTrackable).length, []);
+  const clfCompletedCount = useMemo(
+    () => clfCourse.studyGuide.blocks.filter((b) => b.isTrackable && clfCompletedIds.includes(b.id)).length,
+    [clfCompletedIds]
   );
+  const aifTrackableCount = useMemo(() => aifCourse.studyGuide.blocks.filter((b) => b.isTrackable).length, []);
+  const aifCompletedCount = useMemo(
+    () => aifCourse.studyGuide.blocks.filter((b) => b.isTrackable && aifCompletedIds.includes(b.id)).length,
+    [aifCompletedIds]
+  );
+  const trackableCount = activeAwsCourseId === 'aif' ? aifTrackableCount : clfTrackableCount;
+  const completedCount = activeAwsCourseId === 'aif' ? aifCompletedCount : clfCompletedCount;
+
   const dbmsTotals = useMemo(() => countStatus(allItemIds(dbmsData), dbmsProgress), [dbmsProgress]);
   const topicsDone = DBMS_TOPICS.filter((t) => dbmsProgress[t.topic.id] === 'got_it').length;
 
@@ -347,13 +432,18 @@ export function App() {
     [setDomainBestScores]
   );
 
-  // AWS schedule timer ticks only while inside AWS
+  // Schedule timer ticks only while inside an AWS course
   const activeScheduleId = useMemo(
     () =>
-      location.subject === 'aws'
-        ? resolveActiveScheduleBlock(awsRoute.view, awsRoute.view === 'block' ? awsRoute.blockId : undefined, activeDomainQuizId, breakActive)
+      isAwsFamily
+        ? activeCourse.resolveScheduleBlock(
+            awsRoute.view,
+            awsRoute.view === 'block' ? awsRoute.blockId : undefined,
+            activeDomainQuizId,
+            breakActive
+          )
         : null,
-    [location.subject, awsRoute, activeDomainQuizId, breakActive]
+    [isAwsFamily, activeCourse, awsRoute, activeDomainQuizId, breakActive]
   );
 
   useEffect(() => {
@@ -366,9 +456,14 @@ export function App() {
     return () => window.clearInterval(timer);
   }, [activeScheduleId, trackerPaused, setElapsedByBlock]);
 
-  const totalSpentSeconds = useMemo(() => STUDY_SCHEDULE.reduce((sum, b) => sum + (elapsedByBlock[b.id] || 0), 0), [elapsedByBlock]);
+  const totalSpentSeconds = useMemo(
+    () => activeCourse.schedule.reduce((sum, b) => sum + (elapsedByBlock[b.id] || 0), 0),
+    [activeCourse.schedule, elapsedByBlock]
+  );
 
-  const activeScheduleMeta = activeScheduleId ? SCHEDULE_BY_ID[activeScheduleId] : null;
+  const activeScheduleMeta = activeScheduleId
+    ? activeCourse.schedule.find((b) => b.id === activeScheduleId) ?? null
+    : null;
   const activeElapsed = activeScheduleId ? elapsedByBlock[activeScheduleId] || 0 : 0;
   const activeTimerOver = activeScheduleMeta ? activeElapsed > activeScheduleMeta.targetSeconds : false;
   const activeTimerLabel = activeScheduleMeta ? `${formatDuration(activeElapsed)} / ${activeScheduleMeta.targetMinutes}:00` : undefined;
@@ -437,19 +532,43 @@ export function App() {
       }
       return [home, root];
     }
-    const root: Crumb = { label: 'AWS Cloud Practitioner', dot: 'orange', onClick: () => navigateAws({ view: 'block', blockId: 'overview' }) };
+    const root: Crumb = {
+      label: activeCourse.title,
+      dot: activeCourse.tint,
+      onClick: () => navigateAws({ view: 'block', blockId: 'overview' }),
+    };
     if (awsRoute.view === 'block') {
-      if (activeBlock.id === 'overview') return [home, { label: 'AWS Cloud Practitioner', dot: 'orange' }];
-      return [home, root, { label: activeBlock.domainTitle.replace(/^Domain (\d).*/, 'Domain $1'), dot: DOMAIN_TINTS[activeBlock.domainId] }, { label: `${activeBlock.code} ${activeBlock.shortTitle}` }];
+      if (activeBlock.id === 'overview') return [home, { label: activeCourse.title, dot: activeCourse.tint }];
+      return [
+        home,
+        root,
+        { label: activeBlock.domainTitle.replace(/^Domain (\d).*/, 'Domain $1'), dot: DOMAIN_TINTS[activeBlock.domainId] },
+        { label: `${activeBlock.code} ${activeBlock.shortTitle}` },
+      ];
     }
     if (awsRoute.view === 'schedule') return [home, root, { label: 'Study schedule' }];
     if (awsRoute.view === 'quiz') return [home, root, { label: 'Practice quiz' }];
-    if (awsRoute.view === 'bank') return [home, root, { label: awsRoute.filter === 'bookmarked' ? 'Bookmarked questions' : 'All 450 questions' }];
-    const tabLabel = { services: 'Services cheat sheet', pairs: 'Confusing pairs', numbers: 'Numbers to memorize', corrections: 'Answer-key corrections' }[awsRoute.tab];
+    if (awsRoute.view === 'bank') {
+      return [
+        home,
+        root,
+        { label: awsRoute.filter === 'bookmarked' ? 'Bookmarked questions' : `All ${activeCourse.questions.length} questions` },
+      ];
+    }
+    const tabLabel = {
+      services: 'Services cheat sheet',
+      pairs: 'Confusing pairs',
+      numbers: 'Numbers to memorize',
+      corrections: activeCourse.cautionsTabLabel,
+    }[awsRoute.tab];
     return [home, root, { label: tabLabel }];
   })();
 
-  const subjectCounts = { aws: `${completedCount}/${trackableCount}`, dbms: `${dbmsTotals.got}/${dbmsTotals.total}` };
+  const subjectCounts = {
+    aws: `${clfCompletedCount}/${clfTrackableCount}`,
+    aif: `${aifCompletedCount}/${aifTrackableCount}`,
+    dbms: `${dbmsTotals.got}/${dbmsTotals.total}`,
+  };
 
   const shell = (sidebar: ReactNode, main: ReactNode, opts: { searchLabel?: string; onSearch?: () => void; timer?: boolean; focus?: boolean }) => (
     <div className="min-h-screen flex">
@@ -485,17 +604,28 @@ export function App() {
     return shell(
       null,
       <SubjectHubView
-        awsBlocks={studyGuide.blocks}
-        awsDomains={studyGuide.domains}
-        awsCompletedIds={completedIds}
-        awsTotalServices={studyGuide.totalServices}
+        awsBlocks={clfCourse.studyGuide.blocks}
+        awsDomains={clfCourse.studyGuide.domains}
+        awsCompletedIds={clfCompletedIds}
+        awsTotalServices={clfCourse.studyGuide.totalServices}
+        aifBlocks={aifCourse.studyGuide.blocks}
+        aifDomains={aifCourse.studyGuide.domains}
+        aifCompletedIds={aifCompletedIds}
+        aifTotalServices={aifCourse.studyGuide.totalServices}
+        aifTotalQuestions={aifCourse.questions.length}
         dbmsData={dbmsData}
         dbmsProgress={dbmsProgress}
         onOpenAws={(target) => {
-          if (target === 'quiz') navigateAws({ view: 'quiz' });
-          else if (target === 'cheatsheet') navigateAws({ view: 'cheatsheet', tab: 'services' });
-          else if (typeof target === 'object') navigateAws({ view: 'block', blockId: target.blockId });
-          else navigateAws({ view: 'block', blockId: 'overview' });
+          if (target === 'quiz') navigateToCourse('aws', { view: 'quiz' });
+          else if (target === 'cheatsheet') navigateToCourse('aws', { view: 'cheatsheet', tab: 'services' });
+          else if (typeof target === 'object') navigateToCourse('aws', { view: 'block', blockId: target.blockId });
+          else navigateToCourse('aws', { view: 'block', blockId: 'overview' });
+        }}
+        onOpenAif={(target) => {
+          if (target === 'quiz') navigateToCourse('aif', { view: 'quiz' });
+          else if (target === 'cheatsheet') navigateToCourse('aif', { view: 'cheatsheet', tab: 'services' });
+          else if (typeof target === 'object') navigateToCourse('aif', { view: 'block', blockId: target.blockId });
+          else navigateToCourse('aif', { view: 'block', blockId: 'overview' });
         }}
         onOpenDbms={(target) => {
           if (target === 'pyq') navigateDbms({ view: 'pyq' });
@@ -595,13 +725,16 @@ export function App() {
     );
   }
 
-  /* ===== AWS ===== */
-  const activeDomainQuiz = activeDomainQuizId ? DOMAIN_QUIZ_BY_ID[activeDomainQuizId] : null;
+  /* ===== AWS (CLF-C02 & AIF-C01) ===== */
+  const activeDomainQuiz = activeDomainQuizId ? activeCourse.domainQuizById[activeDomainQuizId] : null;
   if (activeDomainQuiz) {
     return (
       <DomainQuizFocusView
+        key={`${activeCourse.id}-${activeDomainQuiz.domainId}`}
         quiz={activeDomainQuiz}
-        questions={questions}
+        questions={activeCourse.questions}
+        explanations={activeCourse.explanations}
+        cautionsBadgeLabel={activeCourse.cautionsBadgeLabel}
         bookmarks={bookmarks}
         quizTimerLabel={activeTimerLabel}
         quizTimerOver={activeTimerOver}
@@ -619,11 +752,13 @@ export function App() {
   if (inFocus) {
     return (
       <FocusModeView
+        key={`${activeCourse.id}-focus-${activeBlock.id}`}
+        course={activeCourse}
         block={activeBlock}
         prevBlock={prevBlock}
         nextBlock={nextBlock}
         blockPosition={activeBlockIndex >= 0 ? activeBlockIndex + 1 : 1}
-        totalBlocks={studyGuide.blocks.length}
+        totalBlocks={activeCourse.studyGuide.blocks.length}
         isCompleted={completedIds.includes(activeBlock.id)}
         completedCount={completedCount}
         totalTrackable={trackableCount}
@@ -642,11 +777,10 @@ export function App() {
     <>
       {shell(
         <Sidebar
-          domains={studyGuide.domains}
-          blocks={studyGuide.blocks}
+          key={activeCourse.id}
+          course={activeCourse}
           completedIds={completedIds}
           bookmarkedCount={bookmarks.length}
-          totalServices={studyGuide.totalServices}
           totalTimeLabel={formatDuration(totalSpentSeconds)}
           route={awsRoute}
           onNavigate={navigateAws}
@@ -656,6 +790,8 @@ export function App() {
         <>
           {awsRoute.view === 'block' && (
             <StudyBlockView
+              key={`${activeCourse.id}-block-${activeBlock.id}`}
+              course={activeCourse}
               block={activeBlock}
               prevBlock={prevBlock}
               nextBlock={nextBlock}
@@ -671,6 +807,9 @@ export function App() {
           )}
           {awsRoute.view === 'schedule' && (
             <StudyScheduleView
+              key={`${activeCourse.id}-schedule`}
+              schedule={activeCourse.schedule}
+              theoryMap={activeCourse.scheduleTheoryMap}
               elapsedByBlock={elapsedByBlock}
               completedBlocks={completedIds}
               manualDoneIds={manualScheduleDone}
@@ -691,11 +830,18 @@ export function App() {
             />
           )}
           {awsRoute.view === 'quiz' && (
-            <QuizView questions={questions} bookmarks={bookmarks} initialRange={awsRoute.initialRange} onToggleBookmark={toggleBookmark} />
+            <QuizView
+              key={activeCourse.id}
+              course={activeCourse}
+              bookmarks={bookmarks}
+              initialRange={awsRoute.initialRange}
+              onToggleBookmark={toggleBookmark}
+            />
           )}
           {awsRoute.view === 'bank' && (
             <QuestionBankView
-              questions={questions}
+              key={activeCourse.id}
+              course={activeCourse}
               bookmarks={bookmarks}
               initialFilter={awsRoute.filter}
               focusQuestionId={awsRoute.focusQuestionId}
@@ -705,24 +851,25 @@ export function App() {
           )}
           {awsRoute.view === 'cheatsheet' && (
             <CheatSheetView
+              key={activeCourse.id}
+              course={activeCourse}
               tab={awsRoute.tab}
-              pairs={studyGuide.confusingPairs}
-              corrections={studyGuide.corrections}
-              serviceCategories={studyGuide.serviceCategories}
-              totalServices={studyGuide.totalServices}
               serviceQuery={awsRoute.serviceQuery}
               onChangeTab={(tab) => navigateAws({ view: 'cheatsheet', tab })}
               onNavigate={navigateAws}
             />
           )}
         </>,
-        { searchLabel: 'Search notes & 450 questions…', onSearch: () => setSearchOpen(true), timer: true, focus: awsRoute.view === 'block' }
+        { searchLabel: activeCourse.searchBarLabel, onSearch: () => setSearchOpen(true), timer: true, focus: awsRoute.view === 'block' }
       )}
       <GlobalSearchModal
+        key={`${activeCourse.id}-search`}
         open={searchOpen}
-        blocks={studyGuide.blocks}
-        questions={questions}
-        serviceCategories={studyGuide.serviceCategories}
+        blocks={activeCourse.studyGuide.blocks}
+        questions={activeCourse.questions}
+        serviceCategories={activeCourse.studyGuide.serviceCategories}
+        searchPlaceholder={activeCourse.searchPlaceholder}
+        dialogLabel={`Search ${activeCourse.title} notes, questions and services`}
         onClose={() => setSearchOpen(false)}
         onNavigate={navigateAws}
       />

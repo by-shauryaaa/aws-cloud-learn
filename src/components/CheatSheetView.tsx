@@ -13,54 +13,27 @@ import {
   Shuffle,
   Table as TableIcon,
 } from 'lucide-react';
-import type { ConfusingPair, KeyCorrection, ServiceCategory } from '../types';
+import type { AwsCourseConfig } from '../data/awsCourses';
 import { ServicesCheatSheet } from './ServicesCheatSheet';
 import type { ActiveRoute } from './Sidebar';
 
 interface CheatSheetViewProps {
+  course: AwsCourseConfig;
   tab: 'services' | 'pairs' | 'numbers' | 'corrections';
-  pairs: ConfusingPair[];
-  corrections: KeyCorrection[];
-  serviceCategories: ServiceCategory[];
-  totalServices: number;
   serviceQuery?: string;
   onChangeTab: (tab: 'services' | 'pairs' | 'numbers' | 'corrections') => void;
   onNavigate: (route: ActiveRoute) => void;
 }
 
-const KEY_NUMBERS: Array<{ category: string; metric: string; value: string; note: string }> = [
-  { category: 'Exam Format', metric: 'Total questions (scored + unscored)', value: '65 (50 + 15)', note: 'Multiple choice & multiple response (Choose two+)' },
-  { category: 'Exam Format', metric: 'Duration & pass mark', value: '90 min · 700 / 1,000', note: 'Scaled score; no negative marking' },
-  { category: 'Domain Weights', metric: 'Domain 1 · Cloud Concepts', value: '24% (~16 Qs)', note: 'Tasks 1.1 – 1.4' },
-  { category: 'Domain Weights', metric: 'Domain 2 · Security & Compliance', value: '30% (~19 Qs)', note: 'Tasks 2.1 – 2.4' },
-  { category: 'Domain Weights', metric: 'Domain 3 · Cloud Tech & Services', value: '34% (~22 Qs)', note: 'Tasks 3.1 – 3.8' },
-  { category: 'Domain Weights', metric: 'Domain 4 · Billing, Pricing & Support', value: '12% (~8 Qs)', note: 'Tasks 4.1 – 4.3' },
-  { category: 'Frameworks', metric: 'Advantages of Cloud Computing', value: '6 advantages', note: 'Always fixed (CapEx) → variable (OpEx)' },
-  { category: 'Frameworks', metric: 'Well-Architected Framework pillars', value: '6 pillars', note: 'O-S-R-P-C-S (no Availability/Elasticity/Scalability)' },
-  { category: 'Frameworks', metric: 'CAF perspectives & phases', value: '6 perspectives · 4 phases', note: 'B-P-G-P-S-O · Envision → Align → Launch → Scale' },
-  { category: 'Frameworks', metric: 'Migration strategies ("Rs")', value: '7 Rs', note: 'Rehost, Replatform, Refactor, Repurchase, Retire, Retain, Relocate' },
-  { category: 'Compute', metric: 'AWS Lambda max runtime', value: '15 minutes', note: 'Event-driven, pay per request & duration' },
-  { category: 'Pricing', metric: 'Spot Instances discount', value: 'Up to 90%', note: 'Interruptible, fault-tolerant / batch workloads' },
-  { category: 'Pricing', metric: 'Savings Plans / Reserved Instances', value: 'Up to ~72%', note: '1-year or 3-year commitment for steady workloads' },
-  { category: 'Pricing', metric: 'AWS Free Tier plan update', value: 'July 2025', note: 'Free/Paid account-plan credits & always-free offers' },
-  { category: 'Storage', metric: 'Amazon S3 durability', value: '11 nines', note: '99.999999999% object durability' },
-  { category: 'Storage', metric: 'S3 Glacier Flexible retrieval', value: '< 12 hours', note: 'Standard/Expedited/Bulk retrieval options' },
-  { category: 'Storage', metric: 'S3 Glacier Deep Archive retrieval', value: '12 – 48 hours', note: 'Lowest-cost archival storage class' },
-  { category: 'Transfer', metric: 'Snowball Edge free period', value: '10 days', note: 'Ingress transfer into S3 is free' },
-  { category: 'Transfer', metric: 'Snowmobile capacity (exam bank)', value: '50 – 75 PB', note: 'Legacy / closed to new customers' },
-  { category: 'Governance', metric: 'Trusted Advisor categories', value: '5 categories', note: 'Cost, Performance, Security, Fault Tolerance, Service Limits' },
-];
-
 export function CheatSheetView({
+  course,
   tab,
-  pairs,
-  corrections,
-  serviceCategories,
-  totalServices,
   serviceQuery,
   onChangeTab,
   onNavigate,
 }: CheatSheetViewProps) {
+  const { studyGuide, keyNumbers } = course;
+  const { confusingPairs: pairs, corrections, serviceCategories, totalServices } = studyGuide;
   const [hideRight, setHideRight] = useState(false);
   const [revealedIds, setRevealedIds] = useState<number[]>([]);
   const [drillMode, setDrillMode] = useState<'table' | 'flashcards'>('table');
@@ -73,7 +46,7 @@ export function CheatSheetView({
 
   const orderedPairs = cardOrder
     .map((id) => pairs.find((p) => p.id === id))
-    .filter(Boolean) as ConfusingPair[];
+    .filter(Boolean) as typeof pairs;
   const currentCard = orderedPairs[cardIndex] || pairs[0];
 
   const toggleRowReveal = (id: number) => {
@@ -103,7 +76,7 @@ export function CheatSheetView({
       <div className="mb-5">
         <h1 className="font-display text-[2rem] sm:text-[2.4rem] leading-tight font-medium tracking-tight">Exam Cheat Sheet &amp; Quick-Drill</h1>
         <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
-          High-yield comparisons, verified numbers, and raw PDF answer-key corrections.
+          High-yield comparisons, verified numbers, and {course.cautionsTabLabel.toLowerCase()} for {course.code}.
         </p>
       </div>
 
@@ -114,9 +87,9 @@ export function CheatSheetView({
       >
         {[
           { id: 'services' as const, label: `Services (${totalServices})`, icon: Layers },
-          { id: 'pairs' as const, label: 'Confusing Pairs (14)', icon: GitCompare },
+          { id: 'pairs' as const, label: `Confusing Pairs (${pairs.length})`, icon: GitCompare },
           { id: 'numbers' as const, label: 'Numbers to Memorize', icon: Hash },
-          { id: 'corrections' as const, label: 'Answer-Key Corrections (5)', icon: AlertTriangle },
+          { id: 'corrections' as const, label: course.cautionsTitle, icon: AlertTriangle },
         ].map((t) => {
           const Icon = t.icon;
           const active = tab === t.id;
@@ -428,7 +401,7 @@ export function CheatSheetView({
               </tr>
             </thead>
             <tbody>
-              {KEY_NUMBERS.map((row, idx) => (
+              {keyNumbers.map((row, idx) => (
                 <tr
                   key={idx}
                   className="border-b last:border-b-0 odd:bg-transparent even:bg-[var(--bg-table-stripe)]"
@@ -461,9 +434,7 @@ export function CheatSheetView({
               borderColor: 'color-mix(in srgb, var(--callout-trap-border) 45%, transparent)',
             }}
           >
-            <strong>Trust Official AWS Documentation:</strong> The source PDF answer key contains
-            5 known errors or omissions. The interactive Quiz Mode automatically grades against the
-            corrected official answers (and flags Q202&apos;s missing option wording).
+            <strong>{course.cautionsBannerTitle}</strong> {course.cautionsBannerBody}
           </div>
 
           <div
@@ -509,7 +480,7 @@ export function CheatSheetView({
                         {c.explanation}
                       </div>
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs whitespace-nowrap align-top" style={{ color: 'var(--aws-red)' }}>
+                    <td className="px-4 py-3 font-mono text-xs align-top" style={{ color: 'var(--aws-red)' }}>
                       {c.rawPdfKey}
                     </td>
                     <td className="px-4 py-3 font-semibold align-top" style={{ color: 'var(--aws-green)' }}>
@@ -547,7 +518,7 @@ export function CheatSheetView({
               className="px-4 py-2 rounded text-xs font-bold cursor-pointer"
               style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
             >
-              Drill All 5 Corrected Questions →
+              {course.cautionsButtonLabel}
             </button>
           </div>
         </div>

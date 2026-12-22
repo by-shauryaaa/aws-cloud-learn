@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { BookOpen, CheckCircle2, Circle, ClipboardCheck, FileSearch, GitCompare, List, Maximize2 } from 'lucide-react';
 import type { StudyBlock } from '../types';
-import { DOMAIN_QUIZ_BY_END_BLOCK } from '../data/domainQuizzes';
+import type { AwsCourseConfig } from '../data/awsCourses';
 import { DOMAIN_TINTS } from '../lib/palette';
 import { StudyMarkdownContent } from './StudyMarkdownContent';
 import { NavCard } from './DbmsUnitView';
@@ -9,6 +9,7 @@ import { Dot, PageHeader } from './ui/Shell';
 import type { ActiveRoute } from './Sidebar';
 
 interface StudyBlockViewProps {
+  course: AwsCourseConfig;
   block: StudyBlock;
   prevBlock: StudyBlock | null;
   nextBlock: StudyBlock | null;
@@ -31,6 +32,7 @@ export function splitLeadingHeading(md: string): { heading: string | null; body:
 }
 
 export function StudyBlockView({
+  course,
   block,
   prevBlock,
   nextBlock,
@@ -45,16 +47,16 @@ export function StudyBlockView({
 }: StudyBlockViewProps) {
   const [tocOpenMobile, setTocOpenMobile] = useState(false);
   const split = splitLeadingHeading(block.markdown);
-  // Only task pages lead with their own title heading; overview / final boss keep theirs in the body
-  const heading = split.heading && /^Task\s/.test(split.heading) ? split.heading : null;
+  // Only task/section pages lead with their own title heading; overview / final boss keep theirs in the body
+  const heading = split.heading && /^(?:Task\s|\d+\.\d+\s)/.test(split.heading) ? split.heading : null;
   const body = heading ? split.body : block.markdown;
   const pageTitle =
     block.id === 'overview'
-      ? 'AWS Certified Cloud Practitioner'
-      : (heading ?? block.title).replace(/^Task\s+\d+\.\d+:\s*/, '');
+      ? course.fullTitle
+      : (heading ?? block.title).replace(/^(?:Task\s+)?\d+\.\d+:?\s*/, '');
   const tocHeadings = heading ? block.headings.slice(1) : block.headings;
   const showToc = tocHeadings.length > 1;
-  const endDomainQuiz = DOMAIN_QUIZ_BY_END_BLOCK[block.id];
+  const endDomainQuiz = course.domainQuizByEndBlock[block.id];
   const domainBest = endDomainQuiz ? domainBestScores[endDomainQuiz.domainId] : undefined;
   const tint = DOMAIN_TINTS[block.domainId] ?? 'orange';
   const markdown = body;
@@ -116,7 +118,7 @@ export function StudyBlockView({
             title={pageTitle}
             description={
               block.id === 'overview'
-                ? 'The 2026 official exam guide, 450 practice questions with answer-key corrections, and a timed study plan. Read the task statements in order, mark each one complete, then quiz yourself at the end of every domain.'
+                ? course.overviewDescription
                 : undefined
             }
             actions={
@@ -135,9 +137,9 @@ export function StudyBlockView({
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[
                   { label: 'Study progress', value: `${completedCount} / ${totalTrackable}`, tint: 'green' },
-                  { label: 'Practice bank', value: '450 Qs', tint: 'blue' },
+                  { label: 'Practice bank', value: course.totalQuestionLabel, tint: 'blue' },
                   { label: 'Pass score', value: '700 / 1000', tint: 'violet' },
-                  { label: 'Key corrections', value: '5 flagged', tint: 'yellow' },
+                  { label: course.overviewStatCard4.label, value: course.overviewStatCard4.value, tint: 'yellow' },
                 ].map((s) => (
                   <div key={s.label} className={`rounded-2xl px-4 py-3 tint-${s.tint}`}>
                     <div className="text-[0.8rem]" style={{ color: 'var(--text-secondary)' }}>
@@ -150,14 +152,14 @@ export function StudyBlockView({
                 ))}
               </div>
               <div className="flex flex-wrap gap-2 mt-4">
-                <button type="button" className="ui-btn ui-btn-primary rounded-full" onClick={() => onNavigate({ view: 'block', blockId: 'task-1-1' })}>
-                  <BookOpen className="w-4 h-4" /> Start Task 1.1
+                <button type="button" className="ui-btn ui-btn-primary rounded-full" onClick={() => onNavigate({ view: 'block', blockId: course.firstBlockId })}>
+                  <BookOpen className="w-4 h-4" /> {course.firstBlockLabel}
                 </button>
                 <button type="button" className="ui-btn rounded-full" onClick={() => onNavigate({ view: 'quiz' })}>
                   <ClipboardCheck className="w-4 h-4" /> Practice quiz
                 </button>
                 <button type="button" className="ui-btn rounded-full" onClick={() => onNavigate({ view: 'bank', filter: 'all' })}>
-                  <FileSearch className="w-4 h-4" /> Browse 450 questions
+                  <FileSearch className="w-4 h-4" /> Browse {course.questions.length} questions
                 </button>
                 <button type="button" className="ui-btn rounded-full" onClick={() => onNavigate({ view: 'cheatsheet', tab: 'services' })}>
                   <GitCompare className="w-4 h-4" /> Services cheat sheet

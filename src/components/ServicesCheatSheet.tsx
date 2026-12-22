@@ -108,7 +108,7 @@ export function ServicesCheatSheet({
       >
         <strong>How to use:</strong> Scan by category, cover the{' '}
         <strong>One-Line Purpose</strong> column with the toggle below, and test yourself using
-        the <strong>Exam Clue Words</strong>. Covers all {totalServices} services across 10
+        the <strong>Exam Clue Words</strong>. Covers all {totalServices} services across {categories.length}{' '}
         categories.
       </div>
 

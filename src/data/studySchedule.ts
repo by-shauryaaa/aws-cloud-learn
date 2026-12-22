@@ -8,6 +8,8 @@ export type ScheduleBlockId =
   | 'd3-quiz'
   | 'd4-theory'
   | 'd4-quiz'
+  | 'd5-theory'
+  | 'd5-quiz'
   | 'final-sweep';
 
 export interface ScheduleBlock {

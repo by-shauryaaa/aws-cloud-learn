@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { CheckCircle2, Circle, ClipboardCheck, Clock } from 'lucide-react';
 import type { StudyBlock } from '../types';
-import { DOMAIN_QUIZ_BY_END_BLOCK } from '../data/domainQuizzes';
+import type { AwsCourseConfig } from '../data/awsCourses';
 import { DOMAIN_TINTS } from '../lib/palette';
 import { StudyMarkdownContent } from './StudyMarkdownContent';
 import { splitLeadingHeading } from './StudyBlockView';
@@ -10,6 +10,7 @@ import { FocusLayout } from './ui/FocusLayout';
 import type { ActiveRoute } from './Sidebar';
 
 interface FocusModeViewProps {
+  course: AwsCourseConfig;
   block: StudyBlock;
   prevBlock: StudyBlock | null;
   nextBlock: StudyBlock | null;
@@ -28,6 +29,7 @@ interface FocusModeViewProps {
 }
 
 export function FocusModeView({
+  course,
   block,
   prevBlock,
   nextBlock,
@@ -44,13 +46,13 @@ export function FocusModeView({
   onExitFocus,
   onNavigate,
 }: FocusModeViewProps) {
-  const endDomainQuiz = DOMAIN_QUIZ_BY_END_BLOCK[block.id];
+  const endDomainQuiz = course.domainQuizByEndBlock[block.id];
   const domainBest = endDomainQuiz ? domainBestScores[endDomainQuiz.domainId] : undefined;
   const split = splitLeadingHeading(block.markdown);
-  const heading = split.heading && /^Task\s/.test(split.heading) ? split.heading : null;
+  const heading = split.heading && /^(?:Task\s|\d+\.\d+\s)/.test(split.heading) ? split.heading : null;
   const body = heading ? split.body : block.markdown;
   const title =
-    block.id === 'overview' ? 'AWS Certified Cloud Practitioner' : (heading ?? block.title).replace(/^Task\s+\d+\.\d+:\s*/, '');
+    block.id === 'overview' ? course.fullTitle : (heading ?? block.title).replace(/^(?:Task\s+)?\d+\.\d+:?\s*/, '');
 
   const readingMinutes = useMemo(() => {
     const words = block.plainText.trim().split(/\s+/).filter(Boolean).length;

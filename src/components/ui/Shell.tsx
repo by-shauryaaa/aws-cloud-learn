@@ -3,7 +3,7 @@ import { ChevronRight, Clock, Home, Maximize2, Menu, Search, X } from 'lucide-re
 import { dotVar, type Tint } from '../../lib/palette';
 import { ReaderSettingsMenu } from './ReaderSettingsMenu';
 
-export type ActiveSubject = 'hub' | 'aws' | 'dbms';
+export type ActiveSubject = 'hub' | 'aws' | 'aif' | 'dbms';
 
 /* ------------------------------------------------------------------------- */
 /* Small building blocks                                                     */
@@ -100,7 +100,7 @@ export function NavItem({
 
 interface SidebarFrameProps {
   activeSubject: ActiveSubject;
-  subjectCounts: { aws: string; dbms: string };
+  subjectCounts: { aws: string; aif: string; dbms: string };
   mobileOpen: boolean;
   onCloseMobile: () => void;
   onSwitchSubject: (s: ActiveSubject) => void;
@@ -178,6 +178,13 @@ export function SidebarFrame({
             count={subjectCounts.aws}
             active={activeSubject === 'aws' && !children}
             onClick={() => go('aws')}
+          />
+          <NavItem
+            label="AWS AI Practitioner"
+            dot="violet"
+            count={subjectCounts.aif}
+            active={activeSubject === 'aif' && !children}
+            onClick={() => go('aif')}
           />
           <NavItem
             label="Database Systems"

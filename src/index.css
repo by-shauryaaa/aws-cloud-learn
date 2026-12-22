@@ -214,6 +214,7 @@
   --subject-soft: var(--bg-surface-alt);
 }
 [data-subject='aws'] { --subject: var(--dot-orange); --subject-soft: var(--tint-orange); }
+[data-subject='aif'] { --subject: var(--dot-violet); --subject-soft: var(--tint-violet); }
 [data-subject='dbms'] { --subject: var(--dot-blue); --subject-soft: var(--tint-blue); }
 
 /* Legacy aliases used across views */
